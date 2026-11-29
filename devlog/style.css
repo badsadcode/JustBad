@@ -245,6 +245,12 @@ img { max-width: 100%; height: auto; display: block; }
 .exhibit { margin: 22px 0 26px; background: #fff; padding: 10px 10px 4px; box-shadow: 0 6px 16px rgba(0, 0, 0, .18); transform: rotate(-.8deg); }
 .exhibit figcaption { font: 22px/1.2 var(--font-hand); color: var(--ink-soft); padding: 8px 4px; }
 
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0 26px; }
+.gallery .exhibit { margin: 0; }
+.gallery .exhibit:nth-child(2n) { transform: rotate(.9deg); }
+.gallery .exhibit figcaption { font-size: 19px; }
+@media (max-width: 760px) { .gallery { grid-template-columns: 1fr; } }
+
 .cars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 18px 0 22px; }
 .cars span {
   font: 700 11px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .06em; text-align: center;
