@@ -1,0 +1,29 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://6kxubcnrd6eo"
+path.s3tc="res://.godot/imported/terrain_albedo_rough.webp-4a8b2e9e0969501c5cf58aa18b853385.s3tc.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/textures/terrain/terrain_albedo_rough.webp"
+dest_files=["res://.godot/imported/terrain_albedo_rough.webp-4a8b2e9e0969501c5cf58aa18b853385.s3tc.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=1
+slices/vertical=8

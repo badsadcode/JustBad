@@ -5,6 +5,7 @@ using JustBad.Core.Atlas;
 using JustBad.Core.Terrain;
 using JustBad.Core.World;
 using JustBad.Terrain;
+using JustBad.Water;
 using JustBad.World;
 
 namespace JustBad.Labs;
@@ -32,6 +33,8 @@ public partial class TerrainLab : Node3D
         new("Saint Orlan bay",                       51.5, 51.0, 160, 51.0, 46.8, 8),
         new("Northern Reach coast",                  3.0, 1.5, 350, 9.0, 9.0, 150),
         new("On foot: slice island hillside",        44.05, 59.62, 0, 44.6, 59.25, 30),
+        new("Open sea, looking at the Keys",         41.0, 62.6, 5, 44.3, 59.4, 2),
+        new("Underwater off the Keys",               41.0, 62.6, -3, 42.0, 61.9, -6),
     };
 
     private OriginService _origin = null!;
@@ -42,11 +45,15 @@ public partial class TerrainLab : Node3D
     private readonly System.Collections.Generic.List<RigidBody3D> _crates = new();
     private bool _collisionTest;
     private double _testTime;
-    private MeshInstance3D _sea = null!;
+    private Ocean? _ocean;
+    private WorldEnvironment _env = null!;
+    private bool _floatTest;
+    private double _seaState = 0.35;
     private Label? _hud;
     private string? _captureDir;
     private int _captureIndex = -1, _captureWait;
     private string _viewName = "";
+    private int _captureOnly = -1;
 
     public override void _Ready()
     {
@@ -59,7 +66,10 @@ public partial class TerrainLab : Node3D
             return;
         }
         _captureDir = args.FirstOrDefault(a => a.StartsWith("--capture="))?["--capture=".Length..];
+        string? only = args.FirstOrDefault(a => a.StartsWith("--only="))?["--only=".Length..];
+        if (only is not null) _captureOnly = int.Parse(only) - 1;
         _collisionTest = args.Contains("--collision-test");
+        _floatTest = args.Contains("--float-test");
 
         _origin = OriginService.Instance;
         _world = new Node3D { Name = "World" };
@@ -76,21 +86,16 @@ public partial class TerrainLab : Node3D
         AddChild(_collision);
         _collision.AddObserver(_camera);
         if (_collisionTest) { StartCollisionTest(); return; }
+        if (_floatTest) { BuildOcean(); StartFloatTest(); return; }
 
         _terrain = new TerrainField { Name = "Terrain", Focus = _camera };
         _world.AddChild(_terrain);
 
-        var seaMat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sea_placeholder.gdshader") };
-        _sea = new MeshInstance3D
-        {
-            Name = "Sea", Mesh = new PlaneMesh { Size = new Vector2(200_000, 200_000) }, MaterialOverride = seaMat,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
-        _world.AddChild(_sea);
+        BuildOcean();
 
         BuildHud();
-        GoTo(0);
-        if (_captureDir is not null) { DirAccess.MakeDirRecursiveAbsolute(_captureDir); _captureIndex = 0; }
+        GoTo(Math.Max(_captureOnly, 0));
+        if (_captureDir is not null) { DirAccess.MakeDirRecursiveAbsolute(_captureDir); _captureIndex = Math.Max(_captureOnly, 0); }
     }
 
     public override void _ExitTree()
@@ -118,7 +123,8 @@ public partial class TerrainLab : Node3D
             FogEnabled = true, FogLightColor = new Color(0.68f, 0.78f, 0.88f), FogDensity = 0.000045f,
             FogAerialPerspective = 0.6f, FogSkyAffect = 0.0f,
         };
-        AddChild(new WorldEnvironment { Environment = env });
+        _env = new WorldEnvironment { Environment = env };
+        AddChild(_env);
         var sun = new DirectionalLight3D
         {
             ShadowEnabled = true, RotationDegrees = new Vector3(-38, -130, 0), LightEnergy = 1.15f,
@@ -143,8 +149,9 @@ public partial class TerrainLab : Node3D
         var v = Views[i];
         _viewName = v.Name;
         var eye = WorldPos.FromKm(v.EyeXKm, v.EyeZKm);
-        double ground = Math.Max(WorldData.Terrain.Height(eye.X, eye.Z), 0);
-        eye = eye with { Y = Math.Max(v.EyeAlt, ground + 2) };
+        double ground = WorldData.Terrain.Height(eye.X, eye.Z);
+        eye = eye with { Y = Math.Max(v.EyeAlt, Math.Min(ground, 0) + 2) };   // may be below sea level (diving)
+        if (ground > 0) eye = eye with { Y = Math.Max(eye.Y, ground + 2) };
         _origin.MoveTo(eye);
         _terrain?.Reset();
         _origin.Place(_camera, eye);
@@ -159,8 +166,20 @@ public partial class TerrainLab : Node3D
         if (k.Keycode == Key.F1 && _hud is not null) _hud.Visible = !_hud.Visible;
         if (k.Keycode == Key.C) DropAhead(new Vector3(1, 1, 1), 40);
         if (k.Keycode == Key.V) DropAhead(new Vector3(1.8f, 1.5f, 4.4f), 1300);
+        if (k.Keycode == Key.B) DropFloater(ahead: true);
+        if (k.Keycode is Key.Bracketleft or Key.Bracketright && _ocean is not null)
+        {
+            _seaState = Math.Clamp(_seaState + (k.Keycode == Key.Bracketright ? 0.1 : -0.1), 0, 1);
+            _ocean.SetConditions(new Core.Water.SeaConditions(0.6, _seaState));
+        }
         if (k.Keycode == Key.X) { foreach (var c in _crates) if (IsInstanceValid(c)) c.QueueFree(); _crates.Clear(); }
         if (k.Keycode == Key.Escape) GetTree().ChangeSceneToFile("res://scenes/Boot.tscn");
+    }
+
+    private void BuildOcean()
+    {
+        _ocean = new Ocean { Name = "Ocean", Camera = _camera, Environment = _env };
+        _world.AddChild(_ocean);
     }
 
     // ------------------------------------------------------------------ crates
@@ -187,6 +206,65 @@ public partial class TerrainLab : Node3D
         var target = _origin.ToWorld(cam.Origin - cam.Basis.Z * 25);
         double ground = Ground.SurfaceHeightAt(target.X, target.Z);
         Drop(target with { Y = Math.Max(target.Y, ground + 8) }, size, mass);
+    }
+
+    private RigidBody3D DropFloater(bool ahead, WorldPos? at = null)
+    {
+        WorldPos p;
+        if (at is { } a) p = a;
+        else
+        {
+            var cam = _camera.GlobalTransform;
+            p = _origin.ToWorld(cam.Origin - cam.Basis.Z * 20);
+            p = p with { Y = Math.Max(p.Y, Ground.SurfaceHeightAt(p.X, p.Z) + 4) };
+        }
+        var size = new Vector3(1.2f, 0.8f, 1.6f);
+        var body = Drop(p, size, 1.2f * 0.8f * 1.6f * 450);     // wooden crate, ~450 kg/m³: floats
+        body.LinearDamp = 0.05f;
+        _ocean?.AddFloater(body, size, 450);
+        return body;
+    }
+
+    private void StartFloatTest()
+    {
+        var c = WorldPos.FromKm(44.3, 59.4);
+        _origin.MoveTo(c);
+        int placed = 0;
+        for (double r = 2500; placed < 12 && r < 6000; r += 40)
+        {
+            double ang = placed * 0.5236 + r * 0.0007;
+            var p = c.Offset(r * Math.Cos(ang), 0, r * Math.Sin(ang));
+            if (Ground.HeightAt(p) > -6) continue;          // open water at least 6 m deep
+            if (placed == 0) _origin.Place(_camera, p with { Y = 30 });
+            DropFloater(false, p with { Y = 3 });
+            placed++;
+        }
+        GD.Print($"TerrainLab: float test dropped {placed} crates into the sea");
+    }
+
+    private void UpdateFloatTest(double delta)
+    {
+        if (_testTime == 0 && !_crates.TrueForAll(c => _collision.IsReady(_origin.WorldPositionOf(c))))
+        {
+            if (Time.GetTicksMsec() > 120_000) { GD.Print("JUSTBAD_OCEAN_FLOAT RESULT=FAIL (ground never arrived)"); GetTree().Quit(1); }
+            return;
+        }
+        _testTime += delta;
+        if (_testTime < 25) return;
+        int floating = 0;
+        double worst = 0;
+        foreach (var b in _crates)
+        {
+            var w = _origin.WorldPositionOf(b);
+            double off = w.Y - _ocean!.SurfaceHeight(w.X, w.Z);
+            worst = Math.Max(worst, Math.Abs(off));
+            if (Math.Abs(off) < 0.6 && b.LinearVelocity.Length() < 4) floating++;
+        }
+        bool pass = _crates.Count >= 10 && floating == _crates.Count;
+        GD.Print(FormattableString.Invariant(
+            $"JUSTBAD_OCEAN_FLOAT crates={_crates.Count} floating={floating} worst_offset_m={worst:0.00} sea_hs_m={_ocean!.Conditions.SignificantHeight:0.00} RESULT={(pass ? "PASS" : "FAIL")}"));
+        _floatTest = false;
+        GetTree().Quit(pass ? 0 : 1);
     }
 
     private void StartCollisionTest()
@@ -240,14 +318,12 @@ public partial class TerrainLab : Node3D
     public override void _PhysicsProcess(double delta)
     {
         if (_collisionTest) UpdateCollisionTest(delta);
+        if (_floatTest) UpdateFloatTest(delta);
     }
 
     public override void _Process(double delta)
     {
-        if (_collisionTest || _sea is null) return;
-        // sea plane follows the camera (snapped, so the ripple pattern never slides)
-        var cam = _camera.GlobalPosition;
-        _sea.GlobalPosition = new Vector3(Mathf.Snapped(cam.X, 64), 0, Mathf.Snapped(cam.Z, 64));
+        if (_collisionTest || _floatTest) return;
 
         if (_captureIndex >= 0) Capture();
 
@@ -258,7 +334,8 @@ public partial class TerrainLab : Node3D
             $"TERRAIN LAB — {_viewName}   (1–{Views.Length} viewpoints, right mouse look, WASD/QE, Shift fast, wheel speed, F1 HUD)\n" +
             $"position {w.X / 1000:0.000} km E, {w.Z / 1000:0.000} km S   altitude {w.Y:0} m   ground {s.Height:0.0} m   {s.Region}\n" +
             $"surface {Ground.SurfaceAt(w.X, w.Z)}   speed {_camera.Speed:0} m/s   tiles {_terrain?.TileCount} (+{_terrain?.PendingCount} building)   collision {_collision.TileCount} (+{_collision.BuildingCount})   crates {_crates.Count} ({_collision.FrozenCount} waiting for ground)\n" +
-            $"origin {_origin.Origin} rebases {_origin.RebaseCount}   fps {Engine.GetFramesPerSecond():0}   [C] crate  [V] car-sized block  [X] clear";
+            $"origin {_origin.Origin} rebases {_origin.RebaseCount}   fps {Engine.GetFramesPerSecond():0}   [C] crate  [V] car-sized block  [B] floating crate  [X] clear\n" +
+            $"sea state {_seaState:0.0} (Hs {_ocean?.Conditions.SignificantHeight:0.0} m) [ and ] to change{(_ocean?.CameraUnderwater == true ? "   UNDERWATER" : "")}";
     }
 
     private void Capture()
@@ -270,7 +347,7 @@ public partial class TerrainLab : Node3D
         GD.Print($"TerrainLab: captured {file} ({Views[_captureIndex].Name})");
         _captureIndex++;
         _captureWait = 0;
-        if (_captureIndex >= Views.Length) { GetTree().Quit(); return; }
+        if (_captureIndex >= Views.Length || _captureOnly >= 0) { GetTree().Quit(); return; }
         GoTo(_captureIndex);
     }
 

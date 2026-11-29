@@ -6,7 +6,7 @@ using JustBad.World;
 namespace JustBad.World;
 
 /// <summary>Debug free-fly camera. Hold right mouse to look; WASD move, Q/E down/up, Shift ×6, Ctrl ×0.15,
-/// mouse wheel changes base speed. Never goes below the terrain. Must be a child of WorldRoot.</summary>
+/// mouse wheel changes base speed. Never goes below the terrain (but can go under water). Must be a child of WorldRoot.</summary>
 public partial class FlyCamera : Camera3D
 {
     public double BaseSpeed { get; set; } = 40;
@@ -65,7 +65,7 @@ public partial class FlyCamera : Camera3D
         // never under the ground
         var origin = OriginService.Instance;
         var w = origin.WorldPositionOf(this);
-        double ground = Math.Max(WorldData.Terrain.Height(w.X, w.Z), 0);
+        double ground = WorldData.Terrain.Height(w.X, w.Z);     // the seabed, not the sea: you can dive
         if (w.Y < ground + 1.7) GlobalPosition = GlobalPosition with { Y = (float)(ground + 1.7 - origin.Origin.Y) };
     }
 }

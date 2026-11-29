@@ -89,3 +89,22 @@ WorldRoot (D10). `Ground` answers height/surface/raycast queries from the sample
 Proof: `--lab=terrain --collision-test` drops 25 crates on the slice island (59 km from origin): all rest within
 2 cm of the expected height. Lesson: headless `--fixed-fps` simulates faster than workers build, so the safety
 freeze is load-bearing, not theoretical.
+
+## D15 — Ocean: one Gerstner sum on CPU and GPU (2026-11-29)
+`Core/Water/OceanWaves`: 32 Gerstner waves from a JONSWAP-shaped spectrum, scaled so the measured significant
+height equals the requested one (tested at 0.36 / 1.52 / 3.32 m), steepness shared from a fold budget so crests
+sharpen without looping (min Jacobian 0.62 in a storm), long waves calmed in shallow water. Phases are reduced mod 2π
+in double on the CPU, origin and time included, and handed to the shader each frame, so waves don't jitter 60 km out
+or after hours; a GPU-style float evaluation matches the CPU to the millimetre (test). `Ocean` (Game) draws one
+camera-following grid (~1 m near, ~0.5 km at 30 km), bakes a 4 km depth field around the camera for shallows and
+shore foam, refracts and absorbs what's below, foams on folding crests, switches to underwater fog, and applies
+buoyancy from the same sum. Proof: `--float-test`, 12 wooden crates float within 16 cm of the wave surface.
+Not yet: wakes, splashes, shore-parallel breaking waves, rivers (port `refs/river` later).
+
+## D16 — Terrain textures: CC0 photos in two texture arrays (2026-11-29)
+Tom approved downloading textures. Seven CC0 materials from ambientCG (1K), packed by `tools/textures/pack_terrain.py`
+into `Game/assets/textures/terrain/` (albedo+roughness array, normal array; one slice per Surface; licence file
+alongside). Each slice is tinted so its average colour becomes the palette colour (regions keep their identity),
+two scales per slice against tiling, triplanar rock. Photo roughness made whole hillsides look like wet plastic at
+grazing angles, so terrain roughness is clamped to ≥ 0.62 except at the wet waterline. Import step added to the run
+scripts (`Game/.godot` is not in git).

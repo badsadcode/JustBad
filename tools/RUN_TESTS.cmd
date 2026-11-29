@@ -7,6 +7,8 @@ echo == Core tests
 dotnet test "%root%\Tests\Core.Tests\JustBad.Core.Tests.csproj" -nologo -v q || exit /b 1
 echo == Game build
 dotnet build "%root%\Game\JustBad.csproj" -nologo -v q || exit /b 1
+echo == Import assets (texture arrays etc. are imported into Game\.godot, which is not in git)
+"%godot%" --headless --path "%root%\Game" --import >nul 2>&1
 echo == Smoke
 "%godot%" --headless --path "%root%\Game" -- --smoke || exit /b 1
 echo == OriginLab: 1000 rebases at the far corner
@@ -15,4 +17,6 @@ echo == OriginLab: realistic cadence, 100 rebases 2 s apart
 "%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=origin --test --every=120 --count=100 || exit /b 1
 echo == TerrainLab: 25 crates dropped on the slice island
 "%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --collision-test || exit /b 1
+echo == Ocean: 12 wooden crates must float on the waves
+"%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --float-test || exit /b 1
 echo ALL PASSED

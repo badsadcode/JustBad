@@ -47,9 +47,9 @@ public static class TerrainPalette
         new(0.47f, 0.50f, 0.20f), // Fields
         new(0.70f, 0.66f, 0.50f), // Seabed
     };
-    private static readonly float[] Roughness = { 0.85f, 0.92f, 0.95f, 0.80f, 0.90f, 0.88f, 0.93f, 0.75f };
-    private static readonly float[] DetailStrength = { 0.35f, 0.70f, 0.80f, 0.90f, 0.55f, 0.60f, 0.65f, 0.40f };
-    private static readonly float[] BumpStrength = { 0.04f, 0.10f, 0.16f, 0.30f, 0.08f, 0.12f, 0.07f, 0.03f };
+    // metres per texture repeat, and how strongly each photo's normal map shows
+    private static readonly float[] TexScale = { 4.0f, 3.0f, 3.5f, 9.0f, 4.0f, 2.5f, 5.0f, 5.0f };
+    private static readonly float[] NormalStrength = { 0.6f, 0.8f, 0.9f, 1.0f, 0.7f, 0.8f, 0.7f, 0.5f };
 
     private static ShaderMaterial? _material;
 
@@ -66,10 +66,23 @@ public static class TerrainPalette
         var detail = new NoiseTexture2D { Width = 512, Height = 512, Seamless = true, GenerateMipmaps = true, Noise = noise, Normalize = true };
         var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/terrain.gdshader") };
         m.SetShaderParameter("detail", detail);
-        m.SetShaderParameter("albedo", Albedo.Select(c => new Vector3(c.SrgbToLinear().R, c.SrgbToLinear().G, c.SrgbToLinear().B)).ToArray());
-        m.SetShaderParameter("roughness", Roughness);
-        m.SetShaderParameter("detail_strength", DetailStrength);
-        m.SetShaderParameter("bump_strength", BumpStrength);
+        m.SetShaderParameter("albedo_rough", GD.Load<CompressedTexture2DArray>("res://assets/textures/terrain/terrain_albedo_rough.webp"));
+        m.SetShaderParameter("normals", GD.Load<CompressedTexture2DArray>("res://assets/textures/terrain/terrain_normal.webp"));
+
+        // tint each photo so its average colour becomes the palette colour (in linear light)
+        var json = Json.ParseString(FileAccess.GetFileAsString("res://assets/textures/terrain/terrain_textures.json")).AsGodotDictionary();
+        var avg = json["average_srgb"].AsGodotArray();
+        var tint = new Vector3[Albedo.Length];
+        for (int i = 0; i < tint.Length; i++)
+        {
+            var a = avg[i].AsGodotArray();
+            var photo = new Color((float)a[0], (float)a[1], (float)a[2]).SrgbToLinear();
+            var want = Albedo[i].SrgbToLinear();
+            tint[i] = new Vector3(want.R / Math.Max(photo.R, 0.02f), want.G / Math.Max(photo.G, 0.02f), want.B / Math.Max(photo.B, 0.02f));
+        }
+        m.SetShaderParameter("tint", tint);
+        m.SetShaderParameter("tex_scale", TexScale);
+        m.SetShaderParameter("normal_strength", NormalStrength);
         return m;
     }
 

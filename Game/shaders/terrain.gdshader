@@ -1,79 +1,96 @@
-// Terrain material, M1.4. Eight surfaces blended by per-vertex splat weights (CUSTOM0 = sand, grass, jungle,
-// rock; CUSTOM1 = laterite, ash, fields, seabed), computed in Core by TerrainSurface so gameplay agrees with
-// what you see. No texture assets yet: every surface is a colour plus procedural detail from one seamless noise
-// texture sampled at several world-anchored scales, with bump from the noise, height-based blend sharpening,
-// macro variation that kills tiling, and wet darkening at the waterline. Real PBR textures can replace the
-// per-surface detail later without touching the blend.
+// Terrain material, M1.5 textures (was procedural in M1.4). Eight surfaces blended by per-vertex splat weights
+// (CUSTOM0 = sand, grass, jungle, rock; CUSTOM1 = laterite, ash, fields, seabed) from Core's TerrainSurface, so
+// gameplay agrees with what you see. Each surface is a slice of two texture arrays (CC0 ambientCG photos packed by
+// tools/textures/pack_terrain.py): colour + roughness, and normals. Every slice is tinted to the palette colour, so
+// regions keep their identity whatever the photo. Anti-tiling: two scales per slice and macro variation. Rock is
+// projected from the side on steep slopes (triplanar), so cliffs don't smear.
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
 global uniform vec3 world_origin;
 
-uniform sampler2D detail : repeat_enable, filter_linear_mipmap_anisotropic;
-uniform vec3 albedo[8];
-uniform float roughness[8];
-uniform float detail_strength[8];
-uniform float bump_strength[8];
-uniform float blend_sharpness = 6.0;
+uniform sampler2DArray albedo_rough : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2DArray normals : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D detail : repeat_enable, filter_linear_mipmap;
+uniform vec3 tint[8];            // linear multiplier: palette colour / photo's average colour
+uniform float tex_scale[8];      // metres per texture repeat
+uniform float normal_strength[8];
+uniform float blend_sharpness = 5.0;
 
 varying vec4 w0;
 varying vec4 w1;
 varying vec3 world_pos;
+varying vec3 world_normal;
 
 void vertex() {
 	w0 = CUSTOM0;
 	w1 = CUSTOM1;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz + world_origin;
+	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 // keep texture coordinates small: world positions reach 64 km, floats would lose texel precision
-vec2 wrap(vec2 p, float period) { return mod(p, period); }
+vec2 wrap(vec2 p) { return mod(p, 2048.0); }
 
-float n_at(vec2 p, float scale) { return texture(detail, wrap(p, 4096.0) / scale).r; }
+vec4 sample_slice(vec2 p, int i) {
+	vec4 a = texture(albedo_rough, vec3(wrap(p) / tex_scale[i], float(i)));
+	vec4 b = texture(albedo_rough, vec3(wrap(p * 0.27 + vec2(13.7, 71.3)) / tex_scale[i], float(i)));
+	return mix(a, b, 0.4);
+}
 
 void fragment() {
 	vec2 p = world_pos.xz;
-	float fine = n_at(p, 3.1);
-	float mid = n_at(p + vec2(91.0, 37.0), 17.0);
-	float coarse = n_at(p + vec2(-301.0, 173.0), 83.0);
-	float macro = n_at(p * 0.25 + vec2(17.0, -44.0), 197.0);   // ~800 m blotches
+	vec3 wn = normalize(world_normal);
+	float macro = texture(detail, wrap(p * 0.25 + vec2(17.0, -44.0)) / 197.0).r;
 
-	// height-based blend: each surface gets a "height" from noise; higher detail wins at the borders
 	float wt[8] = float[8](w0.r, w0.g, w0.b, w0.a, w1.r, w1.g, w1.b, w1.a);
-	float hgt[8] = float[8](fine, mid, coarse, fine * 0.6 + mid * 0.4, mid, fine, coarse, fine);
+	vec4 smp[8];
 	float best = 0.0;
-	for (int i = 0; i < 8; i++) { wt[i] = wt[i] * (0.35 + hgt[i]); best = max(best, wt[i]); }
+	for (int i = 0; i < 8; i++) {
+		if (wt[i] < 0.01) { smp[i] = vec4(0.0); wt[i] = 0.0; continue; }
+		if (i == 3) {
+			// rock: triplanar so steep faces get texture, not smears
+			vec3 bw = pow(abs(wn), vec3(4.0)); bw /= bw.x + bw.y + bw.z;
+			vec4 tx = texture(albedo_rough, vec3(wrap(world_pos.zy) / tex_scale[i], 3.0));
+			vec4 ty = sample_slice(p, i);
+			vec4 tz = texture(albedo_rough, vec3(wrap(world_pos.xy) / tex_scale[i], 3.0));
+			smp[i] = tx * bw.x + ty * bw.y + tz * bw.z;
+		} else {
+			smp[i] = sample_slice(p, i);
+		}
+		// height-based blend: brighter (higher) detail wins at borders
+		float h = dot(smp[i].rgb, vec3(0.33));
+		wt[i] = wt[i] * (0.4 + h);
+		best = max(best, wt[i]);
+	}
 	float sum = 0.0;
 	for (int i = 0; i < 8; i++) { wt[i] = pow(clamp(wt[i] / max(best, 1e-4), 0.0, 1.0), blend_sharpness); sum += wt[i]; }
 
 	vec3 col = vec3(0.0);
 	float rough = 0.0;
-	float bump = 0.0;
+	vec3 nrm_ts = vec3(0.0);
 	for (int i = 0; i < 8; i++) {
+		if (wt[i] <= 0.0) continue;
 		float w = wt[i] / max(sum, 1e-4);
-		float d = mix(fine, mid, 0.5) * 0.6 + coarse * 0.4;
-		vec3 c = albedo[i] * (1.0 + (d - 0.5) * detail_strength[i]);
-		col += c * w;
-		rough += roughness[i] * w;
-		bump += bump_strength[i] * w;
+		col += smp[i].rgb * tint[i] * w;
+		rough += smp[i].a * w;
+		vec3 n = texture(normals, vec3(wrap(p) / tex_scale[i], float(i))).xyz * 2.0 - 1.0;
+		nrm_ts += vec3(n.xy * normal_strength[i], 0.0) * w;
 	}
-	col *= 0.86 + 0.28 * macro;
+	col *= 0.85 + 0.3 * macro;
 
 	// wet at the waterline
 	float wet = 1.0 - smoothstep(0.15, 0.9, world_pos.y);
-	col *= mix(1.0, 0.62, wet);
-	rough = mix(rough, 0.18, wet);
+	col *= mix(1.0, 0.6, wet);
+	// photo roughness is fine on a patch, but over whole hillsides at grazing angles it reads as wet plastic
+	rough = mix(max(rough, 0.62), 0.15, wet);
 
-	// bump from the detail noise (screen-space derivatives of a world-space height)
-	float h = (fine * 0.5 + mid * 0.35 + coarse * 0.15) * bump;
-	vec3 dpdx = dFdx(VERTEX), dpdy = dFdy(VERTEX);
-	float dhdx = dFdx(h), dhdy = dFdy(h);
-	vec3 r1 = cross(dpdy, NORMAL), r2 = cross(NORMAL, dpdx);
-	float det = dot(dpdx, r1);
-	vec3 grad = sign(det) * (dhdx * r1 + dhdy * r2);
-	NORMAL = normalize(abs(det) * NORMAL - grad);
+	// apply the blended normal map in world space (planar XZ mapping: u = +x, v = +z), back to view space
+	vec3 n_world = normalize(wn + vec3(nrm_ts.x, 0.0, -nrm_ts.y));
+	NORMAL = normalize((VIEW_MATRIX * vec4(n_world, 0.0)).xyz);
+	if (!FRONT_FACING) NORMAL = -NORMAL;
 
 	ALBEDO = col;
-	ROUGHNESS = rough;
-	SPECULAR = 0.35;
+	ROUGHNESS = clamp(rough, 0.05, 1.0);
+	SPECULAR = 0.25;
 }
