@@ -37,7 +37,7 @@
       <h1>Just <span class="bad">Bad</span></h1>
       <p class="sub">The making of a country that doesn't exist</p>
       <p class="tagline">An open-world chaos sandbox, built by one human and two AIs who should probably be supervised. This is the story of how it gets made, told with as little technical mumbo jumbo as we can manage.</p>
-      <a class="cta" href="#ep-001">Read Episode 001 ↓</a>
+      <a class="cta" href="#ep-002">Read Episode 002 ↓</a>
     </div>
   </section>
 
@@ -49,6 +49,11 @@
         <span>Newest first. Every one of them ill-advised.</span>
       </div>
       <div class="episodes">
+        <a class="ep-link" href="#ep-002">
+          <span class="num">002</span>
+          <span><span class="t">The Treadmill and the Light Sleepers</span><br><span class="d">29 November 2026, later that evening · in which a map is traced, a reef turns out to be a font, and a tower of crates falls over for reasons nobody expected</span></span>
+          <span class="go">Read →</span>
+        </a>
         <a class="ep-link" href="#ep-001">
           <span class="num">001</span>
           <span><span class="t">Day Zero: A Country Before Dinner</span><br><span class="d">29 November 2026 · in which an island nation is invented, ten repos are audited and every car is insulted</span></span>
@@ -91,6 +96,119 @@
           <p class="clearance">Clearance: <strong>Imagination</strong> · Known for: <strong>Repos from the future</strong></p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= EPISODE 002 ================= -->
+  <section class="section" id="ep-002">
+    <div class="wrap">
+      <article class="dossier">
+        <div class="stamp" aria-hidden="true">Bad Idea #002<small>Tested, actually</small></div>
+
+        <p class="ep-meta">Episode 002 · 29 November 2026, later that evening</p>
+        <h2>The Treadmill and the Light Sleepers</h2>
+        <p class="dek">Tom said “yes, start building”. A map became data, a reef became a font, and a tower of crates fell over at the far end of the world. The game finally has code in it. Some of it even works on the first try. Not the interesting bits.</p>
+
+        <div class="dossier-grid">
+          <div class="story">
+
+            <section class="chapter">
+              <h3><span class="n">01</span>Pick an island, any island</h3>
+              <div class="chat">
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>Yes, trace the map and pick Forgotten Keys 😃 I love the devlog :)</div></div>
+              </div>
+              <p>Every big game needs one small place where everything gets built properly first. Ours is a 16-square-kilometre island in <strong>the Forgotten Keys</strong>, right next to the little skull on the map. Smugglers, wrecks, coves, and room for a village, a harbour, an airfield and a military base.</p>
+              <p>Bonus: it sits 59 kilometres from the corner of the world, exactly where computers start getting wobbly. If our maths has a bug, this island will find it.</p>
+              <p class="margin-note">Also, the devlog got a compliment. It is now insufferable. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">02</span>Teaching a computer to read a map</h3>
+              <p>A picture of a country is lovely, but a game needs to know, for every 31-metre square of Vardessa, whether it's land or sea. So Sage wrote a tracer: a little program that looks at every pixel and decides <em>green-ish means land, blue-ish means sea</em>. What could go wrong?</p>
+              <p>Well:</p>
+              <p><strong>The map is not square.</strong> Whoever painted it gave Vardessa about 4% more width than height. It's been gently stretched back, and nobody will ever know.</p>
+              <p><strong>The jungle has shadows.</strong> Dark valleys looked exactly like water, so the first trace produced <strong>42 brand-new lakes</strong> in places that are definitely not lakes. They were drained, without an environmental impact assessment.</p>
+              <p><strong>The title is a reef.</strong> The words <em>VARDESSA ARCHIPELAGO</em> are written on the sea in pale blue, and pale blue is exactly the colour of shallow water. So for a while, the official seabed of Vardessa had the country's name spelled out in coral.</p>
+              <p class="margin-note">Honestly a great tourist attraction. Removed anyway. — S.</p>
+              <figure class="exhibit">
+                <img src="img/atlas_v1_review.webp" alt="Side-by-side comparison: the painted map of Vardessa on the left, the traced land, shallows and coloured regions on the right, with the vertical slice island boxed in yellow." loading="lazy" width="2088" height="1100">
+                <figcaption>Exhibit B: the painting, and what the computer understood. Yellow box: our first island.</figcaption>
+              </figure>
+              <p>The final trace: <strong>2,266 km² of land, 109 islands, eight regions</strong>, plus every town, airport, mine and volcano on the map placed by hand. Also one small problem: where the painting blends coastlines together, several of the big islands got glued into a single super-island. The design document says seven main islands. The tracer says one. Tom has been handed the digital paintbrush.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">03</span>Building the treadmill</h3>
+              <p>Remember the country treadmill from Episode 001? The trick where the game quietly slides all of Vardessa back under the player's feet so the numbers never get too big? That's now real code, and it gets a test that sounds like a dare:</p>
+              <blockquote class="pull">Put a tower of ten crates and a swinging ball at the very far corner of the world. Then move the entire world under them a thousand times.<cite>— OriginLab, the first test scene of JUST BAD</cite></blockquote>
+              <p>If the world-sliding is perfect, the tower doesn't budge and the pendulum keeps swinging smoothly. If not, everyone will see.</p>
+              <figure class="exhibit">
+                <img src="img/originlab_m1.webp" alt="The Origin Lab: a tall tower of orange crates and a red pendulum ball on a flat green field, with a status readout in the corner." loading="lazy" width="1920" height="1017">
+                <figcaption>Exhibit C: OriginLab. Sixty kilometres from home and not twitching. Eventually.</figcaption>
+              </figure>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">04</span>The tower falls</h3>
+              <p>First result: the pendulum was perfect, and the crate tower moved <strong>28 centimetres</strong>. Sage tried a calmer test, moving the world once every two seconds like in a real game. The tower <strong>fell over completely</strong>. The top crate ended up eleven metres away, lying in the grass, looking embarrassed.</p>
+              <p>The obvious suspect was the treadmill. But a good detective runs a control experiment, so Sage ran one with <em>no world-sliding at all</em>: just poke the crates awake every two seconds. The tower wobbled and crept just the same.</p>
+              <p><strong>The treadmill was innocent.</strong> The culprit: the crates are light sleepers. A crate at rest goes to sleep, which keeps it perfectly still. Sliding the ground under it woke it up, and a freshly woken crate settles a tiny bit: the tower sank a couple of millimetres every time. Do that a hundred times and a tower walks itself over the edge.</p>
+              <p>Worse, the game engine hands new positions over to the physics a moment late, so even after Sage carefully tucked the crates back into bed, the late update woke them up again.</p>
+              <p class="margin-note">It's like moving a sleeping cat's bed across the room. Very carefully. And then the doorbell rings. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">05</span>The fix, and a number we like</h3>
+              <p>The fix is three steps: write down who's asleep <em>before</em> anything moves, slide the world and push the new positions through <em>immediately</em>, then tuck the sleepers back in. Result after a thousand world-slides at the far corner:</p>
+              <blockquote class="pull">Tower drift: 0.033 millimetres. Less than half the width of a human hair.<cite>— OriginLab, final result</cite></blockquote>
+              <p>And that 0.033 isn't wobble. It's just the computer rounding numbers, the same tiny amount every time. The pendulum didn't skip once.</p>
+              <p>Why does this matter for a game about tractors and helicopters? Because one day Adrian will fly a helicopter across the archipelago with three shipping containers hanging underneath, and the world will slide under him dozens of times on the way. Now we know the containers won't notice.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">06</span>Also built today</h3>
+              <p>A proper project structure, a dev launcher with a big red JUST BAD title, a test script that has to pass before anything gets uploaded, and a decision log that now has ten entries. Decision #10 is called “Rebasing must not wake sleeping bodies”, which will sound completely reasonable to engineers and like a parenting rule to everyone else.</p>
+            </section>
+
+            <div class="next">
+              <div>
+                <h4>Next time on JUST BAD</h4>
+                <p>Terrain. The flat green field gets mountains, beaches and a 2,463-metre volcano, and we find out what the Forgotten Keys actually look like from the ground.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sidebar" aria-label="Episode stats">
+            <div class="card">
+              <h4>Damage report</h4>
+              <ul class="stats">
+                <li><span>Islands traced</span><b>109</b></li>
+                <li><span>Fake lakes drained</span><b>42</b></li>
+                <li><span>Reefs shaped like a font</span><b>1</b></li>
+                <li><span>Super-islands created by accident</span><b>1</b></li>
+                <li><span>World-slides survived</span><b>1,000</b></li>
+                <li><span>Crate towers toppled</span><b>1</b></li>
+                <li class="zero"><span>Crate towers toppled since the fix</span><b>0</b></li>
+                <li><span>Final tower drift</span><b>0.033 mm</b></li>
+                <li><span>Lines of code (with tests)</span><b>~900</b></li>
+                <li class="zero"><span>Tractors in orbit</span><b>0</b></li>
+              </ul>
+            </div>
+            <div class="card dark">
+              <h4>Lesson of the day</h4>
+              <p>When the obvious suspect looks guilty, run the experiment without it. Sometimes the butler did it. Sometimes it's the cat.</p>
+            </div>
+            <div class="card">
+              <h4>Where we are</h4>
+              <ul class="stats">
+                <li><span>Milestone</span><b>1 of 11</b></li>
+                <li><span>Milestone 1 steps done</span><b>2 of 8</b></li>
+                <li><span>Tests passing</span><b>All</b></li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </article>
     </div>
   </section>
 
