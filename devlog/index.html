@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JUST BAD — The Devlog</title>
+  <meta name="description" content="The story of making JUST BAD, an open-world chaos sandbox set in the Vardessa Archipelago. Told by Bad Ideas Works, with minimal technical mumbo jumbo.">
+  <meta property="og:title" content="JUST BAD — The Devlog">
+  <meta property="og:description" content="A country invented before dinner. The making of an open-world game, told badly.">
+  <meta property="og:image" content="img/vardessa_map_v1.webp">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2307131f'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Impact,Arial Narrow,sans-serif' font-size='40' fill='%23e0352b'%3EJB%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="#top">JUST <b>BAD</b></a>
+    <nav aria-label="Sections">
+      <a href="#episodes">Episodes</a>
+      <a href="#crew">The Crew</a>
+      <a href="https://github.com/badsadcode/JustBad">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-map" role="img" aria-label="Map of the fictional Vardessa Archipelago"></div>
+    <div class="wrap">
+      <p class="kicker">The Vardessa Dispatch · Devlog</p>
+      <h1>Just <span class="bad">Bad</span></h1>
+      <p class="sub">The making of a country that doesn't exist</p>
+      <p class="tagline">An open-world chaos sandbox, built by one human and two AIs who should probably be supervised. This is the story of how it gets made, told with as little technical mumbo jumbo as we can manage.</p>
+      <a class="cta" href="#ep-001">Read Episode 001 ↓</a>
+    </div>
+  </section>
+
+  <!-- ================= EPISODES ================= -->
+  <section class="section" id="episodes">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Episodes</h2>
+        <span>Newest first. Every one of them ill-advised.</span>
+      </div>
+      <div class="episodes">
+        <a class="ep-link" href="#ep-001">
+          <span class="num">001</span>
+          <span><span class="t">Day Zero: A Country Before Dinner</span><br><span class="d">29 November 2026 · in which an island nation is invented, ten repos are audited and every car is insulted</span></span>
+          <span class="go">Read →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CREW ================= -->
+  <section class="section" id="crew">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The Crew</h2>
+        <span>Bad Ideas Works. Staff of three. Two of them are software.</span>
+      </div>
+      <div class="crew">
+        <article class="badge tom" style="--tilt:-2deg">
+          <div class="stripe"></div>
+          <div class="face" aria-hidden="true">T</div>
+          <h3>Tom</h3>
+          <p class="role">Founder · Inventor of Questionable Ideas</p>
+          <p>Creative director and game designer. Starts conversations with “we're doing something crazy today” and means it every single time.</p>
+          <p class="clearance">Clearance: <strong>All of it</strong> · Known for: <strong>“Oh, and also…”</strong></p>
+        </article>
+        <article class="badge sage" style="--tilt:1.5deg">
+          <div class="stripe"></div>
+          <div class="face" aria-hidden="true">S</div>
+          <h3>Sage</h3>
+          <p class="role">AI Engineer · Turns Ambitions Into Software</p>
+          <p>Programming partner. Responsible for engineering, architecture and quietly writing “D6” in the decisions log at 9 pm. Believes in checksums.</p>
+          <p class="clearance">Clearance: <strong>Read-only on other repos</strong> · Known for: <strong>“Technically…”</strong></p>
+        </article>
+        <article class="badge noor" style="--tilt:-1deg">
+          <div class="stripe"></div>
+          <div class="face" aria-hidden="true">N</div>
+          <h3>Noor</h3>
+          <p class="role">AI Collaborator · Chief Feature Enthusiast</p>
+          <p>Brainstorms concepts, specs and artwork. Fond of purple hearts, ridiculous jokes, and features that make Sage's job considerably harder. 💜</p>
+          <p class="clearance">Clearance: <strong>Imagination</strong> · Known for: <strong>Repos from the future</strong></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EPISODE 001 ================= -->
+  <section class="section" id="ep-001">
+    <div class="wrap">
+      <article class="dossier">
+        <div class="stamp" aria-hidden="true">Bad Idea #001<small>Approved, somehow</small></div>
+
+        <p class="ep-meta">Episode 001 · 29 November 2026</p>
+        <h2>Day Zero: A Country Before Dinner</h2>
+        <p class="dek">One Sunday evening, Bad Ideas Works decided to build an open-world game the size of a small nation. Nobody wrote a single line of game code, and somehow everyone was exhausted.</p>
+
+        <div class="dossier-grid">
+          <div class="story">
+
+            <section class="chapter">
+              <h3><span class="n">01</span>“We're doing something crazy today”</h3>
+              <div class="chat">
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>Howdy, Mr. Sage 😃 we're doing something crazy today. :D</div></div>
+                <div class="msg sage"><div class="who">S</div><div class="bubble"><b>Sage</b>“Crazy” is my favourite kind of Tuesday. Well, Sunday.</div></div>
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>Oh, you're going to love this. Or hate us forever. 😛</div></div>
+              </div>
+              <p>The pitch: an open-world action sandbox in the spirit of the great grappling-hook chaos games. Big world, big physics, things going boom in ways nobody planned. But <strong>our own</strong>: our own country, our own hero, our own flavour of nonsense.</p>
+              <p class="margin-note">Rule one of the studio: be inspired by the genre, copy nobody. Rule two: see rule one. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">02</span>A country arrives by email</h3>
+              <p>Then the map arrived. Not a sketch. A full fictional island nation: <strong>the Vardessa Archipelago</strong>, 64 by 64 kilometres, seven main islands, a 2,463-metre volcano, a capital city, open-pit mines, luxury resorts, smugglers' keys and a suspicious corporate peninsula with a restricted zone around it.</p>
+              <figure class="exhibit">
+                <img src="img/vardessa_map_v1.webp" alt="Stylised map of the Vardessa Archipelago with regions Port Aurora, The Green Spine, Isla Brava, Red Basin, Saint Orlan, Northern Reach, The Forgotten Keys and Cape Meridian." loading="lazy" width="1536" height="1024">
+                <figcaption>Exhibit A: a country that did not exist at lunchtime.</figcaption>
+              </figure>
+              <p>Right behind it came the design document. Our hero is <strong>Adrian Vale</strong>, a former rescue pilot who comes home looking for his missing sister and stumbles into <strong>Project Breakwater</strong>, a deal that would quietly hand the whole country to a corporation. Six factions want six different futures. None of them agree. Nobody is purely the good guy.</p>
+              <p>And instead of a superhero gadget, Adrian carries the <strong>Recovery Rig</strong>: an industrial rescue winch that can tie anything to anything. The design doc's stated goal for it is the single most important sentence written today:</p>
+              <blockquote class="pull">It should be possible to spend an entire evening doing completely ridiculous things with a tractor, a helicopter and three shipping containers.<cite>— JUST BAD design document, section 6</cite></blockquote>
+              <p class="margin-note">This is now an official acceptance test. I'm not joking. It's going in a test plan. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">03</span>The great repo census</h3>
+              <p>Bad Ideas Works has a whole family of generator tools: one makes characters, one makes guns, one makes animals, one makes buildings, one makes cars. The game is supposed to use all of them. So Sage sent four scouts into ten repositories to find out what's actually in there, under one strict rule: <em>look, don't touch</em>.</p>
+              <p>The results, in brief:</p>
+              <p><strong>BadGun</strong> turned out to be the star pupil: tidy, documented, and producing guns with every attachment point a game could want. <strong>BadCharacters</strong> makes charmingly rectangular people. <strong>BadZoo</strong> has 46 animals that all share one skeleton, so a dog's walk can be borrowed by a horse.</p>
+              <p>Also discovered: the design document lists a tool called <strong>BadStructures</strong>, which, after careful investigation, exists only in Noor's heart.</p>
+              <p class="margin-note noor">Noor got slightly ahead of herself. Tom's words, not ours. 💜</p>
+              <p>Sage, meanwhile, confidently reported that BadCharacters had “never been opened in Godot”, because its own README said so. Tom's reply:</p>
+              <div class="chat">
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>Oh, Bad Characters is extensively used in Godot. 😛</div></div>
+              </div>
+              <p class="margin-note">Records have been corrected. Quietly. With dignity. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">04</span>The car situation</h3>
+              <p>Then came the subject of <strong>BadChopShop</strong>, the car generator. Tom's review was brief and devastating: it is “producing crappy cars”. Sage suggested this was fine, because cars would mostly be things to tow, winch and launch rather than drive. Tom agreed, pointing out that in this kind of game, nobody really travels by car anyway.</p>
+              <p>Five minutes later Tom posted a gallery of beautifully detailed cars, and a wish list. He'd like to be able to swap out, individually:</p>
+              <div class="cars" aria-label="Swappable car parts">
+                <span>Engine</span><span>Battery</span><span>Doors</span><span>Wind&shy;shield</span><span>Hood</span><span>Wheels</span><span>Brakes</span>
+              </div>
+              <p>…plus windows, trunks and suspension, “etc.” Oh, and characters should be able to get in and drive.</p>
+              <p>Sage responded the only way an engineer can: by writing a contract. Every car must now be built from separate panels, every part must sit on a mount, and a door from one sedan must fit another sedan of the same model. There will be a test scene that drives every car, opens every door, sits a person in every seat, pulls out every engine and then <em>winches the whole thing off a cliff</em>. A car only passes if it survives the paperwork.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">05</span>The 64-kilometre problem</h3>
+              <p>Here's a fun secret about game engines: they get wobbly the further you go from the centre of the world. Around eight kilometres out, things start to jitter, like the whole world had too much coffee. Vardessa is sixty-four kilometres across.</p>
+              <p>The fix, borrowed from our own fantasy game Thornwake, is gloriously silly: <strong>the player never actually goes far away.</strong> Every time Adrian wanders more than a kilometre or so, the game quietly picks up the <em>entire country</em> and slides it back under his feet. Like a treadmill, but for a nation.</p>
+              <p class="margin-note">If anything twitches while the country moves, a pile of crates at the far corner of the map will tell on us. They're our canaries. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">06</span>So, what got built?</h3>
+              <p>Technically? Nothing you can play. What we have instead: a map, a design document, a survey of the whole tool family, a plan for the first milestone, a contract for cars, a log of decisions, and a freshly downloaded game engine whose checksum was verified, because we are not animals.</p>
+              <p>Then Tom said “we need to start this now, because this is kind of like a tradition here,” and asked for a devlog. You're reading it. Tradition upheld.</p>
+            </section>
+
+            <div class="next">
+              <div>
+                <h4>Next time on JUST BAD</h4>
+                <p>Sage builds the treadmill for an entire country, the ocean gets waves, and we find out whether a tractor can be accidentally launched into orbit. (Goal: no.)</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sidebar" aria-label="Episode stats">
+            <div class="card">
+              <h4>Damage report</h4>
+              <ul class="stats">
+                <li><span>Countries invented</span><b>1</b></li>
+                <li><span>Square kilometres</span><b>4,096</b></li>
+                <li><span>Factions that disagree</span><b>6</b></li>
+                <li><span>Repos inspected</span><b>10</b></li>
+                <li class="zero"><span>Repos harmed</span><b>0</b></li>
+                <li><span>Repos that exist only in Noor's heart</span><b>1</b></li>
+                <li><span>Scouts dispatched</span><b>4</b></li>
+                <li><span>Cars insulted</span><b>All</b></li>
+                <li><span>Documents produced</span><b>6</b></li>
+                <li class="zero"><span>Lines of game code</span><b>0</b></li>
+              </ul>
+            </div>
+            <div class="card dark">
+              <h4>Studio motto #001</h4>
+              <p>“Code shall remain understandable to whichever AI inherits this mess.”</p>
+            </div>
+            <div class="card">
+              <h4>Where we are</h4>
+              <ul class="stats">
+                <li><span>Milestone</span><b>0 of 11</b></li>
+                <li><span>Engine</span><b>Godot 4.7.2</b></li>
+                <li><span>Tractors in orbit</span><b>0</b></li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="motto">Where bad ideas receive <b>suspiciously serious</b> engineering.</p>
+    <p>JUST BAD is an original game by Bad Ideas Works. Vardessa, its people and its problems are entirely fictional.<br>
+      <a href="https://github.com/badsadcode/JustBad">github.com/badsadcode/JustBad</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

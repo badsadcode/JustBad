@@ -1,0 +1,16 @@
+# Reference clones of other Bad Ideas repos (read-only, never part of this repo)
+/refs/
+# Local engine binaries and downloads
+/.tools/
+# Godot / .NET build output
+.godot/
+.import/
+bin/
+obj/
+*.user
+# OS junk
+Thumbs.db
+.DS_Store
+
+# Local Claude settings
+.claude/settings.local.json

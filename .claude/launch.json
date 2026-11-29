@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "devlog", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8765", "--directory", "devlog"], "port": 8765 }
+  ]
+}
