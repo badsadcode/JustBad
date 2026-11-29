@@ -8,6 +8,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
 global uniform vec3 world_origin;
+global uniform float world_wetness;   // weather: 0 dry .. 1 soaked
 
 uniform sampler2DArray albedo_rough : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2DArray normals : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -79,14 +80,19 @@ void fragment() {
 	}
 	col *= 0.85 + 0.3 * macro;
 
-	// wet at the waterline
-	float wet = 1.0 - smoothstep(0.15, 0.9, world_pos.y);
-	col *= mix(1.0, 0.6, wet);
+	// wet at the waterline, and everywhere after rain; puddles collect on flat ground (not on rock or sand)
+	float puddle_mask = smoothstep(0.55, 0.75, texture(detail, wrap(p) / 23.0).r) * smoothstep(0.985, 0.998, wn.y)
+		* (1.0 - wt[0] / max(sum, 1e-4)) * (1.0 - wt[3] / max(sum, 1e-4));
+	float puddle = smoothstep(0.45, 0.9, world_wetness) * puddle_mask;
+	float wet = max(1.0 - smoothstep(0.15, 0.9, world_pos.y), world_wetness * 0.8);
+	wet = max(wet, puddle);
+	col *= mix(1.0, 0.72, wet);
 	// photo roughness is fine on a patch, but over whole hillsides at grazing angles it reads as wet plastic
-	rough = mix(max(rough, 0.62), 0.15, wet);
+	rough = mix(max(rough, 0.62), mix(0.3, 0.04, puddle), wet);
+	col = mix(col, col * 0.35, puddle);
 
 	// apply the blended normal map in world space (planar XZ mapping: u = +x, v = +z), back to view space
-	vec3 n_world = normalize(wn + vec3(nrm_ts.x, 0.0, -nrm_ts.y));
+	vec3 n_world = normalize(wn + vec3(nrm_ts.x, 0.0, -nrm_ts.y) * (1.0 - puddle));   // puddles are mirror-flat
 	NORMAL = normalize((VIEW_MATRIX * vec4(n_world, 0.0)).xyz);
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 

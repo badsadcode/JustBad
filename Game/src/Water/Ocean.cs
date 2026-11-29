@@ -37,9 +37,8 @@ public partial class Ocean : Node3D
 
     private readonly List<Floater> _floaters = new();
 
-    /// <summary>Camera the sea follows; its environment gets underwater fog.</summary>
+    /// <summary>Camera the sea follows.</summary>
     public Camera3D? Camera { get; set; }
-    public WorldEnvironment? Environment { get; set; }
     public SeaConditions Conditions => _waves.Conditions;
     public double Time => _time;
     public bool CameraUnderwater { get; private set; }
@@ -59,7 +58,8 @@ public partial class Ocean : Node3D
         _material.SetShaderParameter("foam_noise", new NoiseTexture2D { Width = 256, Height = 256, Seamless = true, Noise = foamNoise, GenerateMipmaps = true });
         _mesh = new MeshInstance3D { Name = "OceanSurface", Mesh = BuildGrid(), MaterialOverride = _material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_mesh);
-        SetConditions(new SeaConditions(0.6, 0.35));
+        SetConditions(new SeaConditions(0.6, 0.75));
+        SetSeaState(0.35);
     }
 
     public void SetConditions(SeaConditions c)
@@ -155,22 +155,21 @@ public partial class Ocean : Node3D
     private void UpdateUnderwater()
     {
         var w = _origin.WorldPositionOf(Camera!);
-        bool under = w.Y < SurfaceHeight(w.X, w.Z) - 0.05;
-        if (under == CameraUnderwater || Environment?.Environment is not { } env) { CameraUnderwater = under; return; }
-        CameraUnderwater = under;
-        if (under)
-        {
-            _savedFog = (env.FogDensity, env.FogLightColor, env.FogAerialPerspective);
-            env.FogDensity = 0.045f;
-            env.FogLightColor = new Color(0.04f, 0.28f, 0.32f);
-            env.FogAerialPerspective = 0;
-        }
-        else if (_savedFog is { } s)
-        {
-            env.FogDensity = s.Density; env.FogLightColor = s.Colour; env.FogAerialPerspective = s.Aerial;
-        }
+        CameraUnderwater = w.Y < SurfaceHeight(w.X, w.Z) - 0.05;   // Atmosphere switches the fog
     }
-    private (float Density, Color Colour, float Aerial)? _savedFog;
+
+    /// <summary>Weather input: scales the wave heights smoothly (no rebuild, no pop).</summary>
+    public void SetSeaState(double seaState)
+    {
+        const double reference = 0.75;   // the wave set is built for this; scaling stays within its fold budget
+        double scale = new SeaConditions(0, seaState).SignificantHeight / new SeaConditions(0, reference).SignificantHeight;
+        scale = Math.Clamp(scale, 0.05, 1.2);
+        if (Math.Abs(scale - _waves.AmplitudeScale) < 0.002) return;
+        _waves.AmplitudeScale = scale;
+        _material.SetShaderParameter("amplitude_scale", (float)scale);
+    }
+
+    public double SignificantHeight => _waves.Conditions.SignificantHeight * _waves.AmplitudeScale;
 
     // ------------------------------------------------------------------ buoyancy
 

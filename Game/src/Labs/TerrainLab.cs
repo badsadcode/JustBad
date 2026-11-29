@@ -5,6 +5,7 @@ using JustBad.Core.Atlas;
 using JustBad.Core.Terrain;
 using JustBad.Core.World;
 using JustBad.Terrain;
+using JustBad.Climate;
 using JustBad.Water;
 using JustBad.World;
 
@@ -46,9 +47,8 @@ public partial class TerrainLab : Node3D
     private bool _collisionTest;
     private double _testTime;
     private Ocean? _ocean;
-    private WorldEnvironment _env = null!;
+    private Atmosphere _atmosphere = null!;
     private bool _floatTest;
-    private double _seaState = 0.35;
     private Label? _hud;
     private string? _captureDir;
     private int _captureIndex = -1, _captureWait;
@@ -81,6 +81,7 @@ public partial class TerrainLab : Node3D
         _camera = new FlyCamera { Name = "Camera" };
         _world.AddChild(_camera);
         _origin.Focus = _camera;
+        _atmosphere.Camera = _camera;
 
         _collision = new TerrainCollision { Name = "TerrainCollision" };
         AddChild(_collision);
@@ -107,30 +108,14 @@ public partial class TerrainLab : Node3D
 
     private void BuildEnvironment()
     {
-        var skyMat = new ProceduralSkyMaterial
-        {
-            SkyTopColor = new Color(0.22f, 0.45f, 0.78f), SkyHorizonColor = new Color(0.70f, 0.80f, 0.90f),
-            GroundHorizonColor = new Color(0.70f, 0.80f, 0.90f), GroundBottomColor = new Color(0.10f, 0.25f, 0.35f),
-            SunAngleMax = 20,
-        };
-        var env = new Godot.Environment
-        {
-            BackgroundMode = Godot.Environment.BGMode.Sky, Sky = new Sky { SkyMaterial = skyMat },
-            AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightSkyContribution = 0.8f,
-            ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
-            TonemapMode = Godot.Environment.ToneMapper.Agx,
-            SsaoEnabled = true,
-            FogEnabled = true, FogLightColor = new Color(0.68f, 0.78f, 0.88f), FogDensity = 0.000045f,
-            FogAerialPerspective = 0.6f, FogSkyAffect = 0.0f,
-        };
-        _env = new WorldEnvironment { Environment = env };
-        AddChild(_env);
-        var sun = new DirectionalLight3D
-        {
-            ShadowEnabled = true, RotationDegrees = new Vector3(-38, -130, 0), LightEnergy = 1.15f,
-            DirectionalShadowMaxDistance = 2500,
-        };
-        _world.AddChild(sun);
+        _atmosphere = new Atmosphere { Name = "Atmosphere" };
+        AddChild(_atmosphere);
+        var args = OS.GetCmdlineUserArgs();
+        string? time = args.FirstOrDefault(x => x.StartsWith("--time="))?["--time=".Length..];
+        if (time is not null) _atmosphere.GameHours = double.Parse(time, System.Globalization.CultureInfo.InvariantCulture);
+        string? weather = args.FirstOrDefault(x => x.StartsWith("--weather="))?["--weather=".Length..];
+        if (weather is not null) _atmosphere.Weather.Forced = Enum.Parse<Core.Sky.WeatherKind>(weather, true);
+        if (_captureDir is not null || time is not null) _atmosphere.ClockPaused = true;   // stills: freeze the sun
     }
 
     private void BuildHud()
@@ -167,18 +152,22 @@ public partial class TerrainLab : Node3D
         if (k.Keycode == Key.C) DropAhead(new Vector3(1, 1, 1), 40);
         if (k.Keycode == Key.V) DropAhead(new Vector3(1.8f, 1.5f, 4.4f), 1300);
         if (k.Keycode == Key.B) DropFloater(ahead: true);
-        if (k.Keycode is Key.Bracketleft or Key.Bracketright && _ocean is not null)
+        if (k.Keycode == Key.T) _atmosphere.GameHours += k.ShiftPressed ? -1 : 1;
+        if (k.Keycode == Key.P) _atmosphere.ClockPaused = !_atmosphere.ClockPaused;
+        if (k.Keycode == Key.Y)
         {
-            _seaState = Math.Clamp(_seaState + (k.Keycode == Key.Bracketright ? 0.1 : -0.1), 0, 1);
-            _ocean.SetConditions(new Core.Water.SeaConditions(0.6, _seaState));
+            var w = _atmosphere.Weather;
+            w.Forced = w.Forced is null ? Core.Sky.WeatherKind.Clear
+                : w.Forced == Core.Sky.WeatherKind.Storm ? null : w.Forced + 1;
         }
+        if (k.Keycode == Key.F2) GraphicsSettings.Cycle(_atmosphere);
         if (k.Keycode == Key.X) { foreach (var c in _crates) if (IsInstanceValid(c)) c.QueueFree(); _crates.Clear(); }
         if (k.Keycode == Key.Escape) GetTree().ChangeSceneToFile("res://scenes/Boot.tscn");
     }
 
     private void BuildOcean()
     {
-        _ocean = new Ocean { Name = "Ocean", Camera = _camera, Environment = _env };
+        _ocean = new Ocean { Name = "Ocean", Camera = _camera };
         _world.AddChild(_ocean);
     }
 
@@ -335,7 +324,14 @@ public partial class TerrainLab : Node3D
             $"position {w.X / 1000:0.000} km E, {w.Z / 1000:0.000} km S   altitude {w.Y:0} m   ground {s.Height:0.0} m   {s.Region}\n" +
             $"surface {Ground.SurfaceAt(w.X, w.Z)}   speed {_camera.Speed:0} m/s   tiles {_terrain?.TileCount} (+{_terrain?.PendingCount} building)   collision {_collision.TileCount} (+{_collision.BuildingCount})   crates {_crates.Count} ({_collision.FrozenCount} waiting for ground)\n" +
             $"origin {_origin.Origin} rebases {_origin.RebaseCount}   fps {Engine.GetFramesPerSecond():0}   [C] crate  [V] car-sized block  [B] floating crate  [X] clear\n" +
-            $"sea state {_seaState:0.0} (Hs {_ocean?.Conditions.SignificantHeight:0.0} m) [ and ] to change{(_ocean?.CameraUnderwater == true ? "   UNDERWATER" : "")}";
+            $"{Clock()}   weather {_atmosphere.Current.Kind}{(_atmosphere.Weather.Forced is null ? " (natural)" : " (forced)")}  cloud {_atmosphere.Current.CloudCover:0.00} rain {_atmosphere.Current.Rain:0.00} wet {_atmosphere.Current.Wetness:0.00} wind {_atmosphere.Current.WindSpeed:0} m/s   sea Hs {_ocean?.SignificantHeight:0.0} m{(_ocean?.CameraUnderwater == true ? "   UNDERWATER" : "")}\n" +
+            $"[T]/[Shift+T] hour  [P] pause clock  [Y] weather  [F2] graphics: {GraphicsSettings.Current.Name}";
+    }
+
+    private string Clock()
+    {
+        double h = Core.Sky.SkyClock.HourOfDay(_atmosphere.GameHours);
+        return $"day {(int)(_atmosphere.GameHours / 24) + 1} {(int)h:00}:{(int)(h % 1 * 60):00}{(_atmosphere.ClockPaused ? " (paused)" : "")}";
     }
 
     private void Capture()

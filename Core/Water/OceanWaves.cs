@@ -25,6 +25,10 @@ public sealed class OceanWaves
     public const double Gravity = 9.81;
 
     public SeaConditions Conditions { get; }
+
+    /// <summary>Weather control without rebuilding the wave set (a rebuild would make the sea pop): every
+    /// amplitude is multiplied by this. Keep ≤ 1.2 — steepness was budgeted for scale 1.</summary>
+    public double AmplitudeScale { get; set; } = 1;
     public readonly double[] K = new double[Count];          // wavenumber 2π/L
     public readonly double[] Amplitude = new double[Count];
     public readonly double[] DirX = new double[Count];
@@ -83,7 +87,7 @@ public sealed class OceanWaves
         double dx = 0, dy = 0, dz = 0;
         for (int i = 0; i < Count; i++)
         {
-            double a = Amplitude[i] * ShallowFactor(K[i], depth);
+            double a = Amplitude[i] * AmplitudeScale * ShallowFactor(K[i], depth);
             double ph = K[i] * (DirX[i] * x + DirZ[i] * z) - Omega[i] * t + Phase0[i];
             double c = Math.Cos(ph), sn = Math.Sin(ph);
             double qa = Steepness[i] * a;

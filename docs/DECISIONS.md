@@ -108,3 +108,21 @@ alongside). Each slice is tinted so its average colour becomes the palette colou
 two scales per slice against tiling, triplanar rock. Photo roughness made whole hillsides look like wet plastic at
 grazing angles, so terrain roughness is clamped to ≥ 0.62 except at the wet waterline. Import step added to the run
 scripts (`Game/.godot` is not in git).
+
+## D17 — Sky, time of day and weather (2026-11-29)
+`Core/Sky`: `SkyClock` puts Vardessa at 14° N from day 120 (sun rises 5:46, sets 18:15, 89.5° at noon; moon follows
+the lunar phase). `Weather` is a pure function of game time and seed: 2–6 h spells of Clear/Fair/Overcast/Rain/Storm
+drawn from tropical odds with memory, blended over 90 minutes; ground wetness integrates the last 8 h (rain soaks,
+sun and wind dry). Stateless, so saving the clock saves the weather. `Atmosphere` (Game) drives a custom sky shader
+(analytic gradient following the sun, sunset glow, sun/moon discs, stars, a world-anchored cloud deck at 1.6 km
+drifting with the wind), sun/moon lights, ambient, distance and volumetric fog, rain particles, lightning flashes,
+the ocean's sea state (amplitude scaling, no wave rebuild = no pop) and global shader values world_wetness /
+world_rain / world_wind. Terrain darkens when wet and grows puddles on flat ground. Forced weather fades in over
+~20 s. Clock default: a day in 24 minutes. Namespace is `JustBad.Climate` (`JustBad.Sky` clashes with `Godot.Sky`).
+Not yet: volumetric clouds, rain splashes/ripples on the sea, wind on vegetation (no vegetation yet), thunder audio.
+
+## D18 — Graphics presets (2026-11-29)
+`GraphicsSettings`: Low/Medium/High/Ultra (shadow atlas and distance, SSAO, SSR, SSIL, volumetric fog, MSAA, render
+scale). Default High (the M1 target on Tom's RTX 3080). SDFGI only on Ultra and marked experimental: its cascades live
+in world space, and every floating-origin rebase invalidates them; needs measuring on long flights before it can be
+trusted.

@@ -30,6 +30,8 @@ uniform vec3 sss_colour : source_color = vec3(0.05, 0.45, 0.40);
 uniform float absorption = 0.11;
 uniform float significant_height = 1.0;
 uniform float ocean_time = 0.0;
+uniform float amplitude_scale = 1.0;   // weather, without rebuilding the waves (CPU: OceanWaves.AmplitudeScale)
+global uniform float world_rain;
 
 varying float v_depth;
 varying float v_crest;
@@ -56,7 +58,7 @@ void vertex() {
 		vec4 g = wave_geom[i];
 		float wavelength = 6.2831853 / g.z;
 		float lod = smoothstep(3.0 * spacing, 6.0 * spacing, wavelength);   // don't put waves the mesh can't carry
-		float a = g.w * shallow_factor(g.z, depth) * lod;
+		float a = g.w * amplitude_scale * shallow_factor(g.z, depth) * lod;
 		float ph = g.z * dot(g.xy, p.xz) + wave_phase[i];
 		float c = cos(ph), s = sin(ph);
 		float qa = wave_q[i] * a;
@@ -87,7 +89,7 @@ void fragment() {
 		vec4 g = wave_geom[i];
 		float wavelength = 6.2831853 / g.z;
 		float lod = smoothstep(2.5 * footprint, 6.0 * footprint, wavelength);
-		float a = g.w * shallow_factor(g.z, depth) * lod;
+		float a = g.w * amplitude_scale * shallow_factor(g.z, depth) * lod;
 		float ph = g.z * dot(g.xy, xz) + wave_phase[i];
 		float ka = g.z * a, c = cos(ph), s = sin(ph);
 		n.x -= g.x * ka * c;
@@ -100,7 +102,7 @@ void fragment() {
 	vec2 wuv = mod(xz + vec2(1000.0), 4096.0);
 	vec3 r1 = texture(ripples, wuv / 9.0 + vec2(ocean_time * 0.021, ocean_time * 0.013)).xyz * 2.0 - 1.0;
 	vec3 r2 = texture(ripples, wuv / 23.0 - vec2(ocean_time * 0.011, -ocean_time * 0.017)).xyz * 2.0 - 1.0;
-	vec2 ripple = (r1.xy + r2.xy) * 0.09 * mix(0.25, 1.0, v_fade_short);
+	vec2 ripple = (r1.xy + r2.xy) * (0.09 + 0.12 * world_rain) * mix(0.25, 1.0, v_fade_short);
 	n = normalize(n + vec3(ripple.x, 0.0, ripple.y));
 
 	vec3 n_view = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
