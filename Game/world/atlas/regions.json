@@ -1,0 +1,86 @@
+{
+  "cell_m": 31.25,
+  "size": 2048,
+  "regions": [
+    {
+      "id": 1,
+      "key": "northern_reach",
+      "name": "Northern Reach",
+      "colour": [
+        86,
+        130,
+        92
+      ]
+    },
+    {
+      "id": 2,
+      "key": "cape_meridian",
+      "name": "Cape Meridian",
+      "colour": [
+        120,
+        132,
+        170
+      ]
+    },
+    {
+      "id": 3,
+      "key": "green_spine",
+      "name": "The Green Spine",
+      "colour": [
+        52,
+        120,
+        52
+      ]
+    },
+    {
+      "id": 4,
+      "key": "port_aurora",
+      "name": "Port Aurora",
+      "colour": [
+        190,
+        170,
+        120
+      ]
+    },
+    {
+      "id": 5,
+      "key": "red_basin",
+      "name": "Red Basin",
+      "colour": [
+        178,
+        92,
+        52
+      ]
+    },
+    {
+      "id": 6,
+      "key": "isla_brava",
+      "name": "Isla Brava",
+      "colour": [
+        170,
+        180,
+        60
+      ]
+    },
+    {
+      "id": 7,
+      "key": "saint_orlan",
+      "name": "Saint Orlan",
+      "colour": [
+        225,
+        150,
+        170
+      ]
+    },
+    {
+      "id": 8,
+      "key": "forgotten_keys",
+      "name": "The Forgotten Keys",
+      "colour": [
+        60,
+        190,
+        200
+      ]
+    }
+  ]
+}

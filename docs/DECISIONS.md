@@ -29,3 +29,14 @@ editor (river/DeadRecon pattern), and understandable to whichever AI inherits th
 draft Noor v0.5 vehicle proposal unchanged and lists our additions for upstream instead of diverging.
 Why: Tom wants Project-Zomboid-level swappable parts and characters entering cars; the current BadChopShop bodies don't
 meet that, and the generator lives in its own repo, so JUST BAD defines the target and stays read-only.
+
+## D7 — Vertical slice island: The Forgotten Keys (2026-11-29)
+Tom's pick. The first island polished to slice quality is in the Forgotten Keys (south-east, ~45 km E / 59 km S of the
+world origin). Why: small and varied (smugglers, wrecks, coves), and far enough from the origin that floating-origin
+precision is exercised from day one. The whole 64 km atlas still exists around it at lower fidelity.
+
+## D8 — World atlas traced from map v1 (2026-11-29)
+`docs/map/vardessa_map_v1.webp` is traced semi-automatically (`tools/atlas/trace_map.py`) into paintable masks in
+`Game/world/atlas/`: land, shallows, regions, plus `features.json`. Generated files are a starting point; once Tom
+repaints a mask by hand, the hand-painted file wins and the tracer is not re-run over it. Elevation is NOT traced
+(map shading is art, not data): it comes from region rules in the terrain sampler (M1.3).
