@@ -1,0 +1,38 @@
+{
+  "id": "d97e4807-fc02-5119-927f-a8e8cea5c4b1",
+  "seed": 5037063245508439529,
+  "version": "0.1.0",
+  "noor_interchange": "0.2",
+  "generator": "BadBuilding",
+  "generator_version": "0.1.0",
+  "request": {
+    "id": "syn:slab",
+    "seed": 5037063245508439529,
+    "type": "apartments",
+    "levels": 11,
+    "from_osm": false,
+    "stage_seeds": {}
+  },
+  "resolved": {
+    "style": "prl_block",
+    "levels": {
+      "value": 11,
+      "source": "request"
+    },
+    "height": {
+      "value": 32.3,
+      "source": "inferred"
+    },
+    "roof": {
+      "value": "flat",
+      "source": "inferred"
+    },
+    "palette": {
+      "value": "thermo_green",
+      "source": "inferred"
+    },
+    "storey_height": 2.8,
+    "datum": 0.9,
+    "ground_low": 0
+  }
+}

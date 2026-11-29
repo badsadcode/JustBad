@@ -16,6 +16,7 @@ public partial class Boot : Control
 	private static readonly (string Key, string Title, string Scene)[] Labs =
 	{
 		("terrain", "Terrain Lab — fly over Vardessa (M1.3)", "res://scenes/labs/TerrainLab.tscn"),
+		("assets", "Asset Lab — every generated asset, markers shown (M1.7)", "res://scenes/labs/AssetLab.tscn"),
 		("origin", "Origin Lab — a pile of crates at 60 km, rebasing every second", "res://scenes/labs/OriginLab.tscn"),
 	};
 

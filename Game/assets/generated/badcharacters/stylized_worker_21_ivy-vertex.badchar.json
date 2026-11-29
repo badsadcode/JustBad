@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "name": "Ivy Vertex",
+  "seed": 21,
+  "style": "stylized",
+  "theme": "worker",
+  "body": {
+    "height": 1.524,
+    "gender": 0.957,
+    "muscle": 0.524,
+    "fat": 0.263,
+    "headScale": 0.944,
+    "roundness": 0.339,
+    "legLength": 0.316,
+    "skin": "#f3d2b8"
+  },
+  "face": {
+    "eyes": "tall",
+    "iris": "#6b4a2a",
+    "mouth": "smile",
+    "brows": "none",
+    "browColor": "#2a1d14",
+    "blush": false,
+    "nose": true,
+    "ears": true
+  },
+  "outfit": {
+    "hair": {
+      "id": "none",
+      "color": "#8c8c8c",
+      "color2": "#8c8c8c"
+    },
+    "beard": {
+      "id": "none",
+      "color": "#8c8c8c",
+      "color2": "#8c8c8c"
+    },
+    "head": {
+      "id": "hardhat",
+      "color": "#f2c200",
+      "color2": "#c8ff00"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#5d6d7e",
+      "color2": "#ff7a00"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#5d6d7e",
+      "color2": "#f2c200"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#3b3b3b",
+      "color2": "#f2c200"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#2e4a6e",
+      "color2": "#c8ff00"
+    },
+    "armor": {
+      "id": "hivis",
+      "color": "#f2c200",
+      "color2": "#f2c200"
+    },
+    "belt": {
+      "id": "belt",
+      "color": "#2e4a6e",
+      "color2": "#ff7a00"
+    },
+    "back": {
+      "id": "none",
+      "color": "#5d6d7e",
+      "color2": "#c8ff00"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#3b3b3b",
+      "color2": "#ff7a00"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#9aa3ab",
+      "color2": "#ff7a00"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "medium",
+    "shading": "smooth",
+    "morphs": true
+  }
+}

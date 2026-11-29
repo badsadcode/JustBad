@@ -1,0 +1,299 @@
+{
+  "noor_interchange": "0.4",
+  "id": "afc98426-e00c-5da1-9c20-6ab112c9b386",
+  "name": "van_seventies_7",
+  "kind": "vehicle",
+  "generator": {
+    "tool": "BadChopShop",
+    "version": "0.1.0",
+    "determinism": "same_platform"
+  },
+  "recipe": {
+    "file": "van_seventies_7.recipe.json",
+    "seed": 7,
+    "sha256": "ffbcb68e4e5c2c250683f7f6003548b56771df7e7a87711354f3754b18fd657c"
+  },
+  "created": "2026-11-29T23:07:05.803Z",
+  "space": {
+    "up": "+Y",
+    "forward": "+Z",
+    "handedness": "right",
+    "units": "meters"
+  },
+  "bounds": {
+    "min": [
+      -1.0976,
+      0,
+      -2.4853
+    ],
+    "max": [
+      1.0976,
+      1.9836,
+      2.4834
+    ]
+  },
+  "files": [
+    {
+      "path": "van_seventies_7.glb",
+      "role": "model",
+      "sha256": "2a3af3c43fa397c2cac3d109fa43c7cf8a95695db74aac37b44deb48c14524e8"
+    },
+    {
+      "path": "van_seventies_7.recipe.json",
+      "role": "recipe",
+      "sha256": "ffbcb68e4e5c2c250683f7f6003548b56771df7e7a87711354f3754b18fd657c"
+    }
+  ],
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 8162
+    }
+  ],
+  "collision": "convex",
+  "markers": {
+    "door": 5,
+    "vehicle.wheel": 4,
+    "light": 4,
+    "vehicle.zone": 3,
+    "seat": 2,
+    "fx": 1,
+    "camera": 1,
+    "audio.emitter": 1
+  },
+  "tags": [
+    "vehicle",
+    "car",
+    "van",
+    "seventies",
+    "low-poly"
+  ],
+  "license": {
+    "spdx": "MIT",
+    "author": "Bad Ideas Works",
+    "attribution": ""
+  },
+  "validation": {
+    "gltf_validator": "pass",
+    "errors": 0,
+    "warnings": 0
+  },
+  "vehicle": {
+    "v": 1,
+    "class": "van",
+    "mass": 1757,
+    "center_of_mass": [
+      0,
+      0.5264,
+      0.2114
+    ],
+    "drive": "rear",
+    "power": 9839,
+    "top_kmh": 115,
+    "grip": {
+      "front": 1.6,
+      "rear": 1.5
+    },
+    "steer": 0.6,
+    "brakes": 59,
+    "suspension": {
+      "stiffness": 26,
+      "damping": [
+        2.6,
+        3.6
+      ]
+    },
+    "engine": "front",
+    "tank_l": 70,
+    "consumption_l100km": 11,
+    "boot_kg": 400,
+    "seats": 3,
+    "doors": 3,
+    "wheels": 4,
+    "tracks": 0,
+    "dimensions": {
+      "length": 4.9687,
+      "width": 2.1952,
+      "height": 1.9836,
+      "wheelbase": 2.9034,
+      "track_front": 1.6352,
+      "track_rear": 1.6352,
+      "wheel_radius": 0.3064
+    }
+  },
+  "badchopshop": {
+    "type": "van",
+    "style": "seventies",
+    "palette": "Chocolate",
+    "detail": "low",
+    "include": {
+      "wheels": true,
+      "brakes": true,
+      "suspension": true,
+      "lights": true,
+      "interior": true,
+      "engine": true,
+      "battery": true,
+      "exhaust": true,
+      "collision": true,
+      "markers": true
+    },
+    "separate": {
+      "panels": true,
+      "glass": true
+    },
+    "parts": {
+      "body": [
+        "Body"
+      ],
+      "hood": [
+        "Hood"
+      ],
+      "door": [
+        "Door_FL",
+        "Door_FR",
+        "Door_SL",
+        "Door_SR"
+      ],
+      "window": [
+        "Window_FL",
+        "Window_FR",
+        "Window_VL",
+        "Window_VR",
+        "RearWindow"
+      ],
+      "windshield": [
+        "Windshield"
+      ],
+      "wheel": [
+        "Wheel_FL_Hub",
+        "Wheel_FR_Hub",
+        "Wheel_RL_Hub",
+        "Wheel_RR_Hub"
+      ],
+      "brakes": [
+        "Wheel_FL_Disc",
+        "Wheel_FL_Caliper",
+        "Wheel_FR_Disc",
+        "Wheel_FR_Caliper",
+        "Wheel_RL_Disc",
+        "Wheel_RL_Caliper",
+        "Wheel_RR_Disc",
+        "Wheel_RR_Caliper"
+      ],
+      "light": [
+        "Lights_Front",
+        "Lights_Rear"
+      ],
+      "detail": [
+        "Grille"
+      ],
+      "bumper": [
+        "Bumper_Front",
+        "Bumper_Rear"
+      ],
+      "mirror": [
+        "Mirror_L",
+        "Mirror_R"
+      ],
+      "interior": [
+        "Interior"
+      ],
+      "engine": [
+        "Engine"
+      ],
+      "battery": [
+        "Battery"
+      ],
+      "exhaust": [
+        "Exhaust"
+      ],
+      "suspension": [
+        "Suspension_FL",
+        "Suspension_FR",
+        "Suspension_RL",
+        "Suspension_RR"
+      ]
+    },
+    "genes": {
+      "size": 0.9646,
+      "length": 5.004,
+      "width": 1.8749,
+      "roof": 2.0043,
+      "roofScale": 0.9869,
+      "wheelbase": 3.0101,
+      "frontOverhang": 0.8815,
+      "wheelRadius": 0.2946,
+      "tyreWidth": 0.1583,
+      "rimRatio": 0.6189,
+      "clearance": 0.165,
+      "belt": 1.0818,
+      "beltScale": 0.9453,
+      "wedge": 0.0168,
+      "hood": 0.6906,
+      "windshieldRake": 1.0427,
+      "noseTop": 0.8883,
+      "tailLift": 0.0567,
+      "noseLift": 0.0757,
+      "pillar": 0.0678,
+      "doorFront": 1.0126,
+      "vanWindows": false,
+      "blackPillars": false,
+      "bottomCorner": 0.0436,
+      "shoulderIn": 0.0115,
+      "shoulderRound": 0.036,
+      "sideBulge": 0.0026,
+      "charLine": 0.6648,
+      "charOut": 0.0172,
+      "flareFront": 0.0003,
+      "flareRear": 0.0004,
+      "haunch": 0,
+      "fenderPeak": 0.0018,
+      "hoodDome": 0.0021,
+      "noseRake": 0.0052,
+      "tailRake": 0.004,
+      "sillIn": 0.0161,
+      "tumblehome": 0.0908,
+      "roofCorner": 0.031,
+      "roofCrown": 0.0109,
+      "hoodCrown": 0.0058,
+      "tuck": 0.0009,
+      "noseRatio": 0.9671,
+      "tailRatio": 0.9672,
+      "noseTaper": 0.1504,
+      "tailTaper": 0.1957,
+      "noseRound": 0.024,
+      "tailRound": 0.0206,
+      "cladding": 0,
+      "palette": 3,
+      "lowerTone": false,
+      "fascia": false,
+      "interior": 0,
+      "headlamp": "rect",
+      "taillamp": "block",
+      "rim": "steel-hubcap"
+    },
+    "material_slots": [
+      "MAT_Paint",
+      "MAT_Paint2",
+      "MAT_Trim",
+      "MAT_Chrome",
+      "MAT_Plastic",
+      "MAT_Rubber",
+      "MAT_Rim",
+      "MAT_Glass",
+      "MAT_Interior",
+      "MAT_Seat",
+      "MAT_Underbody",
+      "MAT_Engine",
+      "MAT_Metal",
+      "MAT_Brake",
+      "MAT_LightHead",
+      "MAT_LightBrake",
+      "MAT_LightIndicator",
+      "MAT_LightReverse",
+      "MAT_Plate",
+      "MAT_Box"
+    ]
+  }
+}

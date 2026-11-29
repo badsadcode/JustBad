@@ -19,4 +19,6 @@ echo == TerrainLab: 25 crates dropped on the slice island
 "%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --collision-test || exit /b 1
 echo == Ocean: 12 wooden crates must float on the waves
 "%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --float-test || exit /b 1
+echo == AssetLab: every generated asset imports, markers resolve, the right way up and round
+"%godot%" --headless --path "%root%\Game" -- --lab=assets --test || exit /b 1
 echo ALL PASSED

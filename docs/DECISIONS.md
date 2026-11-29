@@ -126,3 +126,16 @@ Not yet: volumetric clouds, rain splashes/ripples on the sea, wind on vegetation
 scale). Default High (the M1 target on Tom's RTX 3080). SDFGI only on Ultra and marked experimental: its cascades live
 in world space, and every floating-origin rebase invalidates them; needs measuring on long flights before it can be
 trusted.
+
+## D19 — Asset import: Godot draws it, Core understands it (2026-11-30)
+`tools/fetch_assets.py` copies each generator from `refs/` into `.tools/gen/` (git-ignored; refs stay untouched, D1),
+installs its LOCKED npm dependencies with `npm ci --ignore-scripts`, and runs its CLI with pinned seeds into
+`Game/assets/generated/<tool>/`. The outputs are committed, so the game never needs Node or the generators.
+Visuals come from Godot's own glTF import (meshes, skins, animations, `-colonly` collision). Meaning comes from
+`Core/Assets/AssetReader`, which reads the same .glb (JSON chunk) and .noor.json into one `AssetDescription`:
+Noor 0.2–0.4 plus BadGun/BadChopShop drafts (weapon family, vehicle block, wheel/seat/door markers), and the
+BadCharacters / BadZoo schemas (`{"socket": true}` on `Socket_*` nodes). Problems become issues on the field
+(wrong axes = error), never exceptions. Markers are matched to imported nodes by name. Asset front stays +Z
+(Noor = glTF = Godot's `Vector3.ModelFront`). Buildings may reach up to 3 m below y=0 (foundation plinths).
+`--lab=assets --test` checks all 9 samples in the gate. Exported builds will need `*.glb` and `*.noor.json` in the
+export include filter (Core reads the raw files).

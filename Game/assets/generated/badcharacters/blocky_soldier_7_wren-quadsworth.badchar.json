@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "name": "Wren Quadsworth",
+  "seed": 7,
+  "style": "blocky",
+  "theme": "soldier",
+  "body": {
+    "height": 1.592,
+    "gender": 0.829,
+    "muscle": 0.392,
+    "fat": 0.13,
+    "headScale": 0.987,
+    "roundness": 0.038,
+    "legLength": -0.275,
+    "skin": "#e8b896"
+  },
+  "face": {
+    "eyes": "square",
+    "iris": "#2a2a2a",
+    "mouth": "open",
+    "brows": "none",
+    "browColor": "#1a1a1a",
+    "blush": false,
+    "nose": false,
+    "ears": false
+  },
+  "outfit": {
+    "hair": {
+      "id": "none",
+      "color": "#b07a3a",
+      "color2": "#b07a3a"
+    },
+    "beard": {
+      "id": "none",
+      "color": "#b07a3a",
+      "color2": "#b07a3a"
+    },
+    "head": {
+      "id": "helmet",
+      "color": "#8a7f62",
+      "color2": "#3a3a32"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#4b5320",
+      "color2": "#1f1f1c"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#4b5320",
+      "color2": "#1f1f1c"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#4b5320",
+      "color2": "#1f1f1c"
+    },
+    "hands": {
+      "id": "gloves",
+      "color": "#6b6b47",
+      "color2": "#2b2b26"
+    },
+    "armor": {
+      "id": "vest",
+      "color": "#6b6b47",
+      "color2": "#2b2b26"
+    },
+    "belt": {
+      "id": "belt",
+      "color": "#6b6b47",
+      "color2": "#3a3a32"
+    },
+    "back": {
+      "id": "backpack",
+      "color": "#8a7f62",
+      "color2": "#3a3a32"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#8a7f62",
+      "color2": "#1f1f1c"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#6b6b47",
+      "color2": "#3a3a32"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "medium",
+    "shading": "smooth",
+    "morphs": true
+  }
+}

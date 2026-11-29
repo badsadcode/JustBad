@@ -1,0 +1,309 @@
+{
+  "noor_interchange": "0.4",
+  "id": "a721d7cd-31c7-516f-96d7-8a5b5814a962",
+  "name": "sedan_seventies_42",
+  "kind": "vehicle",
+  "generator": {
+    "tool": "BadChopShop",
+    "version": "0.1.0",
+    "determinism": "same_platform"
+  },
+  "recipe": {
+    "file": "sedan_seventies_42.recipe.json",
+    "seed": 42,
+    "sha256": "d7b074d562f126613d72dfeda29bc56f43d51a6a43f1d940c78716dcd5f28c0a"
+  },
+  "created": "2026-11-29T23:07:05.485Z",
+  "space": {
+    "up": "+Y",
+    "forward": "+Z",
+    "handedness": "right",
+    "units": "meters"
+  },
+  "bounds": {
+    "min": [
+      -1.0527,
+      0,
+      -2.2211
+    ],
+    "max": [
+      1.0527,
+      1.384,
+      2.2219
+    ]
+  },
+  "files": [
+    {
+      "path": "sedan_seventies_42.glb",
+      "role": "model",
+      "sha256": "09f4a8b668e3a7105bda882102791c7ea028eba75fdd9a082cd1c313fb507cbc"
+    },
+    {
+      "path": "sedan_seventies_42.recipe.json",
+      "role": "recipe",
+      "sha256": "d7b074d562f126613d72dfeda29bc56f43d51a6a43f1d940c78716dcd5f28c0a"
+    }
+  ],
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 8584
+    }
+  ],
+  "collision": "convex",
+  "markers": {
+    "door": 6,
+    "vehicle.wheel": 4,
+    "light": 4,
+    "vehicle.zone": 3,
+    "seat": 4,
+    "fx": 1,
+    "camera": 1,
+    "audio.emitter": 1
+  },
+  "tags": [
+    "vehicle",
+    "car",
+    "sedan",
+    "seventies",
+    "low-poly"
+  ],
+  "license": {
+    "spdx": "MIT",
+    "author": "Bad Ideas Works",
+    "attribution": ""
+  },
+  "validation": {
+    "gltf_validator": "pass",
+    "errors": 0,
+    "warnings": 0
+  },
+  "vehicle": {
+    "v": 1,
+    "class": "sedan",
+    "mass": 1172,
+    "center_of_mass": [
+      0,
+      0.5118,
+      0.09
+    ],
+    "drive": "rear",
+    "power": 6563,
+    "top_kmh": 145,
+    "grip": {
+      "front": 1.6,
+      "rear": 1.5
+    },
+    "steer": 0.6,
+    "brakes": 39,
+    "suspension": {
+      "stiffness": 26,
+      "damping": [
+        2.6,
+        3.6
+      ]
+    },
+    "engine": "front",
+    "tank_l": 45,
+    "consumption_l100km": 9.5,
+    "boot_kg": 80,
+    "seats": 5,
+    "doors": 4,
+    "wheels": 4,
+    "tracks": 0,
+    "dimensions": {
+      "length": 4.4431,
+      "width": 2.1054,
+      "height": 1.384,
+      "wheelbase": 2.5094,
+      "track_front": 1.5458,
+      "track_rear": 1.5458,
+      "wheel_radius": 0.2918
+    }
+  },
+  "badchopshop": {
+    "type": "sedan",
+    "style": "seventies",
+    "palette": "Signal Red",
+    "detail": "low",
+    "include": {
+      "wheels": true,
+      "brakes": true,
+      "suspension": true,
+      "lights": true,
+      "interior": true,
+      "engine": true,
+      "battery": true,
+      "exhaust": true,
+      "collision": true,
+      "markers": true
+    },
+    "separate": {
+      "panels": true,
+      "glass": true
+    },
+    "parts": {
+      "body": [
+        "Body"
+      ],
+      "hood": [
+        "Hood"
+      ],
+      "trunk": [
+        "Trunk"
+      ],
+      "door": [
+        "Door_FL",
+        "Door_FR",
+        "Door_RL",
+        "Door_RR"
+      ],
+      "window": [
+        "RearWindow",
+        "Window_RL",
+        "Window_RR",
+        "Window_FL",
+        "Window_FR"
+      ],
+      "windshield": [
+        "Windshield"
+      ],
+      "wheel": [
+        "Wheel_FL_Hub",
+        "Wheel_FR_Hub",
+        "Wheel_RL_Hub",
+        "Wheel_RR_Hub"
+      ],
+      "brakes": [
+        "Wheel_FL_Disc",
+        "Wheel_FL_Caliper",
+        "Wheel_FR_Disc",
+        "Wheel_FR_Caliper",
+        "Wheel_RL_Disc",
+        "Wheel_RL_Caliper",
+        "Wheel_RR_Disc",
+        "Wheel_RR_Caliper"
+      ],
+      "light": [
+        "Lights_Front",
+        "Lights_Rear"
+      ],
+      "detail": [
+        "Grille"
+      ],
+      "bumper": [
+        "Bumper_Front",
+        "Bumper_Rear"
+      ],
+      "mirror": [
+        "Mirror_L",
+        "Mirror_R"
+      ],
+      "interior": [
+        "Interior"
+      ],
+      "engine": [
+        "Engine"
+      ],
+      "battery": [
+        "Battery"
+      ],
+      "exhaust": [
+        "Exhaust"
+      ],
+      "suspension": [
+        "Suspension_FL",
+        "Suspension_FR",
+        "Suspension_RL",
+        "Suspension_RR"
+      ]
+    },
+    "genes": {
+      "size": 0.9647,
+      "length": 4.4567,
+      "width": 1.7847,
+      "roof": 1.3934,
+      "roofScale": 0.9981,
+      "wheelbase": 2.6013,
+      "frontOverhang": 0.9381,
+      "wheelRadius": 0.2918,
+      "tyreWidth": 0.1671,
+      "rimRatio": 0.6052,
+      "clearance": 0.1819,
+      "belt": 0.9,
+      "beltScale": 0.9521,
+      "wedge": 0.0112,
+      "hood": 1.1022,
+      "windshieldRake": 0.8739,
+      "noseTop": 0.6744,
+      "trunk": 0.8775,
+      "rearRake": 1.7952,
+      "roofFrontR": 0.1416,
+      "tailLift": 0.0557,
+      "noseLift": 0.067,
+      "pillar": 0.064,
+      "cPillar": 0.1789,
+      "doorFront": 1.0597,
+      "doorRear": 0.8811,
+      "blackPillars": false,
+      "bottomCorner": 0.0547,
+      "shoulderIn": 0.0113,
+      "shoulderRound": 0.0381,
+      "sideBulge": 0.0029,
+      "charLine": 0.6406,
+      "charOut": 0.0146,
+      "flareFront": 0.0004,
+      "flareRear": 0.0034,
+      "haunch": 0,
+      "fenderPeak": 0.0004,
+      "hoodDome": 0.0017,
+      "noseRake": -0.002,
+      "tailRake": 0.0026,
+      "sillIn": 0.0139,
+      "tumblehome": 0.0679,
+      "roofCorner": 0.0376,
+      "roofCrown": 0.0138,
+      "hoodCrown": 0.0042,
+      "tuck": 0.0029,
+      "noseRatio": 0.9656,
+      "tailRatio": 0.9559,
+      "noseTaper": 0.1575,
+      "tailTaper": 0.1813,
+      "noseRound": 0.0213,
+      "tailRound": 0.0234,
+      "cladding": 0,
+      "palette": 6,
+      "twoTone": false,
+      "lowerTone": false,
+      "fascia": false,
+      "scoop": false,
+      "spoiler": "lip",
+      "interior": 0,
+      "headlamp": "rect",
+      "taillamp": "block",
+      "rim": "steel-hubcap"
+    },
+    "material_slots": [
+      "MAT_Paint",
+      "MAT_Paint2",
+      "MAT_Trim",
+      "MAT_Chrome",
+      "MAT_Plastic",
+      "MAT_Rubber",
+      "MAT_Rim",
+      "MAT_Glass",
+      "MAT_Interior",
+      "MAT_Seat",
+      "MAT_Underbody",
+      "MAT_Engine",
+      "MAT_Metal",
+      "MAT_Brake",
+      "MAT_LightHead",
+      "MAT_LightBrake",
+      "MAT_LightIndicator",
+      "MAT_LightReverse",
+      "MAT_Plate",
+      "MAT_Box"
+    ]
+  }
+}

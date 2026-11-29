@@ -1,0 +1,114 @@
+{
+  "noor_interchange": "0.2",
+  "id": "d97e4807-fc02-5119-927f-a8e8cea5c4b1",
+  "name": "syn_slab",
+  "kind": "building",
+  "generator": {
+    "tool": "BadBuilding",
+    "version": "0.1.0"
+  },
+  "recipe": {
+    "file": "syn_slab.recipe.json",
+    "seed": 5037063245508439529,
+    "sha256": "143e172ebb4cffd43cc2fddc7fecb31d2e7728124d1f0791123ee04fbcb1463f"
+  },
+  "created": "2026-11-29T23:07:25Z",
+  "space": {
+    "up": "+Y",
+    "forward": "+Z",
+    "handedness": "right",
+    "units": "meters"
+  },
+  "bounds": {
+    "min": [
+      -61.25,
+      -0.5,
+      -7.25
+    ],
+    "max": [
+      61.25,
+      34.3,
+      7.4
+    ]
+  },
+  "files": [
+    {
+      "path": "syn_slab.glb",
+      "role": "model",
+      "sha256": "4dd35e6d3142cf85a1e6f6bcbbcc3a575e839c9b85fffcc7d2e432c2c403b174"
+    },
+    {
+      "path": "syn_slab.recipe.json",
+      "role": "recipe",
+      "sha256": "143e172ebb4cffd43cc2fddc7fecb31d2e7728124d1f0791123ee04fbcb1463f"
+    },
+    {
+      "path": "syn_slab.validation.json",
+      "role": "validation",
+      "sha256": "0e86a73fedd96fee30c12102d0a7a1e7129174c5670ccfcbaf4daa0fe5bd01fa"
+    },
+    {
+      "path": "syn_slab.lod1.glb",
+      "role": "lod",
+      "sha256": "c072f109e81c95bad41811ec9eae73aca0307120708802eec1d3ed0cac5b107e",
+      "lod": 1
+    },
+    {
+      "path": "syn_slab.lod2.glb",
+      "role": "lod",
+      "sha256": "f7b7c0c37697b53abd18e4b4097b847e76564e44d5be007db262e73f0c02deed",
+      "lod": 2
+    },
+    {
+      "path": "syn_slab.metadata.json",
+      "role": "other"
+    }
+  ],
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 39310
+    },
+    {
+      "level": 1,
+      "triangles": 38014
+    },
+    {
+      "level": 2,
+      "triangles": 12
+    }
+  ],
+  "collision": "mesh",
+  "markers": {
+    "entrance": 10
+  },
+  "tags": [
+    "prl_block",
+    "roof.flat",
+    "osm.apartments"
+  ],
+  "provenance": {
+    "inferred": [
+      "height",
+      "roof",
+      "palette",
+      "style"
+    ],
+    "request": [
+      "levels"
+    ]
+  },
+  "validation": {
+    "gltf_validator": "not_run"
+  },
+  "badbuilding": {
+    "building_id": "syn:slab",
+    "id_namespace": "6f1d6a52-2c1e-4b8e-9a43-5b0d2e7c9f10",
+    "pivot_in_building_space": [
+      0,
+      0,
+      0
+    ],
+    "status": "pass"
+  }
+}

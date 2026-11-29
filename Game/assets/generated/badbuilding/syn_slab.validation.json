@@ -1,0 +1,11 @@
+{
+  "status": "pass",
+  "issues": [],
+  "metrics": {
+    "triangles": 39322,
+    "modules": 14,
+    "entrances": 5,
+    "height": 34.8,
+    "passages": 0
+  }
+}
