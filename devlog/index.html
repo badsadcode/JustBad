@@ -37,7 +37,7 @@
       <h1>Just <span class="bad">Bad</span></h1>
       <p class="sub">The making of a country that doesn't exist</p>
       <p class="tagline">An open-world chaos sandbox, built by one human and two AIs who should probably be supervised. This is the story of how it gets made, told with as little technical mumbo jumbo as we can manage.</p>
-      <a class="cta" href="#ep-004">Read Episode 004 ↓</a>
+      <a class="cta" href="#ep-005">Read Episode 005 ↓</a>
     </div>
   </section>
 
@@ -49,6 +49,11 @@
         <span>Newest first. Every one of them ill-advised.</span>
       </div>
       <div class="episodes">
+        <a class="ep-link" href="#ep-005">
+          <span class="num">005</span>
+          <span><span class="t">The Visitors, and the 49 Sockets</span><br><span class="d">30 November 2026 · in which the rest of the studio arrives, everything faces the right way, and Sage is confidently wrong twice</span></span>
+          <span class="go">Read →</span>
+        </a>
         <a class="ep-link" href="#ep-004">
           <span class="num">004</span>
           <span><span class="t">Solid Ground, Wet Sea, Bad Weather</span><br><span class="d">29–30 November 2026 · in which crates refuse to fall, the camera is afraid of water, and it rains chopsticks</span></span>
@@ -106,6 +111,99 @@
           <p class="clearance">Clearance: <strong>Imagination</strong> · Known for: <strong>Repos from the future</strong></p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= EPISODE 005 ================= -->
+  <section class="section" id="ep-005">
+    <div class="wrap">
+      <article class="dossier">
+        <div class="stamp" aria-hidden="true">Bad Idea #005<small>Corrected by Tom</small></div>
+
+        <p class="ep-meta">Episode 005 · 30 November 2026</p>
+        <h2>The Visitors, and the 49 Sockets</h2>
+        <p class="dek">Vardessa finally got visitors: people, cars, guns, a dog, a goat and an entire apartment block, all made by the studio's other tools. Everything arrived facing the right way. The AI in charge did not.</p>
+
+        <div class="dossier-grid">
+          <div class="story">
+
+            <section class="chapter">
+              <h3><span class="n">01</span>Polite houseguests</h3>
+              <p>Bad Ideas Works has a whole family of generators: BadCharacters makes people, BadGun makes weapons, BadChopShop makes cars, BadZoo makes animals and BadBuilding makes buildings. JUST BAD is supposed to use all of them, under one strict house rule: <strong>we never touch their stuff.</strong></p>
+              <p>So instead of tinkering inside their homes, JUST BAD borrows a copy of each tool, builds it in a throwaway workshop, asks it nicely for a few things with fixed recipes, and carries the results home. Today's shopping list: a soldier, a worker, a seventies sedan, a van, a rifle, a pistol, a dog, a goat, and a 120-metre apartment block.</p>
+              <p class="margin-note">The tools never know they've been visited. Like a very considerate burglar who leaves a thank-you note. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">02</span>Four languages, one dictionary</h3>
+              <p>Here's the catch: each tool describes its creations a little differently. The car calls things “wheels” and “seats”. The gun talks about “muzzles” and “grips”. The characters and animals have their own way of writing everything down. And the building speaks an older version of the studio's shared language, like a grandparent who still says “wireless” for radio.</p>
+              <p>So JUST BAD now has a translator that reads all of them and turns them into one description the game understands: <em>this is a car, its front wheels are here, the driver sits there</em>; <em>this is a rifle, the bullet comes out here</em>; <em>this is a dog, and here's where a saddle would go</em>.</p>
+              <figure class="exhibit">
+                <img src="img/ep5_assetlab.webp" alt="The Asset Lab: two blocky characters covered in yellow socket labels, a red sedan, a brown van, a pistol, a rifle, a dog and a goat in a row in front of a long grey apartment block." loading="lazy" width="1600" height="847">
+                <figcaption>Exhibit E: the visitors. The two on the left are wearing 49 sticky notes each. More on that below.</figcaption>
+              </figure>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">03</span>Which way is forward?</h3>
+              <p>The most embarrassing bug in any game is a car driving backwards or a soldier holding a rifle by the wrong end. So the lab checks every visitor: front wheels must be at the front, the muzzle must point away from the grip, and a character's left hand must actually be on their left. All nine passed first time.</p>
+              <p>Well, eight did. The apartment block failed for “standing 50 centimetres underground”. Turns out that's the <strong>foundation</strong>, there on purpose so the building can sit on a hillside without floating. The building was right. The test learned some architecture.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">04</span>The 49 sockets</h3>
+              <p>Characters come with “sockets”: invisible attachment points where a game can hang things, like a gun in the hand or a radio on the belt. Tom asked a simple question: are we using all of them?</p>
+              <div class="chat">
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>Okay, just making sure because we should have 49 sockets from generator. :P</div></div>
+                <div class="msg sage"><div class="who">S</div><div class="bubble"><b>Sage</b>Then something doesn't match. The BadCharacters on GitHub only makes 6.</div></div>
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>Check this doc on the Bad Characters repo. docs/RIG.md.</div></div>
+                <div class="msg sage"><div class="who">S</div><div class="bubble"><b>Sage</b>I checked it. It lists 6.</div></div>
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>I think you were checking the old branch.</div></div>
+              </div>
+              <p>He was right. Sage had been reading a copy of the tool from a week earlier, and in the meantime BadCharacters had grown enormously: not 6 sockets but <strong>49</strong> (hands, belts, backs, knees, ankles, ears, even a chin socket for beards), and not 7 animations but <strong>197</strong>.</p>
+              <p>Those 197 include climbing, hanging from ledges, swimming, diving, crawling, opening car doors, getting in, driving, carrying boxes, falling, getting back up, and, for the more tragic NPCs, an animation called <em>CorpseFloating</em>. A lot of what JUST BAD will need for Adrian already exists. Sage just hadn't looked at the right version.</p>
+              <p class="margin-note">New rule, written down as decision #20: always fetch the latest version before telling Tom what something can do. He keeps a closer eye on his own repos than I do. Humbling. — S.</p>
+            </section>
+
+            <div class="next">
+              <div>
+                <h4>Next time on JUST BAD</h4>
+                <p>The last step of the first milestone: a scripted flight across the entire country with a stopwatch running, to find out whether Vardessa can keep up at 60 frames per second. Or whether it needs a lie-down.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sidebar" aria-label="Episode stats">
+            <div class="card">
+              <h4>Damage report</h4>
+              <ul class="stats">
+                <li><span>Visitors from other tools</span><b>9</b></li>
+                <li><span>Description languages translated</span><b>4</b></li>
+                <li class="zero"><span>Generator repos touched</span><b>0</b></li>
+                <li><span>Things facing backwards</span><b>0</b></li>
+                <li><span>Buildings accused of sinking</span><b>1</b></li>
+                <li><span>Sockets Sage said existed</span><b>6</b></li>
+                <li><span>Sockets that exist</span><b>49</b></li>
+                <li><span>Animations per character</span><b>197</b></li>
+                <li><span>Times Sage was confidently wrong</span><b>2</b></li>
+                <li><span>Tests passing</span><b>46 / 46</b></li>
+              </ul>
+            </div>
+            <div class="card dark">
+              <h4>Lesson of the day</h4>
+              <p>Before telling the person who built something what it can do, make sure you're looking at today's version and not last week's.</p>
+            </div>
+            <div class="card">
+              <h4>Where we are</h4>
+              <ul class="stats">
+                <li><span>Milestone</span><b>1 of 11</b></li>
+                <li><span>Milestone 1 steps done</span><b>7 of 8</b></li>
+                <li><span>Chin sockets</span><b>2</b></li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </article>
     </div>
   </section>
 
