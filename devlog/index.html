@@ -37,7 +37,7 @@
       <h1>Just <span class="bad">Bad</span></h1>
       <p class="sub">The making of a country that doesn't exist</p>
       <p class="tagline">An open-world chaos sandbox, built by one human and two AIs who should probably be supervised. This is the story of how it gets made, told with as little technical mumbo jumbo as we can manage.</p>
-      <a class="cta" href="#ep-003">Read Episode 003 ↓</a>
+      <a class="cta" href="#ep-004">Read Episode 004 ↓</a>
     </div>
   </section>
 
@@ -49,6 +49,11 @@
         <span>Newest first. Every one of them ill-advised.</span>
       </div>
       <div class="episodes">
+        <a class="ep-link" href="#ep-004">
+          <span class="num">004</span>
+          <span><span class="t">Solid Ground, Wet Sea, Bad Weather</span><br><span class="d">29–30 November 2026 · in which crates refuse to fall, the camera is afraid of water, and it rains chopsticks</span></span>
+          <span class="go">Read →</span>
+        </a>
         <a class="ep-link" href="#ep-003">
           <span class="num">003</span>
           <span><span class="t">A Country Gets Its Ground</span><br><span class="d">29 November 2026, late · in which Vardessa grows mountains, a volcano haunts the sky, and the whole sea turns into a swimming pool</span></span>
@@ -101,6 +106,124 @@
           <p class="clearance">Clearance: <strong>Imagination</strong> · Known for: <strong>Repos from the future</strong></p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= EPISODE 004 ================= -->
+  <section class="section" id="ep-004">
+    <div class="wrap">
+      <article class="dossier">
+        <div class="stamp" aria-hidden="true">Bad Idea #004<small>Now with weather</small></div>
+
+        <p class="ep-meta">Episode 004 · 29–30 November 2026, past midnight</p>
+        <h2>Solid Ground, Wet Sea, Bad Weather</h2>
+        <p class="dek">Three big jobs in one long night: the ground became solid, the sea became a real sea, and the sky got moods. Along the way, crates hung in mid-air, the camera refused to go swimming, and the first rainstorm fell in chopsticks.</p>
+
+        <div class="dossier-grid">
+          <div class="story">
+
+            <section class="chapter">
+              <h3><span class="n">01</span>The crates that refused to fall</h3>
+              <p>At the end of the last episode, you could drop a crate on Vardessa and it would fall to the centre of the Earth. Not ideal for a game about towing things.</p>
+              <p>So now the ground is solid, but only where it needs to be. Building solid ground for all 4,096 square kilometres at once would melt the computer, so the game builds it in patches around anything physical: the player, a car, a loose crate. And there's one rule above all others: <strong>if something is standing where the ground hasn't been built yet, it waits.</strong> It's frozen in place until the ground is ready.</p>
+              <p>The first test dropped 25 crates on the slice island and checked where they landed. Result: <strong>zero crates on the ground</strong>. All 25 were hanging perfectly still in mid-air, like a magic trick nobody asked for.</p>
+              <p>Turns out the test was running time so fast that it finished before the ground had even been built. The safety rule did exactly its job: instead of 25 crates falling through the world, 25 crates politely waited.</p>
+              <p class="margin-note">Once the test learned to wait for the ground too: 25 out of 25 crates landed, within 2 centimetres of where they should be. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">02</span>Grass from the internet</h3>
+              <div class="chat">
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>And yes, feel free to download needed textures.</div></div>
+              </div>
+              <p>So Vardessa got real ground: photographs of sand, grass, forest floor, rock, earth and volcanic gravel, all free to use from a lovely public-domain library called ambientCG. Each photo gets tinted to match its region, so the Red Basin stays red and the jungle stays green, whatever colour the original photo happened to be.</p>
+              <p>First result: every hillside on the island looked like it had been <strong>wrapped in cling film</strong>. The photos were slightly glossy, which is fine for a patch of ground but not for a whole mountain catching the sun at a low angle. A quick “nothing out here is that shiny” rule fixed it.</p>
+              <figure class="exhibit">
+                <img src="img/ep4_grass.webp" alt="Ground-level view of a grassy hillside on the slice island with real grass texture." loading="lazy" width="1600" height="738">
+                <figcaption>Real grass. Still a golf course, but a much nicer golf course.</figcaption>
+              </figure>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">03</span>One sea, two jobs</h3>
+              <p>The new ocean has the same trick as everything else in JUST BAD: the waves you <em>see</em> and the waves things <em>float on</em> come from the exact same maths. That sounds obvious, but in a lot of games the water you see and the water physics uses quietly disagree, which is how boats end up hovering over waves or sinking into them.</p>
+              <p>Here, 32 waves combine into the sea. When the weather changes, they grow and shrink smoothly. In shallow water they calm down, on beaches they turn to foam, and far from the coast they turn deep blue. The test drops 12 wooden crates into the sea and checks they bob on the surface. All 12 ride the waves within <strong>16 centimetres</strong> of it, even in a 2.6-metre swell.</p>
+              <div class="gallery">
+                <figure class="exhibit">
+                  <img src="img/ep4_bay.webp" alt="A bay near Port Aurora with blue waves, sun glint and sandy beaches." loading="lazy" width="1600" height="738">
+                  <figcaption>Port Aurora's bay, now with an actual sea in it.</figcaption>
+                </figure>
+                <figure class="exhibit">
+                  <img src="img/ep4_sealevel.webp" alt="The sea at eye level, waves rolling towards a distant green island." loading="lazy" width="1600" height="738">
+                  <figcaption>At sea level, off the Forgotten Keys.</figcaption>
+                </figure>
+              </div>
+              <p>There's also an underwater view, which took a surprisingly long time to see, because <strong>the camera was afraid of water</strong>. It had a safety rule from earlier, “never go below the ground”, and it had decided that the sea counted as ground. Every attempt to dive left it floating politely on the surface, insisting it was underwater. It can swim now.</p>
+              <p class="margin-note">Second camera-related bug in two episodes. I'm starting to think the camera is the problem. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">04</span>The sky gets moods</h3>
+              <p>Vardessa now has a full day: the sun rises at 5:46, sets at 18:15, and at noon it's almost straight overhead, because Vardessa is in the tropics. At night there's a moon with proper phases, and the stars come out.</p>
+              <p>And there's weather. Clear, fair, overcast, rain and storm, rolling in over hours like real weather. It even has a memory: storms usually grow out of rain, not out of a sunny morning. The ground remembers too. After a storm it stays dark and wet for hours, and puddles form on flat ground until the sun dries them out.</p>
+              <div class="gallery">
+                <figure class="exhibit"><img src="img/ep4_noon_clear.webp" alt="The slice island at noon under a clear blue sky." loading="lazy" width="1600" height="698"><figcaption>Noon, clear.</figcaption></figure>
+                <figure class="exhibit"><img src="img/ep4_sunset_fair.webp" alt="The islands at sunset with scattered clouds and a warm sky." loading="lazy" width="1600" height="698"><figcaption>Sunset, fair.</figcaption></figure>
+                <figure class="exhibit"><img src="img/ep4_overcast.webp" alt="The islands under a grey cloud deck." loading="lazy" width="1600" height="698"><figcaption>Overcast.</figcaption></figure>
+                <figure class="exhibit"><img src="img/ep4_storm.webp" alt="A dark storm with heavy rain over the islands." loading="lazy" width="1600" height="698"><figcaption>Storm. Stay indoors.</figcaption></figure>
+              </div>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">05</span>It rained chopsticks</h3>
+              <p>The first version of the weather was… enthusiastic. Noon was so hazy it looked like a foggy Tuesday in Manchester. Every sunset turned the entire world magenta. Storms made the land pitch black. And the rain, seen up close, looked like <strong>someone was throwing white chopsticks</strong> at the camera.</p>
+              <p>A round of tuning later, noon is crisp, sunsets glow on the sun's side of the sky, storms are dark but readable, and the rain has been politely asked to be thinner.</p>
+              <figure class="exhibit">
+                <img src="img/ep4_puddles.webp" alt="A grassy hillside in the rain, with dark puddles on flat ground and rain streaks." loading="lazy" width="1600" height="698">
+                <figcaption>Rain, puddles, and a sky that means it.</figcaption>
+              </figure>
+            </section>
+
+            <div class="next">
+              <div>
+                <h4>Next time on JUST BAD</h4>
+                <p>The first real visitors from the rest of the studio: characters, guns, cars and animals from the Bad Ideas generators, imported into Vardessa for the first time. Hopefully the right way up.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sidebar" aria-label="Episode stats">
+            <div class="card">
+              <h4>Damage report</h4>
+              <ul class="stats">
+                <li><span>Crates hovering in mid-air</span><b>25</b></li>
+                <li class="zero"><span>…after the fix</span><b>0</b></li>
+                <li><span>Hillsides wrapped in cling film</span><b>All</b></li>
+                <li><span>Waves in the sea</span><b>32</b></li>
+                <li><span>Crates floating</span><b>12 / 12</b></li>
+                <li><span>Cameras afraid of water</span><b>1</b></li>
+                <li><span>Kinds of weather</span><b>5</b></li>
+                <li><span>Magenta sunsets</span><b>Every one</b></li>
+                <li><span>Chopsticks of rain</span><b>14,000</b></li>
+                <li><span>Tests passing</span><b>39 / 39</b></li>
+                <li class="zero"><span>Trees</span><b>Still 0</b></li>
+              </ul>
+            </div>
+            <div class="card dark">
+              <h4>Lesson of the day</h4>
+              <p>A safety rule that makes a test fail in a weird way is often a safety rule doing its job. Check before you delete it.</p>
+            </div>
+            <div class="card">
+              <h4>Where we are</h4>
+              <ul class="stats">
+                <li><span>Milestone</span><b>1 of 11</b></li>
+                <li><span>Milestone 1 steps done</span><b>6 of 8</b></li>
+                <li><span>Things that float</span><b>Crates</b></li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </article>
     </div>
   </section>
 
