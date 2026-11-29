@@ -13,4 +13,6 @@ echo == OriginLab: 1000 rebases at the far corner
 "%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=origin --test || exit /b 1
 echo == OriginLab: realistic cadence, 100 rebases 2 s apart
 "%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=origin --test --every=120 --count=100 || exit /b 1
+echo == TerrainLab: 25 crates dropped on the slice island
+"%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --collision-test || exit /b 1
 echo ALL PASSED

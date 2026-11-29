@@ -71,3 +71,21 @@ Why: Thornwake's macro-raster-plus-noise approach, sized for a map Tom can repai
 guard), built on worker threads, uploaded under a 6 ms/frame budget, skirts hide LOD cracks; plus one 128 m-spacing mesh
 of the whole archipelago with a hole under the detailed rings for the horizon. Placeholder vertex colours and a
 depth-tinted placeholder sea. Not yet: collision, geomorphing, real materials, vegetation (M1.4–M1.6).
+
+## D13 — Surfaces: one rule set for pixels and physics (2026-11-29)
+`Core/Terrain/TerrainSurface`: eight surfaces (sand, grass, jungle, rock, laterite, ash, fields, seabed) with blend
+weights from region cover, slope (rock), altitude (ash), beach and waterline. The same weights feed the terrain shader
+(per-vertex RGBA8 splats in CUSTOM0/1) and gameplay (`Ground.SurfaceAt` → footsteps, tyre grip, dust), so what you
+see is what your tyres feel. The shader (`terrain.gdshader`) has no texture assets yet: colour + procedural detail
+from one seamless noise texture at world-anchored scales, height-based blend sharpening, bump from the noise, macro
+variation and wet darkening at the waterline. Real PBR textures can replace the per-surface detail without touching
+the blend (downloading texture packs needs Tom's OK).
+
+## D14 — Collision where physics happens, and nothing falls through (2026-11-29)
+`TerrainCollision`: physics observers (camera/player, vehicles, loose bodies) register; every 512 m tile within 300 m
+of one gets a 2 m `HeightMapShape3D` (257², uniform scale 2) built on a worker thread, released after 900 m. A
+registered rigid body over a tile without collision is frozen until it arrives. Collision bodies are direct children of
+WorldRoot (D10). `Ground` answers height/surface/raycast queries from the sampler anywhere, loaded or not.
+Proof: `--lab=terrain --collision-test` drops 25 crates on the slice island (59 km from origin): all rest within
+2 cm of the expected height. Lesson: headless `--fixed-fps` simulates faster than workers build, so the safety
+freeze is load-bearing, not theoretical.

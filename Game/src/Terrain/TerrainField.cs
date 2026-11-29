@@ -16,7 +16,9 @@ namespace JustBad.Terrain;
 /// First-pass terrain streaming (M1.3/M1.4 groundwork): 512 m tiles in LOD rings around the focus, built on
 /// worker threads, uploaded on the main thread within a time budget, plus one coarse mesh of the whole
 /// archipelago for the horizon (with a hole where detailed tiles are). Must be a child of WorldRoot.
-/// Not yet: collision, smooth LOD transitions (skirts hide the cracks), real materials.
+/// Visuals only: collision lives in <see cref="TerrainCollision"/>. Material: <see cref="TerrainPalette.Material"/>
+/// with per-vertex surface weights from Core's <see cref="TerrainSurface"/>.
+/// Not yet: geomorphing between LODs (skirts hide the cracks), vegetation.
 /// </summary>
 public partial class TerrainField : Node3D
 {
@@ -28,11 +30,7 @@ public partial class TerrainField : Node3D
     private readonly Dictionary<TileKey, MeshInstance3D> _tiles = new();
     private readonly ConcurrentQueue<(int Gen, TileKey Key, MeshData Data)> _ready = new();
     private readonly HashSet<TileKey> _pending = new();
-    private readonly StandardMaterial3D _material = new()
-    {
-        VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.92f, MetallicSpecular = 0.25f,
-        CullMode = BaseMaterial3D.CullModeEnum.Disabled,   // skirts are seen from either side
-    };
+    private ShaderMaterial _material = null!;
     private OriginService _origin = null!;
     private TerrainSampler _terrain = null!;
     private WorldPos _centre = new(double.NaN, 0, double.NaN);
@@ -53,7 +51,8 @@ public partial class TerrainField : Node3D
     {
         public Vector3[] Vertices = Array.Empty<Vector3>();
         public Vector3[] Normals = Array.Empty<Vector3>();
-        public Color[] Colors = Array.Empty<Color>();
+        public byte[] Splat0 = Array.Empty<byte>();   // RGBA8: sand, grass, jungle, rock
+        public byte[] Splat1 = Array.Empty<byte>();   // RGBA8: laterite, ash, fields, seabed
         public int[] Indices = Array.Empty<int>();
         /// <summary>World position the vertices are relative to.</summary>
         public WorldPos Corner;
@@ -63,6 +62,7 @@ public partial class TerrainField : Node3D
     {
         _origin = OriginService.Instance;
         _terrain = WorldData.Terrain;
+        _material = TerrainPalette.Material;
     }
 
     public override void _Process(double delta)
@@ -206,9 +206,11 @@ public partial class TerrainField : Node3D
         {
             Vertices = new Vector3[nx * nz + edge],
             Normals = new Vector3[nx * nz + edge],
-            Colors = new Color[nx * nz + edge],
+            Splat0 = new byte[(nx * nz + edge) * 4],
+            Splat1 = new byte[(nx * nz + edge) * 4],
         };
         Span<float> w = stackalloc float[WorldAtlas.RegionCount];
+        Span<float> sw = stackalloc float[TerrainSurface.Count];
         for (int j = 0; j < nz; j++)
         for (int i = 0; i < nx; i++)
         {
@@ -218,7 +220,12 @@ public partial class TerrainField : Node3D
             data.Vertices[v] = new Vector3((float)(i * s), h[b], (float)(j * s));
             data.Normals[v] = nrm;
             _terrain.Atlas.RegionWeights(x, z, w);
-            data.Colors[v] = TerrainPalette.For(samples[v], nrm.Y, w, x, z);
+            TerrainSurface.Weights(samples[v], nrm.Y, w, x, z, sw);
+            for (int m = 0; m < 4; m++)
+            {
+                data.Splat0[v * 4 + m] = (byte)Math.Clamp(sw[m] * 255 + 0.5f, 0, 255);
+                data.Splat1[v * 4 + m] = (byte)Math.Clamp(sw[m + 4] * 255 + 0.5f, 0, 255);
+            }
         }
 
         var idx = new List<int>(6 * (nx - 1) * (nz - 1) + (hasSkirt ? 6 * edge : 0));
@@ -247,7 +254,8 @@ public partial class TerrainField : Node3D
                     int src = from + t * step;
                     data.Vertices[k] = data.Vertices[src] - new Vector3(0, (float)skirt, 0);
                     data.Normals[k] = data.Normals[src];
-                    data.Colors[k] = data.Colors[src];
+                    Array.Copy(data.Splat0, src * 4, data.Splat0, k * 4, 4);
+                    Array.Copy(data.Splat1, src * 4, data.Splat1, k * 4, 4);
                     k++;
                 }
                 for (int t = 0; t < count - 1; t++)
@@ -273,10 +281,13 @@ public partial class TerrainField : Node3D
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = d.Vertices;
         arrays[(int)Mesh.ArrayType.Normal] = d.Normals;
-        arrays[(int)Mesh.ArrayType.Color] = d.Colors;
+        arrays[(int)Mesh.ArrayType.Custom0] = d.Splat0;
+        arrays[(int)Mesh.ArrayType.Custom1] = d.Splat1;
         arrays[(int)Mesh.ArrayType.Index] = d.Indices;
+        var flags = (Mesh.ArrayFormat)(((long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom0Shift)
+                                     | ((long)Mesh.ArrayCustomFormat.Rgba8Unorm << (int)Mesh.ArrayFormat.FormatCustom1Shift));
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, flags);
         return mesh;
     }
 }

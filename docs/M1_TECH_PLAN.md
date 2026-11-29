@@ -2,7 +2,7 @@
 
 *World streaming, terrain, ocean and rendering — plus the foundations everything else stands on.*
 
-**Progress (2026-11-29):** M1.1 ✅ · M1.2 ✅ (OriginLab PASS) · M1.3 ✅ first pass (TerrainLab, D11) · M1.4 started (D12).
+**Progress (2026-11-29):** M1.1 ✅ · M1.2 ✅ (OriginLab PASS) · M1.3 ✅ first pass (TerrainLab, D11) · M1.4 ✅ first pass: streaming, surfaces, collision (D12–D14; horizon beyond 72 km and geomorphing still open).
 
 2026-11-29, Sage. Inputs: [design document](JUST_BAD_Design_Document.md), [map proposal](map/vardessa_map_v1.webp),
 [repo survey](REPO_SURVEY.md). Status: **proposal, awaiting Tom's OK.**

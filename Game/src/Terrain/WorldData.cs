@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using JustBad.Core.Atlas;
+using System.Linq;
 using JustBad.Core.Terrain;
 
 namespace JustBad.Terrain;
@@ -29,54 +30,54 @@ public static class WorldData
     }
 }
 
-/// <summary>Placeholder terrain colours until real materials (M1.4): region, height, slope and wetness.</summary>
+/// <summary>
+/// Look of each <see cref="Surface"/> (sRGB albedo, roughness, detail and bump strength) and the terrain material
+/// built from it. One table for the shader and the overview map.
+/// </summary>
 public static class TerrainPalette
 {
-    private static readonly Color Sand = new(0.86f, 0.80f, 0.62f);
-    private static readonly Color WetSand = new(0.66f, 0.60f, 0.45f);
-    private static readonly Color Seabed = new(0.78f, 0.74f, 0.58f);
-    private static readonly Color Rock = new(0.43f, 0.41f, 0.38f);
-    private static readonly Color RedRock = new(0.56f, 0.31f, 0.19f);
-    private static readonly Color Ash = new(0.30f, 0.29f, 0.29f);
-
-    private static readonly Color[] Ground =
+    public static readonly Color[] Albedo =
     {
-        new(0, 0, 0),
-        new(0.19f, 0.31f, 0.14f), // Northern Reach: forest
-        new(0.26f, 0.37f, 0.19f), // Cape Meridian
-        new(0.13f, 0.27f, 0.08f), // Green Spine: jungle
-        new(0.36f, 0.39f, 0.27f), // Port Aurora: scrub and town
-        new(0.55f, 0.33f, 0.19f), // Red Basin: laterite
-        new(0.44f, 0.50f, 0.20f), // Isla Brava: fields
-        new(0.28f, 0.44f, 0.17f), // Saint Orlan: lush gardens
-        new(0.30f, 0.43f, 0.19f), // Forgotten Keys
+        new(0.84f, 0.77f, 0.58f), // Sand
+        new(0.30f, 0.42f, 0.17f), // Grass
+        new(0.12f, 0.24f, 0.08f), // Jungle
+        new(0.44f, 0.42f, 0.39f), // Rock
+        new(0.56f, 0.30f, 0.17f), // Laterite
+        new(0.24f, 0.23f, 0.23f), // Ash
+        new(0.47f, 0.50f, 0.20f), // Fields
+        new(0.70f, 0.66f, 0.50f), // Seabed
     };
+    private static readonly float[] Roughness = { 0.85f, 0.92f, 0.95f, 0.80f, 0.90f, 0.88f, 0.93f, 0.75f };
+    private static readonly float[] DetailStrength = { 0.35f, 0.70f, 0.80f, 0.90f, 0.55f, 0.60f, 0.65f, 0.40f };
+    private static readonly float[] BumpStrength = { 0.04f, 0.10f, 0.16f, 0.30f, 0.08f, 0.12f, 0.07f, 0.03f };
 
-    public static Color For(TerrainSample s, float normalY, ReadOnlySpan<float> regionWeights, double x, double z)
+    private static ShaderMaterial? _material;
+
+    /// <summary>The shared terrain material (one instance for all tiles).</summary>
+    public static ShaderMaterial Material => _material ??= Build();
+
+    private static ShaderMaterial Build()
     {
-        if (s.Height < -0.3)
+        var noise = new FastNoiseLite
         {
-            float d = (float)Math.Clamp(-s.Height / 40.0, 0, 1);
-            return Seabed.Lerp(new Color(0.35f, 0.42f, 0.40f), d);
-        }
+            NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, Seed = 1890, Frequency = 0.02f,
+            FractalType = FastNoiseLite.FractalTypeEnum.Fbm, FractalOctaves = 4,
+        };
+        var detail = new NoiseTexture2D { Width = 512, Height = 512, Seamless = true, GenerateMipmaps = true, Noise = noise, Normalize = true };
+        var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/terrain.gdshader") };
+        m.SetShaderParameter("detail", detail);
+        m.SetShaderParameter("albedo", Albedo.Select(c => new Vector3(c.SrgbToLinear().R, c.SrgbToLinear().G, c.SrgbToLinear().B)).ToArray());
+        m.SetShaderParameter("roughness", Roughness);
+        m.SetShaderParameter("detail_strength", DetailStrength);
+        m.SetShaderParameter("bump_strength", BumpStrength);
+        return m;
+    }
 
-        var ground = new Color(0, 0, 0);
-        for (int r = 1; r < regionWeights.Length; r++) ground += Ground[r] * regionWeights[r];
-        if (ground.R + ground.G + ground.B < 0.01f) ground = Ground[(int)Region.ForgottenKeys];
-        float variation = (float)(0.88 + 0.24 * (0.5 + 0.5 * JustBad.Core.Terrain.Noise.Fbm(x, z, 180, 3, 99)));
-        ground = new Color(ground.R * variation, ground.G * variation, ground.B * variation);
-
-        Color c = ground;
-        float rockiness = Mathf.SmoothStep(0.86f, 0.70f, normalY);
-        Color rock = regionWeights[(int)Region.RedBasin] > 0.5f ? RedRock : Rock;
-        if (s.Height > 1500) rock = rock.Lerp(Ash, Mathf.SmoothStep(1500f, 2100f, (float)s.Height));
-        c = c.Lerp(rock, rockiness);
-        c = c.Lerp(Ash, Mathf.SmoothStep(1750f, 2150f, (float)s.Height));
-
-        // beaches: sand near the waterline unless it's a cliff
-        float beach = Mathf.SmoothStep(3.6f, 2.2f, (float)s.Height) * Mathf.SmoothStep(160f, 60f, (float)s.CoastDistance);
-        c = c.Lerp(Sand, beach * (1 - rockiness));
-        c = c.Lerp(WetSand, Mathf.SmoothStep(0.9f, 0.3f, (float)s.Height));
-        return c;
+    /// <summary>Flat colour for maps (overview): weighted surface albedo.</summary>
+    public static Color Blend(ReadOnlySpan<float> surfaceWeights)
+    {
+        var c = new Color(0, 0, 0);
+        for (int i = 0; i < surfaceWeights.Length; i++) c += Albedo[i] * surfaceWeights[i];
+        return c with { A = 1 };
     }
 }

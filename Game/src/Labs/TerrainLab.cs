@@ -11,10 +11,12 @@ namespace JustBad.Labs;
 
 /// <summary>
 /// M1.3 lab: fly over Vardessa as generated from the atlas. Placeholder colours and sea; the point is the shape.
-/// Keys 1–7 jump to viewpoints, F1 toggles the HUD, Esc returns to the launcher.
+/// Keys 1–7 jump to viewpoints, C drops a crate, V drops a car-sized block, X clears them, F1 toggles the HUD,
+/// Esc returns to the launcher.
 /// Command line (with --lab=terrain):
 ///   --overview=file.png   write a 1024² shaded map of the whole archipelago and quit (works headless)
 ///   --capture=dir         visit every viewpoint, save view_N.png into dir and quit (needs a window)
+///   --collision-test      headless: drop 25 crates on the slice island, check they rest on the ground, quit
 /// </summary>
 public partial class TerrainLab : Node3D
 {
@@ -29,12 +31,17 @@ public partial class TerrainLab : Node3D
         new("Red Basin pit",                         11.2, 34.6, 1150, 9.4, 32.5, -100),
         new("Saint Orlan bay",                       51.5, 51.0, 160, 51.0, 46.8, 8),
         new("Northern Reach coast",                  3.0, 1.5, 350, 9.0, 9.0, 150),
+        new("On foot: slice island hillside",        44.05, 59.62, 0, 44.6, 59.25, 30),
     };
 
     private OriginService _origin = null!;
     private Node3D _world = null!;
     private FlyCamera _camera = null!;
-    private TerrainField _terrain = null!;
+    private TerrainField? _terrain;
+    private TerrainCollision _collision = null!;
+    private readonly System.Collections.Generic.List<RigidBody3D> _crates = new();
+    private bool _collisionTest;
+    private double _testTime;
     private MeshInstance3D _sea = null!;
     private Label? _hud;
     private string? _captureDir;
@@ -52,6 +59,7 @@ public partial class TerrainLab : Node3D
             return;
         }
         _captureDir = args.FirstOrDefault(a => a.StartsWith("--capture="))?["--capture=".Length..];
+        _collisionTest = args.Contains("--collision-test");
 
         _origin = OriginService.Instance;
         _world = new Node3D { Name = "World" };
@@ -63,6 +71,11 @@ public partial class TerrainLab : Node3D
         _camera = new FlyCamera { Name = "Camera" };
         _world.AddChild(_camera);
         _origin.Focus = _camera;
+
+        _collision = new TerrainCollision { Name = "TerrainCollision" };
+        AddChild(_collision);
+        _collision.AddObserver(_camera);
+        if (_collisionTest) { StartCollisionTest(); return; }
 
         _terrain = new TerrainField { Name = "Terrain", Focus = _camera };
         _world.AddChild(_terrain);
@@ -133,7 +146,7 @@ public partial class TerrainLab : Node3D
         double ground = Math.Max(WorldData.Terrain.Height(eye.X, eye.Z), 0);
         eye = eye with { Y = Math.Max(v.EyeAlt, ground + 2) };
         _origin.MoveTo(eye);
-        _terrain.Reset();
+        _terrain?.Reset();
         _origin.Place(_camera, eye);
         var at = WorldPos.FromKm(v.AtXKm, v.AtZKm, v.AtAlt);
         _camera.LookAtPoint(_origin.ToLocalUnchecked(at));
@@ -144,11 +157,94 @@ public partial class TerrainLab : Node3D
         if (e is not InputEventKey { Pressed: true } k) return;
         if (k.Keycode >= Key.Key1 && k.Keycode < Key.Key1 + Views.Length) GoTo((int)(k.Keycode - Key.Key1));
         if (k.Keycode == Key.F1 && _hud is not null) _hud.Visible = !_hud.Visible;
+        if (k.Keycode == Key.C) DropAhead(new Vector3(1, 1, 1), 40);
+        if (k.Keycode == Key.V) DropAhead(new Vector3(1.8f, 1.5f, 4.4f), 1300);
+        if (k.Keycode == Key.X) { foreach (var c in _crates) if (IsInstanceValid(c)) c.QueueFree(); _crates.Clear(); }
         if (k.Keycode == Key.Escape) GetTree().ChangeSceneToFile("res://scenes/Boot.tscn");
+    }
+
+    // ------------------------------------------------------------------ crates
+
+    private RigidBody3D Drop(WorldPos at, Vector3 size, float mass)
+    {
+        var body = new RigidBody3D { Mass = mass, Name = $"Crate{_crates.Count}" };
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+        body.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = size },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = size.Z > 2 ? new Color("e0352b") : new Color("c58b4a") },
+        });
+        _world.AddChild(body);                  // rigid bodies are direct children of WorldRoot (D10)
+        _origin.Place(body, at);
+        _collision.AddObserver(body);
+        _crates.Add(body);
+        return body;
+    }
+
+    private void DropAhead(Vector3 size, float mass)
+    {
+        var cam = _camera.GlobalTransform;
+        var target = _origin.ToWorld(cam.Origin - cam.Basis.Z * 25);
+        double ground = Ground.SurfaceHeightAt(target.X, target.Z);
+        Drop(target with { Y = Math.Max(target.Y, ground + 8) }, size, mass);
+    }
+
+    private void StartCollisionTest()
+    {
+        var c = WorldPos.FromKm(44.3, 59.4);
+        _origin.MoveTo(c);
+        _origin.Place(_camera, c with { Y = 300 });
+        int placed = 0;
+        for (int j = -3; j <= 3 && placed < 25; j++)
+        for (int i = -4; i <= 4 && placed < 25; i++)
+        {
+            var p = c.Offset(i * 420, 0, j * 360);
+            double g = Ground.HeightAt(p);
+            if (g < 1) continue;               // land only: a crate in the sea would sink
+            Drop(p with { Y = g + 25 }, Vector3.One, 40);
+            placed++;
+        }
+        GD.Print($"TerrainLab: collision test dropped {placed} crates");
+    }
+
+    private void UpdateCollisionTest(double delta)
+    {
+        // Headless --fixed-fps runs simulated time far faster than the worker threads build ground, so the
+        // clock starts only once every crate has ground under it (until then they hang frozen: the safety net).
+        if (_testTime == 0 && !_crates.TrueForAll(c => _collision.IsReady(_origin.WorldPositionOf(c))))
+        {
+            if (Time.GetTicksMsec() > 120_000) { GD.Print("JUSTBAD_TERRAINCOLLISION RESULT=FAIL (ground never arrived)"); GetTree().Quit(1); }
+            return;
+        }
+        if (_testTime == 0) GD.Print($"TerrainLab: ground ready under all crates ({_collision.TileCount} collision tiles), releasing");
+        _testTime += delta;
+        if (_testTime < 14) return;
+        int resting = 0, sunk = 0;
+        double worst = 0;
+        foreach (var b in _crates)
+        {
+            var w = _origin.WorldPositionOf(b);
+            double g = Ground.HeightAt(w);
+            double above = w.Y - g;                           // a 1 m crate's centre sits ~0.5-0.9 m up
+            worst = Math.Max(worst, Math.Abs(above - 0.5));
+            if (above < 0) sunk++;
+            if (above is > 0.2 and < 1.4 && b.LinearVelocity.Length() < 0.3f) resting++;
+        }
+        bool pass = _crates.Count >= 20 && resting == _crates.Count && sunk == 0 && _collision.FrozenCount == 0;
+        GD.Print(FormattableString.Invariant(
+            $"JUSTBAD_TERRAINCOLLISION crates={_crates.Count} resting={resting} sunk={sunk} worst_offset_m={worst:0.00} collision_tiles={_collision.TileCount} still_frozen={_collision.FrozenCount} RESULT={(pass ? "PASS" : "FAIL")}"));
+        _collisionTest = false;
+        GetTree().Quit(pass ? 0 : 1);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (_collisionTest) UpdateCollisionTest(delta);
     }
 
     public override void _Process(double delta)
     {
+        if (_collisionTest || _sea is null) return;
         // sea plane follows the camera (snapped, so the ripple pattern never slides)
         var cam = _camera.GlobalPosition;
         _sea.GlobalPosition = new Vector3(Mathf.Snapped(cam.X, 64), 0, Mathf.Snapped(cam.Z, 64));
@@ -161,12 +257,13 @@ public partial class TerrainLab : Node3D
         _hud.Text =
             $"TERRAIN LAB — {_viewName}   (1–{Views.Length} viewpoints, right mouse look, WASD/QE, Shift fast, wheel speed, F1 HUD)\n" +
             $"position {w.X / 1000:0.000} km E, {w.Z / 1000:0.000} km S   altitude {w.Y:0} m   ground {s.Height:0.0} m   {s.Region}\n" +
-            $"speed {_camera.Speed:0} m/s   tiles {_terrain.TileCount} (+{_terrain.PendingCount} building)   origin {_origin.Origin} rebases {_origin.RebaseCount}   fps {Engine.GetFramesPerSecond():0}";
+            $"surface {Ground.SurfaceAt(w.X, w.Z)}   speed {_camera.Speed:0} m/s   tiles {_terrain?.TileCount} (+{_terrain?.PendingCount} building)   collision {_collision.TileCount} (+{_collision.BuildingCount})   crates {_crates.Count} ({_collision.FrozenCount} waiting for ground)\n" +
+            $"origin {_origin.Origin} rebases {_origin.RebaseCount}   fps {Engine.GetFramesPerSecond():0}   [C] crate  [V] car-sized block  [X] clear";
     }
 
     private void Capture()
     {
-        if (!_terrain.IsSettled) { _captureWait = 0; return; }
+        if (_terrain is null || !_terrain.IsSettled) { _captureWait = 0; return; }
         if (++_captureWait < 45) return;   // let shadows, SSAO and the far mesh settle
         string file = $"{_captureDir}/view_{_captureIndex + 1}.png";
         GetViewport().GetTexture().GetImage().SavePng(file);
@@ -199,6 +296,7 @@ public partial class TerrainLab : Node3D
         System.Threading.Tasks.Parallel.For(0, n, j =>
         {
             Span<float> w = stackalloc float[WorldAtlas.RegionCount];
+            Span<float> sw = stackalloc float[TerrainSurface.Count];
             for (int i = 0; i < n; i++)
             {
                 double h = heights[j * (n + 1) + i];
@@ -215,7 +313,8 @@ public partial class TerrainLab : Node3D
                 }
                 else
                 {
-                    c = TerrainPalette.For(samples[j * n + i], nrm.Y, w, x, z);
+                    TerrainSurface.Weights(samples[j * n + i], nrm.Y, w, x, z, sw);
+                    c = TerrainPalette.Blend(sw);
                     float shade = Math.Clamp(0.55f + 1.6f * nrm.Dot(new Vector3(-0.6f, 0.65f, -0.45f).Normalized()) - 0.9f, 0.35f, 1.25f);
                     c = new Color(c.R * shade, c.G * shade, c.B * shade);
                 }
