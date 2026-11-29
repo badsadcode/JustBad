@@ -1,0 +1,16 @@
+@echo off
+rem Everything that must pass before a push: Core unit tests, game build, headless smoke, OriginLab precision test.
+setlocal
+set "root=%~dp0.."
+set "godot=%root%\.tools\godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe"
+echo == Core tests
+dotnet test "%root%\Tests\Core.Tests\JustBad.Core.Tests.csproj" -nologo -v q || exit /b 1
+echo == Game build
+dotnet build "%root%\Game\JustBad.csproj" -nologo -v q || exit /b 1
+echo == Smoke
+"%godot%" --headless --path "%root%\Game" -- --smoke || exit /b 1
+echo == OriginLab: 1000 rebases at the far corner
+"%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=origin --test || exit /b 1
+echo == OriginLab: realistic cadence, 100 rebases 2 s apart
+"%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=origin --test --every=120 --count=100 || exit /b 1
+echo ALL PASSED

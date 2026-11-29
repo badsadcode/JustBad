@@ -1,0 +1,18 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!-- The Godot game. Thin layer that draws and plays what Core computes. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <LangVersion>12</LangVersion>
+    <RootNamespace>JustBad</RootNamespace>
+    <AssemblyName>JustBad</AssemblyName>
+  </PropertyGroup>
+  <!-- Labs and captures run the Debug assembly; optimise it so measurements match the shipped game (river lesson). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\JustBad.Core.csproj" />
+  </ItemGroup>
+</Project>

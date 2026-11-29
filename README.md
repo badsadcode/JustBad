@@ -12,6 +12,19 @@ by Bad Ideas Works.
 - **Vehicle asset contract:** [docs/contracts/VEHICLE_ASSET_CONTRACT.md](docs/contracts/VEHICLE_ASSET_CONTRACT.md)
 - **Decisions:** [docs/DECISIONS.md](docs/DECISIONS.md)
 
+## Running it
+
+Needs the .NET 8+ SDK. Godot 4.7.2 .NET lives in `.tools/godot/` (not in git; see docs/DECISIONS.md D2).
+
+```powershell
+tools\RUN_GAME.cmd              # dev launcher with labs
+tools\RUN_GAME.cmd --lab=origin # straight into the Origin Lab
+tools\RUN_TESTS.cmd             # everything that must pass before a push
+```
+
+Layout: `Core/` pure C# (world math, generation, simulation), `Game/` the Godot project, `Tests/` headless tests,
+`tools/` scripts, `docs/` design and decisions.
+
 ## Adding a devlog episode
 
 The devlog is plain HTML + CSS, no build step. To add an episode:

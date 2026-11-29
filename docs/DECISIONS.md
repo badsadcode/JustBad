@@ -40,3 +40,18 @@ precision is exercised from day one. The whole 64 km atlas still exists around i
 `Game/world/atlas/`: land, shallows, regions, plus `features.json`. Generated files are a starting point; once Tom
 repaints a mask by hand, the hand-painted file wins and the tracer is not re-run over it. Elevation is NOT traced
 (map shading is art, not data): it comes from region rules in the terrain sampler (M1.3).
+
+## D9 — Project layout and test gates (2026-11-29)
+`JustBad.sln` at the root; `Core/` (pure C#, net8.0), `Game/` (the Godot project, `res://` = `Game/`, references Core),
+`Tests/Core.Tests/` (xunit). `tools/RUN_TESTS.cmd` is the gate before every push: Core tests, game build, headless smoke
+(`--smoke`), and the OriginLab precision test at two cadences. Labs are reachable from the dev launcher and by
+`--lab=<name>`; every lab that proves something has a headless `--test` mode that prints one `JUSTBAD_*` line and
+exits non-zero on failure. Why: the river/Thornwake habit of scripted, headless evidence instead of "looked fine".
+
+## D10 — Rebasing must not wake sleeping bodies (2026-11-29)
+OriginLab found that teleporting bodies during a rebase wakes them (moving the ground wakes everything on it), and a
+woken stack re-settles: a 10-crate tower sank ~2.5 mm per rebase and toppled within 100 rebases at a 2 s cadence.
+Waking without moving reproduces it, so the shift itself was innocent. Fix in `OriginService.Apply`: record sleepers
+before moving anything, move, `ForceUpdateTransform()` every collision object (Godot otherwise defers the physics
+transform to just before the step, which re-wakes them), then set sleepers asleep. Result: 0.033 mm drift (float
+rounding) over 1000 rebases. Consequence: physics bodies must be direct children of WorldRoot.
