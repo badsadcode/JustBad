@@ -5,6 +5,8 @@
   "style": "blocky",
   "theme": "soldier",
   "body": {
+    "race": "human",
+    "shape": {},
     "height": 1.592,
     "gender": 0.829,
     "muscle": 0.392,
@@ -40,6 +42,11 @@
       "color": "#8a7f62",
       "color2": "#3a3a32"
     },
+    "mask": {
+      "id": "none",
+      "color": "#4b5320",
+      "color2": "#3a3a32"
+    },
     "top": {
       "id": "longsleeve",
       "color": "#4b5320",
@@ -49,6 +56,11 @@
       "id": "pants",
       "color": "#4b5320",
       "color2": "#1f1f1c"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#3d4a3a",
+      "color2": "#3a3a32"
     },
     "feet": {
       "id": "boots",
@@ -82,8 +94,8 @@
     },
     "prop": {
       "id": "none",
-      "color": "#6b6b47",
-      "color2": "#3a3a32"
+      "color": "#7a5532",
+      "color2": "#3a2a1a"
     }
   },
   "rig": {

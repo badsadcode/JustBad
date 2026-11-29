@@ -6,6 +6,10 @@ The generator repos in refs/ are READ-ONLY (D1): each is copied to .tools/gen/<r
 npm dependencies are installed there with `npm ci --ignore-scripts`, and its CLI writes into
 Game/assets/generated/<tool>/. Outputs are committed: the game never needs Node or the generators to run.
 Re-run to refresh; change a seed here to change an asset.
+
+FIRST bring refs/ up to date — the generators move fast and a stale clone gives stale assets (D20):
+    git -C refs/<Repo> fetch origin <default branch> && git -C refs/<Repo> reset --hard FETCH_HEAD
+    git -C refs/<Repo> submodule update --init        (BadCharacters vendors BadGun)
 """
 import shutil
 import subprocess
@@ -52,6 +56,7 @@ def main() -> None:
             sys.exit(f"missing refs/{repo}: clone it first (read-only)")
         if work.exists():
             shutil.rmtree(work, ignore_errors=True)
+        # submodules (BadCharacters vendors BadGun) must be checked out in refs first: git submodule update --init
         shutil.copytree(src, work, ignore=shutil.ignore_patterns(".git", "node_modules", "out", "dist", "bin", "obj"))
         if npm:
             run("npm ci --ignore-scripts --no-audit --no-fund", work)

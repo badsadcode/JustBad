@@ -20,6 +20,15 @@ JUST BAD consumes their **output files** through adapters inside this project; t
 
 ## Details that matter
 
+**Update 2026-11-30 (BadCharacters `3e86864`):** now **49 sockets** — the 6 below plus oriented
+`Left/RightHand_Tool` and `Left/RightHand_Weapon` mounts (the weapon mount uses BadGun's grip-origin, +Z-muzzle
+convention), 35 gear sockets on the skin (+Z out of the body: chest, belt, back, shoulders, arms, thighs, knees,
+shins, ankles, ears, forehead, head back) and 4 face sockets (scalp, eyes, mouth, chin) — and **197 clips**:
+locomotion with moods, crouch/strafe/turns, climbing, ledges, ladders, swimming/diving, crawling, carrying,
+doors, entering/exiting/driving cars, riding, tools, melee, rifle/bow, sitting and idle life, hit reactions,
+deaths, corpses and get-ups. It vendors BadGun as a git submodule (`vendor/BadGun`). The "6 sockets, 6 clips"
+notes below describe the 23 Nov version.
+
 **Characters (BadCharacters).** 25-bone Unity-HumanBodyBones skeleton, identity rest pose, 6 sockets (hands, head, back, hips),
 clips Idle/Walk/Run/Jump/Wave/Punch (in place, 30 fps). 12 clothing slots, 12 themes, fat/muscle morphs, 3k–9k tris, no LOD chain,
 no fingers, no facial animation. +Z forward, soles at y=0. Its README says "never opened in Godot", but Tom confirms it is

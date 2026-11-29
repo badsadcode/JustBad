@@ -139,3 +139,11 @@ BadCharacters / BadZoo schemas (`{"socket": true}` on `Socket_*` nodes). Problem
 (Noor = glTF = Godot's `Vector3.ModelFront`). Buildings may reach up to 3 m below y=0 (foundation plinths).
 `--lab=assets --test` checks all 9 samples in the gate. Exported builds will need `*.glb` and `*.noor.json` in the
 export include filter (Core reads the raw files).
+
+## D20 — Refresh the reference repos before trusting them (2026-11-30)
+I told Tom BadCharacters had 6 sockets — twice — reading our shallow clone from 23 Nov, while GitHub already had
+`3e86864` with **49 sockets and 197 clips** (and a vendored BadGun submodule). Rule: before answering what a
+generator can do, or regenerating assets, fetch its default branch (and submodules) into `refs/`.
+`tools/fetch_assets.py` says so at the top. Characters regenerated from `3e86864`; the asset test now expects 49
+sockets and the clips later milestones rely on (climb, ledge, swim, dive, enter/drive car, carry, rifle aim,
+death, get-up).

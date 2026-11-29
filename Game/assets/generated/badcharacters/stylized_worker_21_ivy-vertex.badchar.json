@@ -5,6 +5,8 @@
   "style": "stylized",
   "theme": "worker",
   "body": {
+    "race": "human",
+    "shape": {},
     "height": 1.524,
     "gender": 0.957,
     "muscle": 0.524,
@@ -40,6 +42,11 @@
       "color": "#f2c200",
       "color2": "#c8ff00"
     },
+    "mask": {
+      "id": "none",
+      "color": "#9aa3ab",
+      "color2": "#c8ff00"
+    },
     "top": {
       "id": "longsleeve",
       "color": "#5d6d7e",
@@ -49,6 +56,11 @@
       "id": "pants",
       "color": "#5d6d7e",
       "color2": "#f2c200"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#9aa3ab",
+      "color2": "#c8ff00"
     },
     "feet": {
       "id": "boots",
@@ -82,8 +94,8 @@
     },
     "prop": {
       "id": "none",
-      "color": "#9aa3ab",
-      "color2": "#ff7a00"
+      "color": "#6e4a2a",
+      "color2": "#3a2a1a"
     }
   },
   "rig": {

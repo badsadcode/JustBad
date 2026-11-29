@@ -80,9 +80,16 @@ public class AssetTests(ITestOutputHelper log)
         var d = Load("badcharacters", name);
         Assert.Equal(AssetKind.Character, d.Kind);
         Assert.Equal(25, d.SkinJoints);
-        Assert.Equal(6, d.MarkersOf("socket").Count());
-        Assert.Contains("Idle", d.Animations);
-        Assert.Contains("Walk", d.Animations);
+        // BadCharacters 3e86864 (29 Nov): 6 classic + 4 oriented hand mounts + 35 gear + 4 face sockets
+        var sockets = d.MarkersOf("socket").Select(m => m.Id).ToList();
+        Assert.Equal(49, sockets.Count);
+        foreach (var s in new[] { "RightHand_Weapon", "LeftHand_Tool", "Back", "RightBeltSide", "Forehead", "Chin" })
+            Assert.Contains(s, sockets);
+        // the clips JUST BAD's milestones lean on (M2 movement, M3 vehicles, M4 rig work, M7 combat)
+        foreach (var clip in new[] { "Idle", "Walk", "Run", "Sprint", "Jump", "ClimbUp", "LedgeGrab", "Swim", "Dive",
+                                     "EnterCarFromLeft", "DriveCar", "CarryBoxWalk", "RifleAim", "DeathForward", "GetUpFromBack" })
+            Assert.Contains(clip, d.Animations);
+        log.WriteLine($"{sockets.Count} sockets, {d.Animations.Count} clips");
     }
 
     [Fact]
