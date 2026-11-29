@@ -69,6 +69,11 @@ public partial class OriginService : Node
 
     public Vector3 ToLocal(WorldPos p) => ToGodot(p.ToLocal(_origin.Origin));
 
+    /// <summary>Like <see cref="ToLocal"/> but without the 8 km guard. ONLY for far, low-detail geometry
+    /// (horizon meshes, the sea plane) where a few millimetres of float error cannot be seen.</summary>
+    public Vector3 ToLocalUnchecked(WorldPos p) =>
+        new((float)(p.X - _origin.Origin.X), (float)(p.Y - _origin.Origin.Y), (float)(p.Z - _origin.Origin.Z));
+
     public WorldPos ToWorld(Vector3 local) => WorldPos.FromLocal(_origin.Origin, new NVector3(local.X, local.Y, local.Z));
 
     public WorldPos WorldPositionOf(Node3D node) => ToWorld(node.GlobalPosition);

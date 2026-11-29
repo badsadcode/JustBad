@@ -55,3 +55,19 @@ Waking without moving reproduces it, so the shift itself was innocent. Fix in `O
 before moving anything, move, `ForceUpdateTransform()` every collision object (Godot otherwise defers the physics
 transform to just before the step, which re-wakes them), then set sleepers asleep. Result: 0.033 mm drift (float
 rounding) over 1000 rebases. Consequence: physics bodies must be direct children of WorldRoot.
+
+## D11 — Terrain is a pure function of (x, z, seed) driven by the atlas (2026-11-29)
+`Core/Terrain/TerrainSampler` (revision 1): coast from an exact signed distance field of `land.png` (warped ±70 m by
+noise so 31 m pixels never show), per-region rules (rise inland, hills, ridged mountains, cliffs) blended by region
+weights blurred over ~1 km, then features from `features.json` (Mount Caldera cone with crater rim at 2,463 m, Red Basin
+benched pit, flat Isla Brava plantations, Port Aurora runway), and a sea shelf lifted to 1–3 m where the atlas says
+shallow. No state or caches, so any system can ask any point in any order. 2.4 µs per sample on one thread.
+Noise is integer-hashed gradient noise (no Sin/Cos in the noise itself) for cross-machine determinism.
+Atlas PNGs use Godot's "keep" importer so they ship as raw data; Core decodes them itself (no engine dependency).
+Why: Thornwake's macro-raster-plus-noise approach, sized for a map Tom can repaint.
+
+## D12 — First terrain streaming: LOD rings + one far mesh (2026-11-29)
+`TerrainField`: 512 m tiles at 4/8/16/32 m spacing by distance within 6 km of the focus (kept inside the 8 km float
+guard), built on worker threads, uploaded under a 6 ms/frame budget, skirts hide LOD cracks; plus one 128 m-spacing mesh
+of the whole archipelago with a hole under the detailed rings for the horizon. Placeholder vertex colours and a
+depth-tinted placeholder sea. Not yet: collision, geomorphing, real materials, vegetation (M1.4–M1.6).
