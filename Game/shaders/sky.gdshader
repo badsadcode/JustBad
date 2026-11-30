@@ -3,8 +3,8 @@
 // coverage and darkness come from the weather. Clouds are world-anchored (offset handed over in double precision,
 // wrapped to the noise period) and drift with the wind. Everything is driven from Game/src/Sky/Atmosphere.cs.
 shader_type sky;
-// Volumetric clouds (Look Dev part 2, D25) are ray-marched in a quarter-resolution pass and composited here.
-render_mode use_quarter_res_pass;
+// Volumetric clouds (Look Dev part 2, D25) are ray-marched in a half-resolution pass and composited here (quarter resolution striped them, D29).
+render_mode use_half_res_pass;
 
 uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0);
 uniform vec3 moon_dir = vec3(0.0, -1.0, 0.0);
@@ -63,9 +63,11 @@ float cloud_dens(vec3 pos, bool detail) {
 	vec2 p = pos.xz + cloud_offset;
 	float cov = coverage_vol(p);
 	if (cov < 0.01) return 0.0;
-	// domes, not pillars: a cloud gets narrower as it rises, so only its thick middle reaches the top
-	// (coverage alone is the same at every height and gives vertical walls)
-	float d = clamp((cov - 0.12 - h * 0.75) * 2.6, 0.0, 1.0) * smoothstep(0.0, 0.08, h);
+	// cumulus, not pine trees: the coverage a cloud needs to reach height h grows with h², so the sides rise
+	// steeply and the top rounds off into a dome (a linear taper made every coverage bump a cone, D29); the base is
+	// flat with its rim tucked in a little
+	float need = 0.12 + 0.78 * h * h + 0.12 * (1.0 - smoothstep(0.0, 0.1, h));
+	float d = clamp((cov - need) * 2.6, 0.0, 1.0) * smoothstep(0.0, 0.04, h);
 	if (detail) {
 		// 3D erosion: billows carved into the sides and tops (the texture repeats every 1 km; 12 km offset wrap
 		// is a multiple of that, so nothing jumps)
@@ -133,7 +135,7 @@ vec4 march_clouds(vec3 ro, vec3 rd, int steps, bool light_march, vec3 sun_col, v
 
 void sky() {
 	// NB: Godot forbids `return` in sky(), hence the if/else around the whole body
-	if (AT_QUARTER_RES_PASS) {
+	if (AT_HALF_RES_PASS) {
 		vec4 c = vec4(0.0);
 		if (volumetric) {
 			vec3 sun_c = mix(vec3(1.0, 0.55, 0.28), vec3(1.0, 0.96, 0.90), 1.0 - sunset);
@@ -166,7 +168,7 @@ void sky() {
 		col += vec3(0.9, 0.92, 1.0) * star * twinkle * (1.0 - daylight / 0.6) * smoothstep(0.0, 0.15, d.y) * 1.5 * (1.0 - cloud_cover);
 	}
 
-	// clouds: volumetric (composited from the quarter-res pass, or marched cheaply for the reflection cubemap),
+	// clouds: volumetric (composited from the half-res pass, or marched cheaply for the reflection cubemap),
 	// or the flat deck at 1.6 km on lower presets
 	if (volumetric) {
 		if (AT_CUBEMAP_PASS) {
@@ -174,7 +176,7 @@ void sky() {
 			vec4 c = march_clouds(POSITION, d, 12, false, sun_c, sky_gradient(vec3(0.0, 1.0, 0.0)), FRAGCOORD.xy);
 			col = col * (1.0 - c.a) + c.rgb;
 		} else {
-			col = col * (1.0 - QUARTER_RES_COLOR.a) + QUARTER_RES_COLOR.rgb;
+			col = col * (1.0 - HALF_RES_COLOR.a) + HALF_RES_COLOR.rgb;
 		}
 	} else if (d.y > 0.003) {
 		float t = (CLOUD_HEIGHT - POSITION.y) / d.y;

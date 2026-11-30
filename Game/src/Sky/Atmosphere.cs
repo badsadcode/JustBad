@@ -133,10 +133,11 @@ public partial class Atmosphere : Node
         _sky.SetShaderParameter("haze", (float)w.Haze);
         _sky.SetShaderParameter("flash", flash);
         _sky.SetShaderParameter("cloud_offset", new Vector2((float)ox, (float)oz));
-        // volumetric deck: storms sit lower and build much taller (D25)
+        // volumetric deck: storms sit lower and build much taller (D25); fair-weather cumulus are about as tall as
+        // they are wide (a few hundred metres), so the layer stays thin until the weather darkens (D29)
         _sky.SetShaderParameter("volumetric", GraphicsSettings.Current.VolumetricClouds);
         _sky.SetShaderParameter("cloud_base", (float)(1300 - 350 * w.CloudDarkness));
-        _sky.SetShaderParameter("cloud_thickness", (float)(700 + 2000 * w.CloudDarkness));
+        _sky.SetShaderParameter("cloud_thickness", (float)(420 + 2300 * w.CloudDarkness * w.CloudDarkness));
         RenderingServer.GlobalShaderParameterSet("cloud_offset_g", new Vector2((float)ox, (float)oz));
         RenderingServer.GlobalShaderParameterSet("cloud_cover_g", (float)w.CloudCover);
         RenderingServer.GlobalShaderParameterSet("sun_dir_g", sunDir);

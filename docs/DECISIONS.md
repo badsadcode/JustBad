@@ -265,3 +265,16 @@ Now `OceanFft.FoamThreshold(s) = clamp(0.675 − 0.45·s, 0.2, 0.55)` and foam f
 test now also prints `JUSTBAD_OCEAN_FOAM` on the FFT sea (share of each cascade's foam over 0.2, read back from the
 GPU): clear 0.2%, fair 1.3%, rain 5.2%, storm 13.9% on the 59 m cascade. Noted, not fixed: the world ends in a hard
 straight line at the 64 km map edge (visible from high up: no seabed falloff beyond it).
+
+## D29 — Clouds were pine trees: cumulus shape, thinner fair-weather layer, half-resolution pass (2026-11-30)
+Tom: "Clouds look like pine trees." Two causes. (1) Shape: the coverage a cloud needed to reach height h grew linearly
+with h, so every coverage bump became a cone; and the fair-weather layer was 900 m thick under bumps only a few hundred
+metres wide, so the cones were tall. Now the need grows with h² (steep sides, rounded dome, flat base with a slightly
+tucked-in rim) and the layer is 420 + 2300·darkness² m: ~440 m on fair days (cumulus about as tall as wide), ~2.2 km
+towers in a storm. (2) Thin horizontal stripes through every cloud, like branches: not the step count (192 steps
+looked the same) nor the dither (another hash looked the same), but the quarter-resolution pass; at half resolution
+they are gone. Cost on the fast benchmark flight at 1080p: 208.9 fps vs 216.8 fps quarter-res (≈ 0.2 ms).
+New viewpoint 14, "Looking up at the clouds". Looked at Baltic Drive's clouds (Thornwake's renderer: Perlin-Worley 3D
+noise, per-cloud heights from the map, 3D-warped sides, multiple scattering, blue-grey sky-lit bases, distance-scaled
+steps, also a half-resolution pass) and Dead Recon's (a flat painted deck): the Thornwake renderer is the candidate if
+we want richer cloud light next.
