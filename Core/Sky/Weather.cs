@@ -94,11 +94,11 @@ public sealed class Weather
         double wind = Math.PI + 0.35 + 0.4 * Math.Sin(hours * 2 * Math.PI / 31.0 + _seed % 7);
         return k switch
         {
-            WeatherKind.Clear => new(k, 0.12, 0.00, 0.0, 4, wind, 0.25, 0.10, 0, 0),
-            WeatherKind.Fair => new(k, 0.40, 0.10, 0.0, 6, wind, 0.35, 0.15, 0, 0),
-            WeatherKind.Overcast => new(k, 0.85, 0.45, 0.0, 8, wind, 0.45, 0.35, 0, 0),
-            WeatherKind.Rain => new(k, 0.95, 0.65, 0.55, 10, wind, 0.55, 0.55, 0, 0),
-            _ => new(k, 1.00, 0.90, 1.0, 17, wind, 0.90, 0.70, 0, 1),
+            WeatherKind.Clear => new(k, 0.12, 0.00, 0.0, 4, wind, 0.38, 0.10, 0, 0),
+            WeatherKind.Fair => new(k, 0.40, 0.10, 0.0, 6, wind, 0.50, 0.15, 0, 0),
+            WeatherKind.Overcast => new(k, 0.85, 0.45, 0.0, 8, wind, 0.60, 0.35, 0, 0),
+            WeatherKind.Rain => new(k, 0.95, 0.65, 0.55, 10, wind, 0.70, 0.55, 0, 0),
+            _ => new(k, 1.00, 0.90, 1.0, 17, wind, 1.00, 0.70, 0, 1),
         };
     }
 

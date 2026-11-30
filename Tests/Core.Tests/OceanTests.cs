@@ -47,11 +47,13 @@ public class OceanTests(ITestOutputHelper log)
         }
     }
 
-    [Fact]
-    public void CrestsNeverFoldOverThemselves()
+    [Theory]
+    [InlineData(0.75, 1.0)]     // Core default
+    [InlineData(0.95, 1.15)]    // the game's choppier sea at its largest amplitude scale (Ocean.Choppiness, D26)
+    public void CrestsNeverFoldOverThemselves(double choppiness, double amplitudeScale)
     {
         // Jacobian of the horizontal Gerstner map stays positive: no looping, self-intersecting crests
-        var sea = new OceanWaves(new SeaConditions(0.3, 1.0));
+        var sea = new OceanWaves(new SeaConditions(0.3, 1.0), choppiness: choppiness) { AmplitudeScale = amplitudeScale };
         double worst = double.MaxValue;
         const double e = 0.05;
         for (double x = 0; x < 300; x += 1.7)

@@ -153,7 +153,7 @@ public partial class TerrainLab : Node3D
         string? time = args.FirstOrDefault(x => x.StartsWith("--time="))?["--time=".Length..];
         if (time is not null) _atmosphere.GameHours = double.Parse(time, System.Globalization.CultureInfo.InvariantCulture);
         if (args.Contains("--photo")) TerrainPalette.SetPixelMode(false);
-        if (args.Contains("--look-off")) LookSettings.Set(false, false, false, false);   // before/after captures
+        if (args.Contains("--look-off")) LookSettings.Set(false, false, false, false, false);   // before/after captures
         string? weather = args.FirstOrDefault(x => x.StartsWith("--weather="))?["--weather=".Length..];
         if (weather is not null) _atmosphere.Weather.Forced = Enum.Parse<Core.Sky.WeatherKind>(weather, true);
         if (_captureDir is not null || time is not null) _atmosphere.ClockPaused = true;   // stills: freeze the sun
@@ -207,6 +207,7 @@ public partial class TerrainLab : Node3D
         if (k.Keycode == Key.F6) LookSettings.Set(caustics: !LookSettings.Caustics);
         if (k.Keycode == Key.F7) LookSettings.Set(antiTiling: !LookSettings.AntiTiling);
         if (k.Keycode == Key.F8) LookSettings.Set(grading: !LookSettings.Grading);
+        if (k.Keycode == Key.F9) LookSettings.Set(water: !LookSettings.Water);
         if (k.Keycode == Key.X) { foreach (var c in _crates) if (IsInstanceValid(c)) c.QueueFree(); _crates.Clear(); }
         if (k.Keycode == Key.Escape) GetTree().ChangeSceneToFile("res://scenes/Boot.tscn");
     }

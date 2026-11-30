@@ -15,10 +15,11 @@
 | | Colour grading (contrast/saturation per time of day), glow tuning | ✅ part 1 (F8) |
 | | God rays: volumetric fog lit through cloud gaps and, later, trees | part 2 |
 | | GI choice (SSIL now; SDFGI only if it survives floating-origin rebases) | part 2 |
-| **Sky** | Volumetric (ray-marched) clouds you can fly through | part 2 |
+| **Sky** | Volumetric (ray-marched) clouds you can fly through | ✅ part 2 (D25; pillar tuning open) |
 | **Water** | Caustics dancing on the seabed in the shallows | ✅ part 1 (F6) |
-| | Reflections with proper Fresnel; screen-space reflections of islands | part 2 |
-| | Light through wave crests (subsurface glow) | part 2 |
+| | Reflections with proper Fresnel; screen-space reflections of islands | ✅ part 2 (F9, D26) |
+| | Light through wave crests (subsurface glow), turquoise wave bodies, sun sparkle | ✅ part 2 (F9, D26) |
+| | Choppier seas and wind-streaked whitecaps | ✅ part 2 (F9, D26) |
 | | Breaking shore waves, living foam, wakes and splashes | part 3 |
 | | Underwater god rays and caustics on everything | part 3 |
 | | Rain ripples on water | part 3 |
@@ -37,3 +38,8 @@
 Cloud shadows, caustics, pixel anti-tiling and grading together: 227 → 205 fps on the fast benchmark flight
 (1500 m/s, 1080p) ≈ +0.5 ms per frame, no hitches. Captures in `docs/img/lookdev/`. `--look-off` turns everything off
 for before/after shots; viewpoint 11 is a shallow reef in Saint Orlan for caustics.
+
+## Part 2 results (2026-11-30)
+
+Volumetric clouds (D25) and water v2 (D26), aimed at Tom's sea references. Captures: `docs/img/lookdev/water_v2_*.webp`
+(view 9, open sea: 07:00 fair, storm, and everything off). Not benchmarked yet (Tom: later).

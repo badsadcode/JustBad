@@ -204,3 +204,16 @@ noise with a 3 km period (divides the 12 km offset wrap). Weather sets base (130
 streaks; a sin-hash of SCREEN_UV is nearly constant down a quarter-res column — use interleaved gradient noise on
 FRAGCOORD. Open: seen from inside the layer (flying at ~1.5 km) clouds read as tall pillars — tuning pass later.
 Caustics strengthened (multiplicative + additive web, darker gaps) after Tom: "barely visible".
+
+## D26 — Water v2: choppier seas, wave-body colour, glints, reflections, whitecaps (2026-11-30)
+Aimed at Tom's references (stormy-sea photos + stylised turquoise seas). Sea states raised (Clear 0.38 … Storm 1.0;
+Hs ≈ 1.5 m fair, 3.5 m storm) and the game builds its wave set with choppiness 0.95 (Core default 0.75) for sharper
+crests; `OceanTests.CrestsNeverFoldOverThemselves` checks that setting at the largest amplitude scale (min Jacobian
+0.52 — crests sharpen but never loop). Shader, all behind F9 / `look_water`: raised water tints turquoise and the
+troughs stay navy, with a little sunlit scatter on wave tops; the turquoise needs sunlight, so under a storm deck the
+sea goes slate. Looking toward a low sun, thin crests glow (light through the wave). A fine fast ripple layer near
+the camera makes the sun path sparkle. Screen-space reflections (view-space march, ~15 km reach, only real geometry
+hits, Fresnel and edge fades) reflect islands and coasts; the sky still comes from the environment. Whitecaps start
+at ~3 m/s of wind: solid ragged sheets where the Gerstner surface folds on high crests, plus foam streaks trailing
+downwind (foam noise stretched along `world_wind`). Open: the camera's near plane can clip a big crest (dark sawtooth
+at the screen bottom at 5 m altitude); truly huge breaking-sea foam sheets and spray belong to part 3.

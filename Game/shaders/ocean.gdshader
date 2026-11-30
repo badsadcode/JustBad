@@ -34,6 +34,8 @@ uniform float significant_height = 1.0;
 uniform float ocean_time = 0.0;
 uniform float amplitude_scale = 1.0;   // weather, without rebuilding the waves (CPU: OceanWaves.AmplitudeScale)
 global uniform float world_rain;
+global uniform vec2 world_wind;       // m/s, the direction the wind blows towards
+global uniform float look_water;      // F9: screen-space reflections + light through the crests (D26)
 
 varying float v_depth;
 varying float v_crest;
@@ -105,6 +107,9 @@ void fragment() {
 	vec3 r1 = texture(ripples, wuv / 9.0 + vec2(ocean_time * 0.021, ocean_time * 0.013)).xyz * 2.0 - 1.0;
 	vec3 r2 = texture(ripples, wuv / 23.0 - vec2(ocean_time * 0.011, -ocean_time * 0.017)).xyz * 2.0 - 1.0;
 	vec2 ripple = (r1.xy + r2.xy) * (0.09 + 0.12 * world_rain) * mix(0.25, 1.0, v_fade_short);
+	// a fine, fast layer near the camera: thousands of tiny facets that catch the sun = sparkle (D26)
+	vec3 r3 = texture(ripples, wuv / 3.1 + vec2(ocean_time * 0.047, -ocean_time * 0.029)).xyz * 2.0 - 1.0;
+	ripple += r3.xy * 0.08 * v_fade_short * look_water;
 	n = normalize(n + vec3(ripple.x, 0.0, ripple.y));
 
 	vec3 n_view = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
@@ -126,19 +131,87 @@ void fragment() {
 	float transmit = exp(-thickness * absorption);
 	vec3 water = mix(deep_colour, shallow_colour, exp(-thickness * absorption * 0.15) * 0.6);
 
+	// wave bodies: raised water is thinner to the light, so it reads turquoise; troughs stay deep navy (D26)
+	float hs = max(significant_height * amplitude_scale, 0.2);
+	float rise = clamp(v_crest / hs * 0.9 + 0.5, 0.0, 1.0);
+	vec3 body_colour = vec3(0.03, 0.34, 0.36);
+	float lit = smoothstep(0.0, 0.3, sun_dir_g.y) * (1.0 - 0.75 * cloud_shadow(v_pos));   // turquoise needs sunlight
+	water = mix(water, body_colour * mix(0.35, 1.0, lit), rise * rise * 0.6 * look_water);
+	water *= mix(1.0, mix(0.5, 1.0, lit), look_water);   // under a storm deck the sea goes slate, not lagoon
+
 	// foam: on the beach line and where crests fold
 	float fnoise = texture(foam_noise, wuv / 6.0 + vec2(ocean_time * 0.03, 0.0)).r;
 	float shore = (1.0 - smoothstep(0.0, 1.2, thickness)) * smoothstep(0.0, 0.5, thickness + 0.2);
 	shore += (1.0 - smoothstep(0.3, 2.5, depth)) * 0.6;
-	float crest = smoothstep(0.55, 0.15, v_jacobian) * smoothstep(0.0, 0.4 * significant_height, v_crest);
-	float foam = clamp((shore + crest) * smoothstep(0.35, 0.75, fnoise + 0.25 * (shore + crest)), 0.0, 1.0);
+	float crest;
+	if (look_water > 0.5) {
+		// whitecaps (D26): thick white on the folding crests once the wind is up, thinning into streaks that
+		// trail downwind; foam texture is stretched along the wind
+		float wspeed = length(world_wind);
+		vec2 wdir = wspeed > 0.1 ? world_wind / wspeed : vec2(1.0, 0.0);
+		vec2 wf = vec2(dot(xz, wdir), dot(xz, vec2(-wdir.y, wdir.x)));
+		float streak = texture(foam_noise, vec2(wf.x / 22.0 - ocean_time * 0.025, wf.y / 4.0)).r;
+		float blob = texture(foam_noise, xz / 4.0 + ocean_time * vec2(0.011, 0.007)).r;
+		float cap = smoothstep(0.9, 0.45, v_jacobian) * smoothstep(0.1 * hs, 0.45 * hs, v_crest);
+		float trail = smoothstep(1.05, 0.7, v_jacobian) * streak * 0.5;
+		float windy = smoothstep(2.5, 10.0, wspeed);
+		// the cap itself is a solid sheet with ragged edges; the trail is broken up by the streaks
+		crest = windy * (cap * 1.8 * smoothstep(0.1, 0.45, blob * 0.5 + streak * 0.3 + cap * 0.7 - 0.1)
+		               + trail * smoothstep(0.3, 0.65, blob * 0.5 + streak * 0.6));
+	} else {
+		crest = smoothstep(0.55, 0.15, v_jacobian) * smoothstep(0.0, 0.4 * significant_height, v_crest);
+	}
+	float foam = clamp(shore * smoothstep(0.35, 0.75, fnoise + 0.25 * shore) + crest, 0.0, 1.0);
 
 	vec3 sss = sss_colour * clamp(v_crest / max(significant_height, 0.1), 0.0, 1.0) * 0.35;
 
 	float shade = cloud_shadow(v_pos);
+
+	// light through the waves: looking toward the sun, thin raised crests glow turquoise (D26)
+	vec3 view_world = normalize((INV_VIEW_MATRIX * vec4(normalize(VERTEX), 0.0)).xyz);   // camera -> surface
+	// light enters the back of a wave and leaves through its thin top: strongest when the sun is low ahead of you
+	vec3 sun_flat = normalize(vec3(sun_dir_g.x, 0.0, sun_dir_g.z) + 1e-5);
+	float toward_sun = pow(clamp(dot(normalize(vec3(view_world.x, 0.0, view_world.z) + 1e-5), sun_flat), 0.0, 1.0), 3.0);
+	float thin = smoothstep(0.0, 0.8, v_crest / max(significant_height * 0.35, 0.05));
+	float tilt = clamp(1.0 - n.y, 0.0, 1.0) * 6.0;                // faces of steep waves catch it
+	vec3 crest_glow = vec3(0.10, 0.75, 0.62) * toward_sun * thin * clamp(tilt + 0.25, 0.0, 1.2)
+		* smoothstep(0.0, 0.2, sun_dir_g.y) * (1.0 - smoothstep(0.6, 0.95, sun_dir_g.y)) * (1.0 - shade) * 1.4 * look_water;
+	// and from any angle, sunlit wave tops scatter a little turquoise of their own
+	crest_glow += body_colour * pow(rise, 3.0) * lit * 0.35 * look_water;
+
+	// screen-space reflections of what's on screen (islands, coasts); the sky reflection comes from the
+	// environment already, so only real geometry hits count, faded at the screen edges and by Fresnel (D26)
+	vec3 ssr = vec3(0.0);
+	float ssr_mask = 0.0;
+	vec3 vdir = normalize(VERTEX);
+	float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(-vdir, n_view), 0.0, 1.0), 5.0);
+	if (look_water > 0.5 && FRONT_FACING) {
+		vec3 r = reflect(vdir, n_view);
+		vec3 pos = VERTEX + r * 0.5;
+		float step_len = 3.0;
+		for (int i = 0; i < 32; i++) {
+			pos += r * step_len;
+			step_len *= 1.25;                 // ~15 km of reach: far shores reflect too
+			if (pos.z > -0.1) break;
+			vec4 clip = PROJECTION_MATRIX * vec4(pos, 1.0);
+			vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
+			if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) break;
+			float sd = texture(depth_texture, uv).r;
+			vec4 sp = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, sd, 1.0);
+			sp.xyz /= sp.w;
+			if (sp.z > pos.z && sp.z - pos.z < step_len * 2.5 && sp.z > -60000.0) {
+				vec2 edge = smoothstep(vec2(0.0), vec2(0.12), uv) * smoothstep(vec2(0.0), vec2(0.12), 1.0 - uv);
+				ssr = texture(screen_texture, uv).rgb;
+				ssr_mask = edge.x * edge.y;
+				break;
+			}
+		}
+	}
+
 	if (FRONT_FACING) {
 		ALBEDO = mix(water * (1.0 - transmit) + sss, vec3(0.92, 0.95, 0.95), foam);
 		EMISSION = below * transmit * (1.0 - foam) * vec3(0.85, 0.97, 0.95);
+		EMISSION = mix(EMISSION, ssr, fresnel * ssr_mask * (1.0 - foam) * 0.9) + crest_glow * (1.0 - foam);
 		ROUGHNESS = mix(0.03, 0.75, foam);
 		SPECULAR = 0.5 * (1.0 - 0.6 * shade);   // dimmer sun glint under a cloud
 		ALBEDO *= 1.0 - 0.2 * shade;

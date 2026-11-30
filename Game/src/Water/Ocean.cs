@@ -45,6 +45,9 @@ public partial class Ocean : Node3D
 
     private sealed record Floater(RigidBody3D Body, Vector3 HalfExtents, float Density);
 
+    /// <summary>Share of the fold budget used for horizontal Gerstner motion (Core test checks crests never loop).</summary>
+    public const double Choppiness = 0.95;
+
     public override void _EnterTree() => Instance = this;
     public override void _ExitTree() { if (Instance == this) Instance = null; }
 
@@ -58,13 +61,13 @@ public partial class Ocean : Node3D
         _material.SetShaderParameter("foam_noise", new NoiseTexture2D { Width = 256, Height = 256, Seamless = true, Noise = foamNoise, GenerateMipmaps = true });
         _mesh = new MeshInstance3D { Name = "OceanSurface", Mesh = BuildGrid(), MaterialOverride = _material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_mesh);
-        SetConditions(new SeaConditions(0.6, 0.75));
+        SetConditions(new SeaConditions(0.6, 0.85));
         SetSeaState(0.35);
     }
 
     public void SetConditions(SeaConditions c)
     {
-        _waves = new OceanWaves(c);
+        _waves = new OceanWaves(c, choppiness: Choppiness);   // sharper crests than the Core default (D26)
         var geom = new Vector4[OceanWaves.Count];
         var q = new float[OceanWaves.Count];
         for (int i = 0; i < OceanWaves.Count; i++)
@@ -161,9 +164,9 @@ public partial class Ocean : Node3D
     /// <summary>Weather input: scales the wave heights smoothly (no rebuild, no pop).</summary>
     public void SetSeaState(double seaState)
     {
-        const double reference = 0.75;   // the wave set is built for this; scaling stays within its fold budget
+        const double reference = 0.85;   // the wave set is built for this; scaling stays within its fold budget
         double scale = new SeaConditions(0, seaState).SignificantHeight / new SeaConditions(0, reference).SignificantHeight;
-        scale = Math.Clamp(scale, 0.05, 1.2);
+        scale = Math.Clamp(scale, 0.05, 1.15);
         if (Math.Abs(scale - _waves.AmplitudeScale) < 0.002) return;
         _waves.AmplitudeScale = scale;
         _material.SetShaderParameter("amplitude_scale", (float)scale);
