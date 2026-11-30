@@ -50,6 +50,18 @@ public partial class TerrainLab : Node3D
     private Atmosphere _atmosphere = null!;
     private bool _floatTest;
     private Label? _hud;
+    private DebugOverlay? _overlay;
+    private BenchmarkFlight? _benchmark;
+
+    /// <summary>Set by the launcher's "Benchmark flight" entry (the scene has no command line then).</summary>
+    public static bool BenchmarkRequested { get; set; }
+
+    private System.Collections.Generic.IEnumerable<string> OverlayLines()
+    {
+        yield return $"terrain tiles {_terrain?.TileCount} (+{_terrain?.PendingCount})   collision {_collision.TileCount}";
+        yield return $"origin rebases {_origin.RebaseCount}   render scale {GetViewport().Scaling3DScale:0.00}   {GraphicsSettings.Current.Name}";
+        if (_benchmark is not null) yield return $"BENCHMARK: {_benchmark.Status}";
+    }
     private string? _captureDir;
     private int _captureIndex = -1, _captureWait;
     private string _viewName = "";
@@ -70,6 +82,11 @@ public partial class TerrainLab : Node3D
         if (only is not null) _captureOnly = int.Parse(only) - 1;
         _collisionTest = args.Contains("--collision-test");
         _floatTest = args.Contains("--float-test");
+        string? bench = args.FirstOrDefault(a => a == "--benchmark" || a.StartsWith("--benchmark="));
+        bool benchmark = bench is not null || BenchmarkRequested;
+        BenchmarkRequested = false;
+        string? scale = args.FirstOrDefault(a => a.StartsWith("--render-scale="))?["--render-scale=".Length..];
+        if (scale is not null) GetViewport().Scaling3DScale = float.Parse(scale, System.Globalization.CultureInfo.InvariantCulture);
 
         _origin = OriginService.Instance;
         _world = new Node3D { Name = "World" };
@@ -95,6 +112,26 @@ public partial class TerrainLab : Node3D
         BuildOcean();
 
         BuildHud();
+        _overlay = new DebugOverlay { Name = "DebugOverlay", Extra = OverlayLines };
+        AddChild(_overlay);
+        if (benchmark)
+        {
+            _atmosphere.GameHours = 11; _atmosphere.ClockPaused = true;
+            _atmosphere.Weather.Forced = Core.Sky.WeatherKind.Fair;   // same sky every run: comparable numbers
+            string? speed = args.FirstOrDefault(a => a.StartsWith("--speed="))?["--speed=".Length..];
+            string? csv = bench is { Length: > 12 } ? bench["--benchmark=".Length..] : null;
+            _benchmark = new BenchmarkFlight
+            {
+                Name = "Benchmark", Camera = _camera, Terrain = _terrain,
+                Speed = speed is null ? 300 : double.Parse(speed, System.Globalization.CultureInfo.InvariantCulture),
+                CsvPath = csv ?? ProjectSettings.GlobalizePath("user://benchmark.csv"),
+                QuitWhenDone = bench is not null,
+                Label = scale is null ? "native" : $"render scale {scale}",
+            };
+            AddChild(_benchmark);
+            _viewName = "Benchmark flight";
+            return;
+        }
         GoTo(Math.Max(_captureOnly, 0));
         if (_captureDir is not null) { DirAccess.MakeDirRecursiveAbsolute(_captureDir); _captureIndex = Math.Max(_captureOnly, 0); }
     }
@@ -317,6 +354,7 @@ public partial class TerrainLab : Node3D
         if (_captureIndex >= 0) Capture();
 
         if (_hud is null || !_hud.Visible) return;
+        if (_benchmark?.Summary is { } summary) { _hud.Text = summary + "\nEsc: back to the launcher"; return; }
         var w = _origin.WorldPositionOf(_camera);
         var s = WorldData.Terrain.Sample(w.X, w.Z);
         _hud.Text =

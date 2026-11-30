@@ -15,7 +15,9 @@ namespace JustBad.Terrain;
 /// <summary>
 /// First-pass terrain streaming (M1.3/M1.4 groundwork): 512 m tiles in LOD rings around the focus, built on
 /// worker threads, uploaded on the main thread within a time budget, plus one coarse mesh of the whole
-/// archipelago for the horizon (with a hole where detailed tiles are). Must be a child of WorldRoot.
+/// archipelago for the horizon, built ONCE; the hole under the detailed rings is cut in its shader (a per-frame
+/// uniform), because rebuilding a 390k-vertex mesh every 1.5 km hitched the frame (M1.8 benchmark, D21).
+/// Must be a child of WorldRoot.
 /// Visuals only: collision lives in <see cref="TerrainCollision"/>. Material: <see cref="TerrainPalette.Material"/>
 /// with per-vertex surface weights from Core's <see cref="TerrainSurface"/>.
 /// Not yet: geomorphing between LODs (skirts hide the cracks), vegetation.
@@ -36,7 +38,9 @@ public partial class TerrainField : Node3D
     private WorldPos _centre = new(double.NaN, 0, double.NaN);
     private int _generation;
     private MeshInstance3D? _far;
-    private WorldPos _farFor = new(double.NaN, 0, double.NaN);
+    private ShaderMaterial? _farMaterial;
+    /// <summary>Radius of the far mesh's hole around the detailed rings (shrunk so the rings overlap it a little).</summary>
+    private const double FarHoleRadius = DetailRadius - TileSize - 600;
     private Task<MeshData>? _farTask;
 
     public Node3D? Focus { get; set; }
@@ -89,10 +93,17 @@ public partial class TerrainField : Node3D
         {
             var data = _farTask.Result;
             _farTask = null;
-            _far ??= new MeshInstance3D { Name = "FarLand", MaterialOverride = _material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            _farMaterial ??= (ShaderMaterial)_material.Duplicate();
+            _far ??= new MeshInstance3D { Name = "FarLand", MaterialOverride = _farMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             if (_far.GetParent() is null) AddChild(_far);
             _far.Mesh = BuildMesh(data);
             _far.GlobalPosition = _origin.ToLocalUnchecked(data.Corner.Offset(0, -6, 0));   // far geometry: unchecked on purpose
+        }
+        if (_farMaterial is not null && !double.IsNaN(_centre.X))
+        {
+            var c = _origin.ToLocalUnchecked(_centre);
+            _farMaterial.SetShaderParameter("hole_center", new Vector2(c.X, c.Z));
+            _farMaterial.SetShaderParameter("hole_radius", (float)FarHoleRadius);
         }
     }
 
@@ -138,12 +149,7 @@ public partial class TerrainField : Node3D
             Task.Run(() => _ready.Enqueue((gen, k, BuildTile(k))));
         }
 
-        if (double.IsNaN(_farFor.X) || centre.HorizontalDistanceTo(_farFor) > 1500)
-        {
-            _farFor = centre;
-            var c = centre;
-            _farTask = Task.Run(() => BuildFar(c));
-        }
+        if (_far is null && _farTask is null) _farTask = Task.Run(BuildFar);   // once, ever
     }
 
     private static double TileDistance(TileKey k, WorldPos c) =>
@@ -176,12 +182,12 @@ public partial class TerrainField : Node3D
         return BuildGrid(key.X * TileSize, key.Z * TileSize, s, n, n, skirt: 3 + s * 1.5, hole: null);
     }
 
-    private MeshData BuildFar(WorldPos centre)
+    private MeshData BuildFar()
     {
         const double margin = 8000;
         int n = (int)((WorldConst.WorldSize + 2 * margin) / FarSpacing) + 1;
         // hole where detailed tiles will be (shrunk so the rings overlap the far mesh a little)
-        return BuildGrid(-margin, -margin, FarSpacing, n, n, skirt: 0, hole: (centre, DetailRadius - TileSize - 600));
+        return BuildGrid(-margin, -margin, FarSpacing, n, n, skirt: 0, hole: null);
     }
 
     /// <summary>Grid of samples starting at world (x0, z0); vertices relative to that corner.</summary>

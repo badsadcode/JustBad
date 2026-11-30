@@ -15,6 +15,7 @@ public partial class Boot : Control
 
 	private static readonly (string Key, string Title, string Scene)[] Labs =
 	{
+		("benchmark", "Benchmark flight — 160 km over all eight regions at 300 m/s (M1.8)", "res://scenes/labs/TerrainLab.tscn"),
 		("terrain", "Terrain Lab — fly over Vardessa (M1.3)", "res://scenes/labs/TerrainLab.tscn"),
 		("assets", "Asset Lab — every generated asset, markers shown (M1.7)", "res://scenes/labs/AssetLab.tscn"),
 		("origin", "Origin Lab — a pile of crates at 60 km, rebasing every second", "res://scenes/labs/OriginLab.tscn"),
@@ -34,6 +35,7 @@ public partial class Boot : Control
 		{
 			var match = Labs.FirstOrDefault(l => l.Key == lab);
 			if (match.Scene is null) { GD.PrintErr($"Unknown lab '{lab}'"); GetTree().Quit(2); return; }
+			JustBad.Labs.TerrainLab.BenchmarkRequested = match.Key == "benchmark";
 			CallDeferred(MethodName.Open, match.Scene);
 			return;
 		}
@@ -41,6 +43,12 @@ public partial class Boot : Control
 	}
 
 	private void Open(string scene) => GetTree().ChangeSceneToFile(scene);
+
+	private void OpenLab(string key, string scene)
+	{
+		JustBad.Labs.TerrainLab.BenchmarkRequested = key == "benchmark";
+		Open(scene);
+	}
 
 	private void BuildMenu()
 	{
@@ -59,10 +67,10 @@ public partial class Boot : Control
 		box.AddChild(title);
 		box.AddChild(new Label { Text = $"dev build {Version} — labs", HorizontalAlignment = HorizontalAlignment.Center });
 
-		foreach (var (_, text, scene) in Labs)
+		foreach (var (key, text, scene) in Labs)
 		{
 			var b = new Button { Text = text, CustomMinimumSize = new Vector2(620, 48) };
-			b.Pressed += () => Open(scene);
+			b.Pressed += () => OpenLab(key, scene);
 			box.AddChild(b);
 		}
 		var quit = new Button { Text = "Quit", CustomMinimumSize = new Vector2(620, 40) };

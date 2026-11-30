@@ -17,16 +17,28 @@ uniform vec3 tint[8];            // linear multiplier: palette colour / photo's 
 uniform float tex_scale[8];      // metres per texture repeat
 uniform float normal_strength[8];
 uniform float blend_sharpness = 5.0;
+// far horizon mesh only: no terrain inside this circle (local x/z), the detailed tiles are there (D21)
+uniform vec2 hole_center = vec2(0.0);
+uniform float hole_radius = -1.0;
 
 varying vec4 w0;
 varying vec4 w1;
 varying vec3 world_pos;
 varying vec3 world_normal;
+varying vec2 local_xz;
 
 void vertex() {
 	w0 = CUSTOM0;
 	w1 = CUSTOM1;
-	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz + world_origin;
+	vec3 lp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	local_xz = lp.xz;
+	// far horizon mesh only: sink everything inside the hole 300 m underground. NOT a discard in the fragment
+	// shader: any discard turns off early depth testing for every tile using this shader (cost ~40% fps, D21).
+	if (hole_radius > 0.0 && distance(lp.xz, hole_center) < hole_radius) {
+		VERTEX.y -= 300.0;
+		lp.y -= 300.0;
+	}
+	world_pos = lp + world_origin;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 

@@ -47,6 +47,9 @@ public partial class OriginService : Node
     public override void _EnterTree()
     {
         Instance = this;
+        // Streaming allocates big arrays (tiles, collision, meshes). Ask .NET to avoid blocking full collections
+        // while the game runs (M1.8 benchmark: a full GC every ~7 s otherwise, D21).
+        System.Runtime.GCSettings.LatencyMode = System.Runtime.GCLatencyMode.SustainedLowLatency;
         // Run before every other node's _PhysicsProcess, so the whole tick sees one consistent origin.
         ProcessPhysicsPriority = int.MinValue;
     }
