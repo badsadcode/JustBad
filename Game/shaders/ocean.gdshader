@@ -10,6 +10,8 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_always, cull_disabled, specular_schlick_ggx;
 
+#include "res://shaders/include/clouds.gdshaderinc"
+
 const int WAVES = 32;
 uniform vec4 wave_geom[32];     // dir.x, dir.z, k, amplitude
 uniform float wave_q[32];
@@ -133,11 +135,13 @@ void fragment() {
 
 	vec3 sss = sss_colour * clamp(v_crest / max(significant_height, 0.1), 0.0, 1.0) * 0.35;
 
+	float shade = cloud_shadow(v_pos);
 	if (FRONT_FACING) {
 		ALBEDO = mix(water * (1.0 - transmit) + sss, vec3(0.92, 0.95, 0.95), foam);
 		EMISSION = below * transmit * (1.0 - foam) * vec3(0.85, 0.97, 0.95);
 		ROUGHNESS = mix(0.03, 0.75, foam);
-		SPECULAR = 0.5;
+		SPECULAR = 0.5 * (1.0 - 0.6 * shade);   // dimmer sun glint under a cloud
+		ALBEDO *= 1.0 - 0.2 * shade;
 	} else {
 		// seen from below: the surface glows with the sky, total internal reflection outside Snell's window
 		float window = smoothstep(0.55, 0.75, abs(dot(n_view, normalize(-VERTEX))));

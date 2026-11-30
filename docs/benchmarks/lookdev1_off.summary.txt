@@ -1,0 +1,12 @@
+BENCHMARK native  169.2 km in 112.8 s at 1500 m/s, 25596 frames, 1920x1017, render scale 1.00
+  average 226.9 fps   median frame 4.4 ms   1% low 154.7 fps (6.5 ms)   worst 25.1 ms
+  frames over 16.7 ms: 3 (0.0%)   over 33.3 ms: 0   rebases: 145   peak VRAM 500 MB   peak draw calls 286
+  Sea              211.9 fps avg   1% low  150.0 fps   worst   25.1 ms   (6909 frames)
+  NorthernReach    241.3 fps avg   1% low  172.0 fps   worst   16.5 ms   (2768 frames)
+  CapeMeridian     241.3 fps avg   1% low  141.7 fps   worst   22.7 ms   (3338 frames)
+  GreenSpine       237.7 fps avg   1% low  156.0 fps   worst   16.0 ms   (3308 frames)
+  PortAurora       210.0 fps avg   1% low  164.9 fps   worst    7.9 ms   (1462 frames)
+  RedBasin         232.3 fps avg   1% low  168.2 fps   worst   15.9 ms   (2890 frames)
+  IslaBrava        223.7 fps avg   1% low  154.9 fps   worst   15.1 ms   (2125 frames)
+  SaintOrlan       237.0 fps avg   1% low  164.8 fps   worst   13.9 ms   (2012 frames)
+  ForgottenKeys    217.3 fps avg   1% low  153.1 fps   worst    9.8 ms   (784 frames)

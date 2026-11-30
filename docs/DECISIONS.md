@@ -183,3 +183,12 @@ The 1440p-equivalent run's hitches all fall in the first 42 seconds over the sea
 then never return — most likely first-use pipeline/shader compilation or render-target allocation at the larger size;
 logged as a follow-up (warm-up pass / pipeline precompile), not a blocker. Bug found on the way: the graphics preset
 overwrote `--render-scale` (first "1440p" run was really native) → `GraphicsSettings.RenderScaleOverride`.
+
+## D24 — Look Dev part 1: one cloud field for sky and ground, caustics, pixel anti-tiling, grading (2026-11-30)
+`shaders/include/clouds.gdshaderinc` gives every surface shader the sky's own cloud deck (same noise, offset, cover,
+height via global shader parameters set by Atmosphere), so cloud shadows sweep over land and sea exactly under the
+clouds you see (terrain: −42% of the light, ocean: dimmer glint). Caustics: two scrolling layers of cellular F2−F1
+noise make a moving web of light on the seabed, fading with depth, sun height and cloud shadow. Pixel anti-tiling:
+in ~50 m patches the same slice is laid a quarter-turn round and shifted by whole texels (the texel grid stays
+aligned); the patch edge follows the texels' brightness, so it reads as a clump edge. Grading: +7% contrast, +8%
+saturation (+16% at golden hour). Toggles F5–F8, `--look-off`; global `look_*` parameters. Cost ≈ 0.5 ms/frame.

@@ -81,6 +81,13 @@ public static class TerrainPalette
         var detail = new NoiseTexture2D { Width = 512, Height = 512, Seamless = true, GenerateMipmaps = true, Noise = noise, Normalize = true };
         var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/terrain.gdshader") };
         m.SetShaderParameter("detail", detail);
+        var caustic = new FastNoiseLite
+        {
+            NoiseType = FastNoiseLite.NoiseTypeEnum.Cellular, Frequency = 0.02f, Seed = 33,
+            CellularDistanceFunction = FastNoiseLite.CellularDistanceFunctionEnum.Euclidean,
+            CellularReturnType = FastNoiseLite.CellularReturnTypeEnum.Distance2Sub, CellularJitter = 1.0f,
+        };
+        m.SetShaderParameter("caustic_tex", new NoiseTexture2D { Width = 256, Height = 256, Seamless = true, Noise = caustic, GenerateMipmaps = true, Normalize = true });
         Apply(m);
         return m;
     }

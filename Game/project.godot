@@ -36,6 +36,41 @@ lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 
 [shader_globals]
 
+cloud_noise_tex={
+"type": "sampler2D",
+"value": ""
+}
+
+cloud_offset_g={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+
+cloud_cover_g={
+"type": "float",
+"value": 0.3
+}
+
+sun_dir_g={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+
+look_cloud_shadows={
+"type": "float",
+"value": 1.0
+}
+
+look_caustics={
+"type": "float",
+"value": 1.0
+}
+
+look_antitiling={
+"type": "float",
+"value": 1.0
+}
+
 world_wetness={
 "type": "float",
 "value": 0.0

@@ -11,8 +11,13 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
+#include "res://shaders/include/clouds.gdshaderinc"
+
 global uniform vec3 world_origin;
 global uniform float world_wetness;   // weather: 0 dry .. 1 soaked
+global uniform float look_caustics;
+global uniform float look_antitiling;
+uniform sampler2D caustic_tex : repeat_enable, filter_linear_mipmap;   // cellular F2-F1: bright web where it's ~0
 
 uniform sampler2DArray albedo_rough : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2DArray normals : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -61,10 +66,25 @@ vec4 lookup(sampler2DArray tex, vec2 coord, vec2 dx, vec2 dy, float layer) {
 	return textureGrad(tex, vec3(t / texels, layer), dx, dy);
 }
 
-vec4 sample_slice(vec2 p, vec2 dpx, vec2 dpy, int i) {
+// pixel-safe anti-tiling: in ~50 m patches the same slice is laid a quarter-turn round and shifted by whole texels,
+// so the texel grid stays aligned; the patch border follows the texels' own brightness, so it reads as a natural
+// clump edge, not a line (D24)
+vec4 sample_pixel_varied(vec2 p, vec2 dpx, vec2 dpy, int i, float patch_) {
 	float s = tex_scale[i];
 	vec4 a = lookup(albedo_rough, wrap(p) / s, dpx / s, dpy / s, float(i));
-	if (pixel_mode) return a;   // pixel art: one clean grid, no second scale on top
+	if (look_antitiling < 0.5) return a;
+	vec2 shift = floor(vec2(0.37, 0.61) * texels) / texels;
+	vec2 q = vec2(-p.y, p.x);
+	vec4 b = lookup(albedo_rough, wrap(q) / s + shift, vec2(-dpx.y, dpx.x) / s, vec2(-dpy.y, dpy.x) / s, float(i));
+	float la = dot(a.rgb, vec3(0.33)), lb = dot(b.rgb, vec3(0.33));
+	float pick = smoothstep(0.47, 0.53, patch_ + (lb - la) * 0.35);
+	return mix(a, b, pick);
+}
+
+vec4 sample_slice(vec2 p, vec2 dpx, vec2 dpy, int i, float patch_) {
+	float s = tex_scale[i];
+	if (pixel_mode) return sample_pixel_varied(p, dpx, dpy, i, patch_);   // pixel art: one clean grid
+	vec4 a = lookup(albedo_rough, wrap(p) / s, dpx / s, dpy / s, float(i));
 	vec4 b = lookup(albedo_rough, wrap(p * 0.27 + vec2(13.7, 71.3)) / s, dpx * 0.27 / s, dpy * 0.27 / s, float(i));
 	return mix(a, b, 0.4);
 }
@@ -74,6 +94,7 @@ void fragment() {
 	vec3 wn = normalize(world_normal);
 	float macro = texture(detail, wrap(p * 0.25 + vec2(17.0, -44.0)) / 197.0).r;
 	vec2 dpx = dFdx(p), dpy = dFdy(p);
+	float patch_ = texture(detail, wrap(p + vec2(311.0, -97.0)) / 53.0).r;
 	vec2 dzyx = dFdx(world_pos.zy), dzyy = dFdy(world_pos.zy);
 	vec2 dxyx = dFdx(world_pos.xy), dxyy = dFdy(world_pos.xy);
 
@@ -87,11 +108,11 @@ void fragment() {
 			vec3 bw = pow(abs(wn), vec3(4.0)); bw /= bw.x + bw.y + bw.z;
 			float s = tex_scale[i];
 			vec4 tx = lookup(albedo_rough, wrap(world_pos.zy) / s, dzyx / s, dzyy / s, 3.0);
-			vec4 ty = sample_slice(p, dpx, dpy, i);
+			vec4 ty = sample_slice(p, dpx, dpy, i, patch_);
 			vec4 tz = lookup(albedo_rough, wrap(world_pos.xy) / s, dxyx / s, dxyy / s, 3.0);
 			smp[i] = tx * bw.x + ty * bw.y + tz * bw.z;
 		} else {
-			smp[i] = sample_slice(p, dpx, dpy, i);
+			smp[i] = sample_slice(p, dpx, dpy, i, patch_);
 		}
 		// height-based blend: brighter (higher) detail wins at borders
 		float h = dot(smp[i].rgb, vec3(0.33));
@@ -125,6 +146,22 @@ void fragment() {
 	rough = mix(max(rough, 0.62), mix(0.3, 0.04, puddle), wet);
 	col = mix(col, col * 0.35, puddle);
 
+	// caustics: sunlight focused by the waves, dancing on the seabed in the shallows (D24)
+	if (look_caustics > 0.5 && world_pos.y < 0.3) {
+		float depth = max(-world_pos.y, 0.0);
+		vec2 cp = wrap(p);
+		float c1 = texture(caustic_tex, cp / 4.3 + TIME * vec2(0.031, 0.019)).r;
+		float c2 = texture(caustic_tex, cp / 5.9 - TIME * vec2(0.022, -0.027)).r;
+		float web = (1.0 - smoothstep(0.01, 0.11, c1)) * 0.6 + (1.0 - smoothstep(0.01, 0.11, c2)) * 0.6;
+		web = web * web;
+		float strength = smoothstep(0.15, 1.0, depth) * exp(-depth * 0.09) * smoothstep(0.05, 0.35, sun_dir_g.y);
+		strength *= 1.0 - 0.85 * cloud_shadow(vec3(local_xz.x, 0.0, local_xz.y));
+		col += vec3(0.85, 1.0, 0.95) * web * strength * 0.55;
+	}
+	// cloud shadows sweeping over the land: the sun's share of the light goes; sky light stays (D24)
+	float shade = cloud_shadow(vec3(local_xz.x, world_pos.y, local_xz.y));
+	col *= 1.0 - 0.42 * shade;
+
 	// apply the blended normal map in world space (planar XZ mapping: u = +x, v = +z), back to view space
 	vec3 n_world = normalize(wn + vec3(nrm_ts.x, 0.0, -nrm_ts.y) * (1.0 - puddle));   // puddles are mirror-flat
 	NORMAL = normalize((VIEW_MATRIX * vec4(n_world, 0.0)).xyz);
@@ -132,5 +169,5 @@ void fragment() {
 
 	ALBEDO = col;
 	ROUGHNESS = clamp(rough, 0.05, 1.0);
-	SPECULAR = 0.25;
+	SPECULAR = 0.25 * (1.0 - 0.7 * shade);
 }

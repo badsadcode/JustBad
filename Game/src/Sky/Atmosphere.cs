@@ -48,7 +48,10 @@ public partial class Atmosphere : Node
             FractalType = FastNoiseLite.FractalTypeEnum.Fbm, FractalOctaves = 5,
         };
         _sky = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sky.gdshader") };
-        _sky.SetShaderParameter("cloud_noise", new NoiseTexture2D { Width = 1024, Height = 1024, Seamless = true, Noise = cloudNoise, GenerateMipmaps = true, Normalize = true });
+        var cloudTex = new NoiseTexture2D { Width = 1024, Height = 1024, Seamless = true, Noise = cloudNoise, GenerateMipmaps = true, Normalize = true };
+        _sky.SetShaderParameter("cloud_noise", cloudTex);
+        RenderingServer.GlobalShaderParameterSet("cloud_noise_tex", cloudTex);   // same clouds for ground shadows (D24)
+        LookSettings.Push();
 
         var env = new Godot.Environment
         {
@@ -124,6 +127,16 @@ public partial class Atmosphere : Node
         _sky.SetShaderParameter("haze", (float)w.Haze);
         _sky.SetShaderParameter("flash", flash);
         _sky.SetShaderParameter("cloud_offset", new Vector2((float)ox, (float)oz));
+        RenderingServer.GlobalShaderParameterSet("cloud_offset_g", new Vector2((float)ox, (float)oz));
+        RenderingServer.GlobalShaderParameterSet("cloud_cover_g", (float)w.CloudCover);
+        RenderingServer.GlobalShaderParameterSet("sun_dir_g", sunDir);
+
+        // colour grading: a touch more contrast and saturation; warmer at golden hour (F8 to compare)
+        var grade = Environment.Environment;
+        grade.AdjustmentEnabled = LookSettings.Grading;
+        grade.AdjustmentContrast = 1.07f;
+        grade.AdjustmentSaturation = 1.08f + 0.08f * sunset;
+        grade.AdjustmentBrightness = 1.0f;
 
         // environment: ambient, fog, exposure-ish
         var env = Environment.Environment;

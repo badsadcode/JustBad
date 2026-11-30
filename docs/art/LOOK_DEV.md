@@ -1,0 +1,39 @@
+# JUST BAD — Look Dev
+
+*Making Vardessa beautiful on purpose. Art direction: D22 (pixel-art PBR surfaces under modern light and realistic water).*
+
+2026-11-30, Sage. Every feature here is **switchable** in the Terrain Lab (before/after is how Tom and Noor judge).
+
+## Pillars
+
+| Pillar | Features | Status |
+|---|---|---|
+| **Surfaces** | Pixel-art terrain set, anti-aliased sampling | ✅ batch 1 (D22) |
+| | Pixel-safe anti-tiling (no visible 4 m rhythm) | ✅ part 1 (F7) |
+| | Regional palette pull (optional slider) | later, if Tom wants it |
+| **Light** | Cloud shadows sweeping over land and sea (same clouds as the sky) | part 1 |
+| | Colour grading (contrast/saturation per time of day), glow tuning | ✅ part 1 (F8) |
+| | God rays: volumetric fog lit through cloud gaps and, later, trees | part 2 |
+| | GI choice (SSIL now; SDFGI only if it survives floating-origin rebases) | part 2 |
+| **Sky** | Volumetric (ray-marched) clouds you can fly through | part 2 |
+| **Water** | Caustics dancing on the seabed in the shallows | ✅ part 1 (F6) |
+| | Reflections with proper Fresnel; screen-space reflections of islands | part 2 |
+| | Light through wave crests (subsurface glow) | part 2 |
+| | Breaking shore waves, living foam, wakes and splashes | part 3 |
+| | Underwater god rays and caustics on everything | part 3 |
+| | Rain ripples on water | part 3 |
+
+## Rules
+
+- Same world positions everywhere: clouds, their shadows and their reflections must agree (one cloud function, shared
+  by the sky, terrain and ocean shaders through global shader parameters).
+- Nothing may cost more than a couple of milliseconds at 1080p on the reference PC without a toggle and a measurement
+  (benchmark after each part; 1080p only).
+- Pixel art stays pixel art: effects that touch surfaces (caustics, cloud shadows, puddles) work in light, not by
+  smearing the texels.
+
+## Part 1 results (2026-11-30)
+
+Cloud shadows, caustics, pixel anti-tiling and grading together: 227 → 205 fps on the fast benchmark flight
+(1500 m/s, 1080p) ≈ +0.5 ms per frame, no hitches. Captures in `docs/img/lookdev/`. `--look-off` turns everything off
+for before/after shots; viewpoint 11 is a shallow reef in Saint Orlan for caustics.
