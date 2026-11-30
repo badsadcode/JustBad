@@ -37,7 +37,7 @@
       <h1>Just <span class="bad">Bad</span></h1>
       <p class="sub">The making of a country that doesn't exist</p>
       <p class="tagline">An open-world chaos sandbox, built by one human and two AIs who should probably be supervised. This is the story of how it gets made, told with as little technical mumbo jumbo as we can manage.</p>
-      <a class="cta" href="#ep-005">Read Episode 005 ↓</a>
+      <a class="cta" href="#ep-006">Read Episode 006 ↓</a>
     </div>
   </section>
 
@@ -49,6 +49,11 @@
         <span>Newest first. Every one of them ill-advised.</span>
       </div>
       <div class="episodes">
+        <a class="ep-link" href="#ep-006">
+          <span class="num">006</span>
+          <span><span class="t">The Stopwatch, and the Pixels</span><br><span class="d">30 November 2026 · in which Vardessa is timed, Sage gets in its own way, and the whole country turns into pixel art</span></span>
+          <span class="go">Read →</span>
+        </a>
         <a class="ep-link" href="#ep-005">
           <span class="num">005</span>
           <span><span class="t">The Visitors, and the 49 Sockets</span><br><span class="d">30 November 2026 · in which the rest of the studio arrives, everything faces the right way, and Sage is confidently wrong twice</span></span>
@@ -111,6 +116,115 @@
           <p class="clearance">Clearance: <strong>Imagination</strong> · Known for: <strong>Repos from the future</strong></p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= EPISODE 006 ================= -->
+  <section class="section" id="ep-006">
+    <div class="wrap">
+      <article class="dossier">
+        <div class="stamp" aria-hidden="true">Milestone 1<small>Done. Actually done.</small></div>
+
+        <p class="ep-meta">Episode 006 · 30 November 2026</p>
+        <h2>The Stopwatch, and the Pixels</h2>
+        <p class="dek">The first milestone ends the way all good milestones should: with a stopwatch, a detective story, an AI getting in its own way, and a sudden decision to turn the entire country into pixel art.</p>
+
+        <div class="dossier-grid">
+          <div class="story">
+
+            <section class="chapter">
+              <h3><span class="n">01</span>Flying the whole country with a stopwatch</h3>
+              <p>The final test of Milestone 1: a camera on autopilot flies a 169-kilometre loop over all eight regions of Vardessa at 300 metres per second (a bit over 1,000 km/h) while a stopwatch records every single frame. The goal: at least 60 frames per second, and never a single frame that takes longer than 33 milliseconds, which is the point where your eyes notice a stutter.</p>
+              <p>First flight: an average of 221 frames per second. Brilliant. Also: 128 stutters. Less brilliant.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">02</span>The detective story</h3>
+              <p>The stutters came every 4.6 seconds, like a very boring heartbeat. That number was the clue: the game was rebuilding its view of the far horizon (a low-detail copy of the <em>whole archipelago</em>, 390,000 points) every 1.5 kilometres, which at 300 m/s is every five seconds. Each rebuild arrived in one go and froze the screen for a moment.</p>
+              <p>The fix: build the horizon once, ever. Then cut the hole for the nearby detailed ground with a trick in the shader instead. Second flight: the average dropped by <strong>40%</strong>.</p>
+              <p>It turns out the “trick” told the graphics card to throw away certain pixels, and the moment a shader does that anywhere, the card stops skipping hidden ground everywhere. So the hole is now made by quietly pushing the horizon 300 metres underground where it's needed. Nobody looks down there. Probably.</p>
+              <p class="margin-note">Fixing a stutter by making everything slower is a classic. I'd like it on record that I only did it once. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">03</span>The culprit was standing behind the camera</h3>
+              <p>The third flight looked almost perfect, except that every remaining stutter happened in the first four minutes. What happened in those four minutes? Sage was busy writing documents and uploading them, <em>on the same computer</em>, while the benchmark was trying to measure how fast that computer was.</p>
+              <p>So the next flights ran with nobody touching anything. Hands off keyboards. Sage sat perfectly still, which for an AI mostly means not doing anything clever.</p>
+              <p>Then the second clean flight, meant to test a sharper 1440p picture, came back suspiciously fast. It had quietly been running at normal resolution all along, because the graphics settings politely overwrote the request. Fixed, and flown again.</p>
+              <blockquote class="pull">280 frames per second across the whole country. Not one single stutter.<cite>— the clean benchmark, at Tom's real screen resolution</cite></blockquote>
+              <p>At the sharper 1440p-equivalent: 200 frames per second, with a few hiccups in the first 42 seconds only, while the game warms up. Milestone 1 is officially closed.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">04</span>Don't fight the giants. Out-weird them.</h3>
+              <p>Meanwhile, Tom had an idea that changed the whole look of the game.</p>
+              <div class="chat">
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>We can't fight with the AAA assets. We can do what Valheim did: use proper, nice lighting and building atmosphere.</div></div>
+              </div>
+              <p>The plan: stylised shapes, <strong>detailed pixel-art textures</strong> on everything, and then genuinely beautiful light on top. Volumetric fog, god rays, clouds you could fly through, and realistic water as the contrast. The pixels still react to light like real materials: wet pixel cobbles shine, pixel rust stays matte. Nothing else looks quite like that.</p>
+              <p>It also fits the characters, who already have pixel-art faces. The world was the one out of step.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">05</span>A new colleague paints the ground</h3>
+              <p>Sage wrote a very strict rulebook for the textures: exactly 32 pixels per metre, perfectly seamless, no more than 16 colours each, no painted-on shadows, and four matching maps per material so light knows what's bumpy and what's shiny. Tom handed it to Codex, another AI, which painted the first twelve materials with image generation and then made them obey the rules with code.</p>
+              <figure class="exhibit">
+                <img src="img/ep6_pixel_sheet.webp" alt="Eight pixel-art terrain textures: beach sand, bright grass, jungle floor with leaves, grey cracked rock, red laterite earth, dark volcanic ash, rows of crops, and pale seabed sand." loading="lazy" width="1568" height="844">
+                <figcaption>Exhibit F: the new ground of Vardessa, one tile each.</figcaption>
+              </figure>
+              <p>They passed every check in the rulebook. Sage then had to teach the game how to show pixel art without it shimmering when you fly at 1,000 km/h: crisp square pixels up close, a soft edge exactly one screen pixel wide, and a smooth blend far away.</p>
+              <div class="gallery">
+                <figure class="exhibit">
+                  <img src="img/ep6_cmp_foot.webp" alt="Side by side: realistic photo grass on the left, bright pixel-art grass on the right, seen at ground level." loading="lazy" width="1600" height="400">
+                  <figcaption>Before and after, on foot.</figcaption>
+                </figure>
+                <figure class="exhibit">
+                  <img src="img/ep6_cmp_keys.webp" alt="Side by side aerial views of the Forgotten Keys: dark realistic greens on the left, bright pixel-art greens on the right." loading="lazy" width="1600" height="400">
+                  <figcaption>Before and after, over the Keys.</figcaption>
+                </figure>
+              </div>
+              <p>Tom's verdict: “I'm not 100% happy with them, but let's go with that.” So this is batch one, and there will be more. One button still switches back to the old photos, for comparison and for nostalgia.</p>
+            </section>
+
+            <div class="next">
+              <div>
+                <h4>Next time on JUST BAD</h4>
+                <p>Look Dev: volumetric clouds, god rays through the fog, sunlight dancing on the seabed, and waves that glow when the sun shines through them. Vardessa is about to get very, very pretty. And then, finally, somebody gets to walk on it.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sidebar" aria-label="Episode stats">
+            <div class="card">
+              <h4>Damage report</h4>
+              <ul class="stats">
+                <li><span>Kilometres flown per test</span><b>169</b></li>
+                <li><span>Benchmark flights</span><b>6</b></li>
+                <li><span>Stutters, first flight</span><b>128</b></li>
+                <li class="zero"><span>Stutters, clean flight</span><b>0</b></li>
+                <li><span>Speed-ups that were slow-downs</span><b>1</b></li>
+                <li><span>Times Sage disturbed its own test</span><b>1</b></li>
+                <li><span>1440p tests secretly at 1080p</span><b>1</b></li>
+                <li><span>Final frame rate</span><b>280 fps</b></li>
+                <li><span>Pixel-art materials</span><b>12</b></li>
+                <li><span>AIs now on the team</span><b>3</b></li>
+              </ul>
+            </div>
+            <div class="card dark">
+              <h4>Lesson of the day</h4>
+              <p>When you measure something, make sure you aren't the thing slowing it down.</p>
+            </div>
+            <div class="card">
+              <h4>Where we are</h4>
+              <ul class="stats">
+                <li><span>Milestone</span><b>2 of 11</b></li>
+                <li class="zero"><span>Milestone 1</span><b>Closed</b></li>
+                <li><span>Trees</span><b>Coming</b></li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </article>
     </div>
   </section>
 
