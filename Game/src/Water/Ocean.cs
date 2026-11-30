@@ -20,7 +20,9 @@ public partial class Ocean : Node3D
 {
     public static Ocean? Instance { get; private set; }
 
-    private const int GridN = 320;
+    private const int GridN = 512;
+    private const double GridNear = 17.2;    // grid: x = GridNear·(e^(GridGrowth·|u|) − 1), u ∈ [−1, 1]
+    private static readonly double GridGrowth = SolveGrowth();
     private const double GridRadius = 30_000;
     private const int FieldN = 256;
     private const double FieldSize = 4096;
@@ -59,6 +61,8 @@ public partial class Ocean : Node3D
         _material.SetShaderParameter("ripples", new NoiseTexture2D { Width = 512, Height = 512, Seamless = true, AsNormalMap = true, BumpStrength = 6, Noise = rippleNoise, GenerateMipmaps = true });
         var foamNoise = new FastNoiseLite { NoiseType = FastNoiseLite.NoiseTypeEnum.Cellular, Frequency = 0.05f, Seed = 11 };
         _material.SetShaderParameter("foam_noise", new NoiseTexture2D { Width = 256, Height = 256, Seamless = true, Noise = foamNoise, GenerateMipmaps = true });
+        // vertex spacing at distance d ≈ grid_spacing.x · (d + grid_spacing.y): the shader drops waves the mesh can't carry
+        _material.SetShaderParameter("grid_spacing", new Vector2((float)(GridGrowth * 2.0 / (GridN - 1)), (float)GridNear));
         _mesh = new MeshInstance3D { Name = "OceanSurface", Mesh = BuildGrid(), MaterialOverride = _material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_mesh);
         SetConditions(new SeaConditions(0.6, 0.85));
@@ -207,18 +211,24 @@ public partial class Ocean : Node3D
 
     // ------------------------------------------------------------------ mesh
 
-    /// <summary>A grid that is ~1 m fine under the camera and ~0.5 km coarse 30 km out.</summary>
+    /// <summary>Growth rate so the logarithmic grid reaches GridRadius at its edge.</summary>
+    private static double SolveGrowth()
+    {
+        double lo = 0.1, hi = 20;
+        for (int i = 0; i < 60; i++) { double m = (lo + hi) / 2; if (GridNear * (Math.Exp(m) - 1) < GridRadius) lo = m; else hi = m; }
+        return lo;
+    }
+
+    /// <summary>A grid with spacing growing in proportion to distance (constant angular resolution): ~0.5 m under
+    /// the camera, ~1.4 m at 30 m, ~3.4 m at 100 m, ~0.9 km 30 km out. (The old cubic grid was already 12 m coarse
+    /// at 100 m, so short waves were drawn on too few vertices and smeared into blobs.)</summary>
     private static ArrayMesh BuildGrid()
     {
-        const double a = 0.005;
+        static float Map(double u) => (float)(Math.Sign(u) * GridNear * (Math.Exp(GridGrowth * Math.Abs(u)) - 1));
         var verts = new Vector3[GridN * GridN];
         for (int j = 0; j < GridN; j++)
         for (int i = 0; i < GridN; i++)
-        {
-            double u = i / (GridN - 1.0) * 2 - 1, v = j / (GridN - 1.0) * 2 - 1;
-            double x = GridRadius * (a * u + (1 - a) * u * u * u), z = GridRadius * (a * v + (1 - a) * v * v * v);
-            verts[j * GridN + i] = new Vector3((float)x, 0, (float)z);
-        }
+            verts[j * GridN + i] = new Vector3(Map(i / (GridN - 1.0) * 2 - 1), 0, Map(j / (GridN - 1.0) * 2 - 1));
         var idx = new int[(GridN - 1) * (GridN - 1) * 6];
         int k = 0;
         for (int j = 0; j < GridN - 1; j++)

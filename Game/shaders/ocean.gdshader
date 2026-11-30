@@ -32,7 +32,8 @@ uniform vec3 sss_colour : source_color = vec3(0.05, 0.45, 0.40);
 uniform float absorption = 0.11;
 uniform float significant_height = 1.0;
 uniform float ocean_time = 0.0;
-uniform float amplitude_scale = 1.0;   // weather, without rebuilding the waves (CPU: OceanWaves.AmplitudeScale)
+uniform float amplitude_scale = 1.0;
+uniform vec2 grid_spacing = vec2(0.029, 17.2);   // mesh vertex spacing ≈ x·(distance + y), from Ocean.cs   // weather, without rebuilding the waves (CPU: OceanWaves.AmplitudeScale)
 global uniform float world_rain;
 global uniform vec2 world_wind;       // m/s, the direction the wind blows towards
 global uniform float look_water;      // F9: screen-space reflections + light through the crests (D26)
@@ -55,13 +56,14 @@ void vertex() {
 	vec3 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float depth = water_depth(p.xz);
 	float dist = length(p.xz - CAMERA_POSITION_WORLD.xz);
-	float spacing = 1.0 + dist * 0.012;          // roughly this mesh's vertex spacing at that distance
+	vec2 rel = abs(p.xz - (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xz);
+	float spacing = grid_spacing.x * (max(rel.x, rel.y) + grid_spacing.y);   // this mesh's vertex spacing here
 	vec3 d = vec3(0.0);
 	float jxx = 1.0, jzz = 1.0, jxz = 0.0;
 	for (int i = 0; i < WAVES; i++) {
 		vec4 g = wave_geom[i];
 		float wavelength = 6.2831853 / g.z;
-		float lod = smoothstep(3.0 * spacing, 6.0 * spacing, wavelength);   // don't put waves the mesh can't carry
+		float lod = smoothstep(2.5 * spacing, 5.0 * spacing, wavelength);   // don't put waves the mesh can't carry
 		float a = g.w * amplitude_scale * shallow_factor(g.z, depth) * lod;
 		float ph = g.z * dot(g.xy, p.xz) + wave_phase[i];
 		float c = cos(ph), s = sin(ph);
@@ -158,6 +160,9 @@ void fragment() {
 		// the cap itself is a solid sheet with ragged edges; the trail is broken up by the streaks
 		crest = windy * (cap * 1.8 * smoothstep(0.1, 0.45, blob * 0.5 + streak * 0.3 + cap * 0.7 - 0.1)
 		               + trail * smoothstep(0.3, 0.65, blob * 0.5 + streak * 0.6));
+		// lace: the small chop's own crests fold too: thin, broken foam lines, much lighter than a whitecap
+		float lace = smoothstep(0.85, 0.55, v_jacobian) * (1.0 - smoothstep(0.0, 0.5, cap));
+		crest += lace * windy * windy * 0.55 * smoothstep(0.35, 0.7, blob * 0.7 + streak * 0.4);
 	} else {
 		crest = smoothstep(0.55, 0.15, v_jacobian) * smoothstep(0.0, 0.4 * significant_height, v_crest);
 	}

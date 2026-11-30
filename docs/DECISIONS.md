@@ -221,3 +221,11 @@ Follow-up (Tom: "waves look flat"): the wave set is built once and weather only 
 storm wavelengths (~100 m peak for 1.5 m waves, mean slope 0.065: a heaving plane). Peak wavelength is now
 10 + 45·sea state (fetch-limited seas between islands; ~48 m at the reference state): mean slope ~0.12 fair, ~0.24
 storm. Fold test still passes (min Jacobian 0.50).
+Second follow-up (Tom: big foamy waves, but between them "one big blob"; there should be small waves with their own
+crests): two causes. (1) Spectrum: one narrow JONSWAP peak left 3–12 m waves a few cm tall. Now two peaks: swell
+plus local wind chop at a quarter of the swell wavelength (30% of the energy), and the fold budget is shared by
+√(k·a) instead of k·a, so small steep waves pinch into crests of their own. (2) Mesh: the cubic ocean grid was
+already ~12 m coarse at 100 m (the shader assumed ~2 m), so short waves were drawn on too few vertices and smeared.
+Now a logarithmic 512² grid (spacing ∝ distance: 0.5 m at the camera, 1.4 m at 30 m, 3.4 m at 100 m), whose
+spacing the shader is told exactly (`grid_spacing`) for its wave LOD. Small crests get thin broken "lace" foam
+when the wind is up, much lighter than whitecaps. Fold test: min Jacobian 0.44.

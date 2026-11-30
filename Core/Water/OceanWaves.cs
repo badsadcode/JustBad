@@ -38,25 +38,24 @@ public sealed class OceanWaves
     public readonly double[] Phase0 = new double[Count];
     public readonly double[] Steepness = new double[Count];  // Gerstner Q (0 = sine, 1 = sharpest without loops)
 
-    public OceanWaves(SeaConditions c, uint seed = 1890, double choppiness = 0.75)
+    /// <param name="chop">Share of the energy in local wind chop (a second spectral peak at a quarter of the swell's
+    /// wavelength): small waves with their own crests riding on the big ones (D26).</param>
+    public OceanWaves(SeaConditions c, uint seed = 1890, double choppiness = 0.75, double chop = 0.3)
     {
         Conditions = c;
-        double lp = c.PeakWavelength, kp = 2 * Math.PI / lp, wp = Math.Sqrt(Gravity * kp);
+        double lp = c.PeakWavelength, wp = Math.Sqrt(Gravity * 2 * Math.PI / lp), wc = Math.Sqrt(Gravity * 2 * Math.PI / (lp / 4));
         double lMin = 1.2, lMax = lp * 3.2;
-        double sum = 0;
-        var s = new double[Count];
+        var swell = new double[Count];
+        var wind = new double[Count];
+        double sumSwell = 0, sumWind = 0;
         for (int i = 0; i < Count; i++)
         {
             double t = (double)i / (Count - 1);
             double l = lMin * Math.Pow(lMax / lMin, t);
             K[i] = 2 * Math.PI / l;
             Omega[i] = Math.Sqrt(Gravity * K[i]);
-            // JONSWAP-shaped energy per component (log-spaced, so weight by ω for the bin width)
-            double w = Omega[i];
-            double sigma = w <= wp ? 0.07 : 0.09;
-            double r = Math.Exp(-(w - wp) * (w - wp) / (2 * sigma * sigma * wp * wp));
-            s[i] = Math.Pow(w, -5) * Math.Exp(-1.25 * Math.Pow(wp / w, 4)) * Math.Pow(3.3, r) * w;
-            sum += s[i];
+            swell[i] = Jonswap(Omega[i], wp); sumSwell += swell[i];
+            wind[i] = Jonswap(Omega[i], wc); sumWind += wind[i];
 
             // directions: around the wind, spread wider for short waves, golden-angle ordering avoids patterns
             double spread = 0.35 + 0.55 * (1 - t);
@@ -67,16 +66,31 @@ public sealed class OceanWaves
             Phase0[i] = Hash01(seed, i) * 2 * Math.PI;
         }
 
-        // scale so the significant height comes out as asked: Hs = 4·√(Σ a²/2)
-        double target = c.SignificantHeight / 4.0, variance = 0;
-        for (int i = 0; i < Count; i++) variance += s[i] / sum;
-        double scale = target / Math.Sqrt(variance / 2);
-        for (int i = 0; i < Count; i++) Amplitude[i] = Math.Sqrt(s[i] / sum) * scale;
+        // mix the two peaks, then scale so the significant height comes out as asked: Hs = 4·√(Σ a²/2)
+        var s = new double[Count];
+        double variance = 0;
+        for (int i = 0; i < Count; i++) { s[i] = (1 - chop) * swell[i] / sumSwell + chop * wind[i] / sumWind; variance += s[i]; }
+        double scale = c.SignificantHeight / 4.0 / Math.Sqrt(variance / 2);
+        for (int i = 0; i < Count; i++) Amplitude[i] = Math.Sqrt(s[i]) * scale;
 
-        // steepness: share a total "fold budget" so crests get sharp but never loop over themselves
-        double budget = 0;
-        for (int i = 0; i < Count; i++) budget += K[i] * Amplitude[i];
-        for (int i = 0; i < Count; i++) Steepness[i] = budget > 1e-9 ? Math.Min(choppiness / budget, 1.0 / Math.Max(K[i] * Amplitude[i] * Count, 1e-9)) : 0;
+        // steepness: the total "fold budget" Σ Q·k·a stays under `choppiness`, so crests get sharp but never loop.
+        // Each wave's share grows with √(k·a), not k·a: small steep waves get relatively more, so they pinch into
+        // crests of their own instead of riding the big ones as smooth bumps.
+        double roots = 0;
+        for (int i = 0; i < Count; i++) roots += Math.Sqrt(K[i] * Amplitude[i]);
+        for (int i = 0; i < Count; i++)
+        {
+            double ka = K[i] * Amplitude[i];
+            Steepness[i] = ka > 1e-12 ? Math.Min(choppiness / roots / Math.Sqrt(ka), 1.0) : 0;
+        }
+    }
+
+    /// <summary>JONSWAP-shaped energy per component (log-spaced, so weighted by ω for the bin width).</summary>
+    private static double Jonswap(double w, double wp)
+    {
+        double sigma = w <= wp ? 0.07 : 0.09;
+        double r = Math.Exp(-(w - wp) * (w - wp) / (2 * sigma * sigma * wp * wp));
+        return Math.Pow(w, -5) * Math.Exp(-1.25 * Math.Pow(wp / w, 4)) * Math.Pow(3.3, r) * w;
     }
 
     /// <summary>How much of each wave survives in water this deep (long waves feel the bottom first).</summary>
