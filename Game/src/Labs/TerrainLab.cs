@@ -36,7 +36,7 @@ public partial class TerrainLab : Node3D
         new("On foot: slice island hillside",        44.05, 59.62, 0, 44.6, 59.25, 30),
         new("Open sea, looking at the Keys",         41.0, 62.6, 5, 44.3, 59.4, 2),
         new("Underwater off the Keys",               41.0, 62.6, -3, 42.0, 61.9, -6),
-        new("Shallow lagoon, Saint Orlan reef",      52.19, 48.05, 6, 52.19, 47.93, -3),
+        new("Shallow lagoon, Saint Orlan reef",      52.19, 48.05, 5, 52.19, 48.025, -3),
     };
 
     private OriginService _origin = null!;

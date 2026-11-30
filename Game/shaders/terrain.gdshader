@@ -152,11 +152,14 @@ void fragment() {
 		vec2 cp = wrap(p);
 		float c1 = texture(caustic_tex, cp / 4.3 + TIME * vec2(0.031, 0.019)).r;
 		float c2 = texture(caustic_tex, cp / 5.9 - TIME * vec2(0.022, -0.027)).r;
-		float web = (1.0 - smoothstep(0.01, 0.11, c1)) * 0.6 + (1.0 - smoothstep(0.01, 0.11, c2)) * 0.6;
-		web = web * web;
-		float strength = smoothstep(0.15, 1.0, depth) * exp(-depth * 0.09) * smoothstep(0.05, 0.35, sun_dir_g.y);
+		// two webs of focused light; where they cross it's brightest
+		float wa = 1.0 - smoothstep(0.0, 0.16, c1), wb = 1.0 - smoothstep(0.0, 0.16, c2);
+		float web = clamp(wa * 0.75 + wb * 0.75 + wa * wb * 1.5, 0.0, 2.0);
+		float strength = smoothstep(0.1, 0.7, depth) * exp(-depth * 0.06) * smoothstep(0.05, 0.3, sun_dir_g.y);
 		strength *= 1.0 - 0.85 * cloud_shadow(vec3(local_xz.x, 0.0, local_xz.y));
-		col += vec3(0.85, 1.0, 0.95) * web * strength * 0.55;
+		// darken the gaps a little and light the web strongly: caustics are contrast, not a tint
+		col *= mix(1.0, 0.78, strength);
+		col = col * (1.0 + 1.8 * web * strength) + vec3(0.30, 0.38, 0.34) * web * strength;
 	}
 	// cloud shadows sweeping over the land: the sun's share of the light goes; sky light stays (D24)
 	float shade = cloud_shadow(vec3(local_xz.x, world_pos.y, local_xz.y));

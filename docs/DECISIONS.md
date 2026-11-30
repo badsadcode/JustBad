@@ -192,3 +192,15 @@ noise make a moving web of light on the seabed, fading with depth, sun height an
 in ~50 m patches the same slice is laid a quarter-turn round and shifted by whole texels (the texel grid stays
 aligned); the patch edge follows the texels' brightness, so it reads as a clump edge. Grading: +7% contrast, +8%
 saturation (+16% at golden hour). Toggles F5–F8, `--look-off`; global `look_*` parameters. Cost ≈ 0.5 ms/frame.
+
+## D25 — Volumetric clouds (Look Dev part 2) (2026-11-30)
+High/Ultra presets ray-march the cloud deck in the sky shader's quarter-resolution pass (64 steps, quadratic spacing
+so steps are short near the camera; 4-step light march toward the sun; Henyey-Greenstein phase for silver linings;
+"powder" darkening of thin edges; distant clouds fade into the haze) and composite it in the full pass; the radiance
+cubemap gets a cheap 12-step version. Shape: the large-scale part of the SAME coverage field as the flat deck and the
+ground shadows (so shadows still sit under clouds), tapering with height into domes, eroded by a 64³ 3D cellular
+noise with a 3 km period (divides the 12 km offset wrap). Weather sets base (1300 m, lower in storms) and thickness
+(700–2700 m). Lessons: `return` is not allowed in sky(); fine noise detail smaller than the step size draws vertical
+streaks; a sin-hash of SCREEN_UV is nearly constant down a quarter-res column — use interleaved gradient noise on
+FRAGCOORD. Open: seen from inside the layer (flying at ~1.5 km) clouds read as tall pillars — tuning pass later.
+Caustics strengthened (multiplicative + additive web, darker gaps) after Tom: "barely visible".

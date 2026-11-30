@@ -11,14 +11,14 @@ public static class GraphicsSettings
 {
     public sealed record Preset(
         string Name, bool Shadows, int ShadowSize, float ShadowDistance, bool Ssao, bool Ssr, bool Ssil,
-        bool VolumetricFog, bool Sdfgi, Viewport.Msaa Msaa, float RenderScale);
+        bool VolumetricFog, bool Sdfgi, Viewport.Msaa Msaa, float RenderScale, bool VolumetricClouds);
 
     public static readonly Preset[] All =
     {
-        new("Low",    true, 2048, 900,  false, false, false, false, false, Viewport.Msaa.Disabled, 0.75f),
-        new("Medium", true, 4096, 1800, true,  false, false, false, false, Viewport.Msaa.Msaa2X,  1.0f),
-        new("High",   true, 8192, 2500, true,  true,  false, true,  false, Viewport.Msaa.Msaa2X,  1.0f),
-        new("Ultra",  true, 8192, 3500, true,  true,  true,  true,  true,  Viewport.Msaa.Msaa4X,  1.0f),
+        new("Low",    true, 2048, 900,  false, false, false, false, false, Viewport.Msaa.Disabled, 0.75f, false),
+        new("Medium", true, 4096, 1800, true,  false, false, false, false, Viewport.Msaa.Msaa2X,  1.0f,  false),
+        new("High",   true, 8192, 2500, true,  true,  false, true,  false, Viewport.Msaa.Msaa2X,  1.0f,  true),
+        new("Ultra",  true, 8192, 3500, true,  true,  true,  true,  true,  Viewport.Msaa.Msaa4X,  1.0f,  true),
     };
 
     public static int Index { get; private set; } = 2;

@@ -50,6 +50,12 @@ public partial class Atmosphere : Node
         _sky = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sky.gdshader") };
         var cloudTex = new NoiseTexture2D { Width = 1024, Height = 1024, Seamless = true, Noise = cloudNoise, GenerateMipmaps = true, Normalize = true };
         _sky.SetShaderParameter("cloud_noise", cloudTex);
+        var detailNoise = new FastNoiseLite
+        {
+            NoiseType = FastNoiseLite.NoiseTypeEnum.Cellular, Frequency = 0.08f, Seed = 99,
+            CellularReturnType = FastNoiseLite.CellularReturnTypeEnum.Distance, FractalType = FastNoiseLite.FractalTypeEnum.Fbm, FractalOctaves = 3,
+        };
+        _sky.SetShaderParameter("cloud_detail", new NoiseTexture3D { Width = 64, Height = 64, Depth = 64, Seamless = true, Noise = detailNoise, Normalize = true });
         RenderingServer.GlobalShaderParameterSet("cloud_noise_tex", cloudTex);   // same clouds for ground shadows (D24)
         LookSettings.Push();
 
@@ -127,6 +133,10 @@ public partial class Atmosphere : Node
         _sky.SetShaderParameter("haze", (float)w.Haze);
         _sky.SetShaderParameter("flash", flash);
         _sky.SetShaderParameter("cloud_offset", new Vector2((float)ox, (float)oz));
+        // volumetric deck: storms sit lower and build much taller (D25)
+        _sky.SetShaderParameter("volumetric", GraphicsSettings.Current.VolumetricClouds);
+        _sky.SetShaderParameter("cloud_base", (float)(1300 - 350 * w.CloudDarkness));
+        _sky.SetShaderParameter("cloud_thickness", (float)(700 + 2000 * w.CloudDarkness));
         RenderingServer.GlobalShaderParameterSet("cloud_offset_g", new Vector2((float)ox, (float)oz));
         RenderingServer.GlobalShaderParameterSet("cloud_cover_g", (float)w.CloudCover);
         RenderingServer.GlobalShaderParameterSet("sun_dir_g", sunDir);
@@ -201,6 +211,9 @@ public partial class Atmosphere : Node
                     ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
                     AlbedoColor = new Color(0.75f, 0.8f, 0.85f, 0.16f), BillboardMode = BaseMaterial3D.BillboardModeEnum.FixedY,
                     BillboardKeepScale = true,
+                    // a drop passing right in front of the lens must not become a giant white bar
+                    DistanceFadeMode = BaseMaterial3D.DistanceFadeModeEnum.PixelAlpha,
+                    DistanceFadeMinDistance = 1.0f, DistanceFadeMaxDistance = 5.0f,
                 },
             };
             _rain = new GpuParticles3D
