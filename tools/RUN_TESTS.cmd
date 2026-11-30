@@ -17,8 +17,10 @@ echo == OriginLab: realistic cadence, 100 rebases 2 s apart
 "%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=origin --test --every=120 --count=100 || exit /b 1
 echo == TerrainLab: 25 crates dropped on the slice island
 "%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --collision-test || exit /b 1
-echo == Ocean: 12 wooden crates must float on the waves
+echo == Ocean: 12 wooden crates must float on the waves (Gerstner fallback, headless)
 "%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --float-test || exit /b 1
+echo == Ocean: the same on the FFT sea (needs a window: compute shaders; headless runs use the Gerstner fallback)
+"%godot%" --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --float-test || exit /b 1
 echo == AssetLab: every generated asset imports, markers resolve, the right way up and round
 "%godot%" --headless --path "%root%\Game" -- --lab=assets --test || exit /b 1
 echo ALL PASSED

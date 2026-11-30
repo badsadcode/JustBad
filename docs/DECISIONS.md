@@ -229,3 +229,26 @@ already ~12 m coarse at 100 m (the shader assumed ~2 m), so short waves were dra
 Now a logarithmic 512² grid (spacing ∝ distance: 0.5 m at the camera, 1.4 m at 30 m, 3.4 m at 100 m), whose
 spacing the shader is told exactly (`grid_spacing`) for its wave LOD. Small crests get thin broken "lace" foam
 when the wind is up, much lighter than whitecaps. Fold test: min Jacobian 0.44.
+
+## D27 — The FFT sea, ported from Thornwake_Rewrite (2026-11-30)
+Tom, with a Sea of Thieves shot: why does it have more detail and sharper crests? Because it is an FFT ocean —
+hundreds of thousands of waves, crests allowed to fold (foam hides the fold), foam that lingers — and ours was 32
+Gerstner waves kept from ever folding. Thornwake_Rewrite's "experimental 3" already was one; ported (the ref repo is
+untouched): `Core/Water/OceanSpectrum.cs` builds the initial spectrum on the CPU (three cascades of 256² wave numbers,
+480 / 59 / 7.9 m tiles, JONSWAP wind sea plus a low swell, deterministic per seed, looping every 600 s) and keeps the
+strongest ≤ 512 long waves of cascade 0 for buoyancy (≈ 90% of the long-wave height, 0.2 cm inversion error);
+`Game/src/Water/OceanFft.cs` + `shaders/ocean_fft/*.glsl` animate it on the GPU every frame (spectrum → inverse FFT →
+displacement/slope textures with mipmaps → foam field born where the Jacobian drops below 0.55, fading over seconds).
+A new sea state or wind is built on a worker thread and fades in over 4 s; the first sea is built at once. The ocean
+shader samples the cascades (vertex: displacement, LOD by our grid spacing; pixel: slopes and foam); the foam field
+is broken up by our wind-streaked foam noise. Gerstner stays as the fallback where compute shaders are missing
+(headless runs, `--gerstner-sea`).
+Stylised, after captures: a random-phase sea of the same height reads far gentler than coherent Gerstner waves, so
+the FFT wind sea peaks shorter (8 + 32·s m), choppiness 0.9 + 0.6·s (folds in a blow), and Vardessa's wave heights
+are bigger than nature (Hs 0.3 + 5.2·s^1.5: fair ≈ 2.1 m, storm ≈ 5.5 m).
+Buoyancy fixed on the way: the water drag pushed against a floater's absolute velocity (holding crates back under
+rising crests) and was only ~10% critical (crates resonated with the chop and bounced clear). Now drag acts on the
+velocity relative to the surface's rise and fall, at ~half-critical. The float test judges floating over 5 s (mean
+offset < 0.35 m, never more than a wave height away) instead of one instant, and runs twice in the gate: headless
+(Gerstner) and windowed (FFT). Crates on the FFT sea: mean offset 0.10 m.
+Cost: none measurable — fast benchmark flight 1080p 220.8 fps FFT vs 220.2 fps Gerstner (+21 MB VRAM).

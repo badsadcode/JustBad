@@ -20,6 +20,7 @@
 | | Reflections with proper Fresnel; screen-space reflections of islands | ✅ part 2 (F9, D26) |
 | | Light through wave crests (subsurface glow), turquoise wave bodies, sun sparkle | ✅ part 2 (F9, D26) |
 | | Choppier seas and wind-streaked whitecaps | ✅ part 2 (F9, D26) |
+| | FFT sea: 3 cascades, crests that fold, lingering foam (from Thornwake) | ✅ part 2 (D27) |
 | | Breaking shore waves, living foam, wakes and splashes | part 3 |
 | | Underwater god rays and caustics on everything | part 3 |
 | | Rain ripples on water | part 3 |
@@ -43,3 +44,6 @@ for before/after shots; viewpoint 11 is a shallow reef in Saint Orlan for causti
 
 Volumetric clouds (D25) and water v2 (D26), aimed at Tom's sea references. Captures: `docs/img/lookdev/water_v2_*.webp`
 (view 9, open sea: 07:00 fair, storm, and everything off). Not benchmarked yet (Tom: later).
+
+FFT sea (D27): `docs/img/lookdev/water_fft_*.webp`. Fast benchmark flight at 1080p: 220.8 fps (FFT) vs 220.2 fps
+(Gerstner fallback, `--gerstner-sea`): no measurable cost.

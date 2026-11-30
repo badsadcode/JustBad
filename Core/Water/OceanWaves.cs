@@ -5,8 +5,9 @@ namespace JustBad.Core.Water;
 /// <summary>Weather input for the sea. SeaState 0 = glassy calm, 0.5 = a lively day, 1 = storm.</summary>
 public readonly record struct SeaConditions(double WindDirection, double SeaState)
 {
-    /// <summary>Significant wave height in metres (the "how big are the waves" number sailors use).</summary>
-    public double SignificantHeight => 0.25 + 3.6 * Math.Pow(Math.Clamp(SeaState, 0, 1), 1.5);
+    /// <summary>Significant wave height in metres (the "how big are the waves" number sailors use). Stylised (D27):
+    /// bigger than real tropical seas, like the reference seas (fair ≈ 2 m, storm ≈ 5.5 m).</summary>
+    public double SignificantHeight => 0.3 + 5.2 * Math.Pow(Math.Clamp(SeaState, 0, 1), 1.5);
     /// <summary>Wavelength carrying the most energy, metres. Short, steep, fetch-limited seas between islands
     /// (D26): open-ocean swells are longer and would read as a flat, gently heaving plane at this scale.</summary>
     public double PeakWavelength => 10 + 45 * Math.Clamp(SeaState, 0, 1);

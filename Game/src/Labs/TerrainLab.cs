@@ -47,6 +47,8 @@ public partial class TerrainLab : Node3D
     private readonly System.Collections.Generic.List<RigidBody3D> _crates = new();
     private bool _collisionTest;
     private double _testTime;
+    private double[] _floatSum = Array.Empty<double>(), _floatMax = Array.Empty<double>();
+    private int _floatSamples;
     private Ocean? _ocean;
     private Atmosphere _atmosphere = null!;
     private bool _floatTest;
@@ -286,19 +288,34 @@ public partial class TerrainLab : Node3D
             return;
         }
         _testTime += delta;
-        if (_testTime < 25) return;
-        int floating = 0;
-        double worst = 0;
-        foreach (var b in _crates)
+        if (_testTime < 20) return;
+        // floating is judged over the last 5 s, not one instant: on a steep sea a 1 m crate bobs around the
+        // surface (D27). Each crate's mean distance from the surface must stay small, and it may never be more
+        // than a wave height away (sunk or thrown clear).
+        if (_floatSum.Length != _crates.Count) { _floatSum = new double[_crates.Count]; _floatMax = new double[_crates.Count]; }
+        for (int i = 0; i < _crates.Count; i++)
         {
-            var w = _origin.WorldPositionOf(b);
-            double off = w.Y - _ocean!.SurfaceHeight(w.X, w.Z);
-            worst = Math.Max(worst, Math.Abs(off));
-            if (Math.Abs(off) < 0.6 && b.LinearVelocity.Length() < 4) floating++;
+            var w = _origin.WorldPositionOf(_crates[i]);
+            double signed = w.Y - _ocean!.SurfaceHeight(w.X, w.Z);
+            double off = Math.Abs(signed);
+            _floatSum[i] += off;
+            _floatMax[i] = Math.Max(_floatMax[i], off);
+        }
+        _floatSamples++;
+        if (_testTime < 25) return;
+        double hs = _ocean!.SignificantHeight;
+        int floating = 0;
+        double worstMean = 0, worstMax = 0;
+        for (int i = 0; i < _crates.Count; i++)
+        {
+            double mean = _floatSum[i] / _floatSamples;
+            worstMean = Math.Max(worstMean, mean);
+            worstMax = Math.Max(worstMax, _floatMax[i]);
+            if (mean < 0.35 && _floatMax[i] < Math.Max(1.0, hs)) floating++;
         }
         bool pass = _crates.Count >= 10 && floating == _crates.Count;
         GD.Print(FormattableString.Invariant(
-            $"JUSTBAD_OCEAN_FLOAT crates={_crates.Count} floating={floating} worst_offset_m={worst:0.00} sea_hs_m={_ocean!.Conditions.SignificantHeight:0.00} RESULT={(pass ? "PASS" : "FAIL")}"));
+            $"JUSTBAD_OCEAN_FLOAT crates={_crates.Count} floating={floating} worst_mean_offset_m={worstMean:0.00} worst_offset_m={worstMax:0.00} sea_hs_m={hs:0.00} RESULT={(pass ? "PASS" : "FAIL")}"));
         _floatTest = false;
         GetTree().Quit(pass ? 0 : 1);
     }

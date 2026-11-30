@@ -33,6 +33,15 @@ uniform float absorption = 0.11;
 uniform float significant_height = 1.0;
 uniform float ocean_time = 0.0;
 uniform float amplitude_scale = 1.0;
+// FFT sea (D27, Game/src/Water/OceanFft.cs): three cascades, per layer disp = (λDx, Dy, λDz, foam),
+// deriv = (dDy/dx, dDy/dz, λdDx/dx, λdDz/dz); offsets = the world origin modulo each tile (world-anchored waves)
+uniform bool fft_on = false;
+uniform sampler2DArray fft_disp : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray fft_deriv : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 fft_size = vec3(480.0, 59.0, 7.9);
+uniform vec3 fft_offset_x;
+uniform vec3 fft_offset_z;
+const vec3 FFT_LONGEST = vec3(480.0, 12.0, 1.6);   // longest wave each cascade carries
 uniform vec2 grid_spacing = vec2(0.029, 17.2);   // mesh vertex spacing ≈ x·(distance + y), from Ocean.cs   // weather, without rebuilding the waves (CPU: OceanWaves.AmplitudeScale)
 global uniform float world_rain;
 global uniform vec2 world_wind;       // m/s, the direction the wind blows towards
@@ -43,6 +52,14 @@ varying float v_crest;
 varying float v_jacobian;
 varying vec3 v_pos;            // displaced position, engine-local world space
 varying float v_fade_short;
+varying vec2 v_rest;           // undisplaced x/z (FFT textures are looked up there)
+varying vec3 v_amp;            // FFT cascade weights from the water depth
+
+vec3 fft_uv(vec2 p, int c) {
+	vec2 off = c == 0 ? vec2(fft_offset_x.x, fft_offset_z.x) : (c == 1 ? vec2(fft_offset_x.y, fft_offset_z.y) : vec2(fft_offset_x.z, fft_offset_z.z));
+	float size = c == 0 ? fft_size.x : (c == 1 ? fft_size.y : fft_size.z);
+	return vec3((p + off) / size + 0.5 / 256.0, float(c));
+}
 
 float water_depth(vec2 xz) {
 	vec2 uv = (xz - field_origin) / field_size;
@@ -60,7 +77,23 @@ void vertex() {
 	float spacing = grid_spacing.x * (max(rel.x, rel.y) + grid_spacing.y);   // this mesh's vertex spacing here
 	vec3 d = vec3(0.0);
 	float jxx = 1.0, jzz = 1.0, jxz = 0.0;
-	for (int i = 0; i < WAVES; i++) {
+	// FFT sea: big waves die toward the shore; each cascade fades once its longest waves are only a few vertices long
+	vec3 amp = vec3(smoothstep(0.5, 14.0, depth), smoothstep(0.2, 3.0, depth), smoothstep(0.05, 1.0, depth));
+	v_amp = amp;
+	v_rest = p.xz;
+	if (fft_on) {
+		float min_l = 5.0 * spacing;
+		vec3 g = amp * vec3(1.0, smoothstep(FFT_LONGEST.y * 1.2, FFT_LONGEST.y * 0.5, min_l), smoothstep(FFT_LONGEST.z * 1.2, FFT_LONGEST.z * 0.5, min_l));
+		for (int c = 0; c < 3; c++) {
+			if (g[c] <= 0.0) continue;
+			float lod = log2(max(spacing * 256.0 / fft_size[c], 1.0));
+			vec3 uv = fft_uv(p.xz, c);
+			d += textureLod(fft_disp, uv, lod).xyz * g[c];
+			vec4 dv = textureLod(fft_deriv, uv, lod) * g[c];
+			jxx += dv.z; jzz += dv.w;
+		}
+	}
+	for (int i = 0; i < (fft_on ? 0 : WAVES); i++) {
 		vec4 g = wave_geom[i];
 		float wavelength = 6.2831853 / g.z;
 		float lod = smoothstep(2.5 * spacing, 5.0 * spacing, wavelength);   // don't put waves the mesh can't carry
@@ -91,7 +124,18 @@ void fragment() {
 
 	// analytic Gerstner normal at this pixel; waves shorter than ~3 pixels are dropped (they'd only shimmer)
 	vec3 n = vec3(0.0, 1.0, 0.0);
-	for (int i = 0; i < WAVES; i++) {
+	float fft_foam = 0.0;
+	if (fft_on) {
+		// slopes of the displaced surface from all three cascades (the texture unit picks the mip: no shimmer far away)
+		vec4 dv = vec4(0.0);
+		for (int c = 0; c < 3; c++) {
+			vec3 uv = fft_uv(v_rest, c);
+			dv += texture(fft_deriv, uv) * v_amp[c];
+			fft_foam = max(fft_foam, texture(fft_disp, uv).w * v_amp[c] * (c == 2 ? 0.5 : 1.0));
+		}
+		n = vec3(-dv.x / max(1.0 + dv.z, 0.25), 1.0, -dv.y / max(1.0 + dv.w, 0.25));
+	}
+	for (int i = 0; i < (fft_on ? 0 : WAVES); i++) {
 		vec4 g = wave_geom[i];
 		float wavelength = 6.2831853 / g.z;
 		float lod = smoothstep(2.5 * footprint, 6.0 * footprint, wavelength);
@@ -108,7 +152,7 @@ void fragment() {
 	vec2 wuv = mod(xz + vec2(1000.0), 4096.0);
 	vec3 r1 = texture(ripples, wuv / 9.0 + vec2(ocean_time * 0.021, ocean_time * 0.013)).xyz * 2.0 - 1.0;
 	vec3 r2 = texture(ripples, wuv / 23.0 - vec2(ocean_time * 0.011, -ocean_time * 0.017)).xyz * 2.0 - 1.0;
-	vec2 ripple = (r1.xy + r2.xy) * (0.09 + 0.12 * world_rain) * mix(0.25, 1.0, v_fade_short);
+	vec2 ripple = (r1.xy + r2.xy) * ((fft_on ? 0.035 : 0.09) + 0.12 * world_rain) * mix(0.25, 1.0, v_fade_short);
 	// a fine, fast layer near the camera: thousands of tiny facets that catch the sun = sparkle (D26)
 	vec3 r3 = texture(ripples, wuv / 3.1 + vec2(ocean_time * 0.047, -ocean_time * 0.029)).xyz * 2.0 - 1.0;
 	ripple += r3.xy * 0.08 * v_fade_short * look_water;
@@ -154,6 +198,11 @@ void fragment() {
 		vec2 wf = vec2(dot(xz, wdir), dot(xz, vec2(-wdir.y, wdir.x)));
 		float streak = texture(foam_noise, vec2(wf.x / 22.0 - ocean_time * 0.025, wf.y / 4.0)).r;
 		float blob = texture(foam_noise, xz / 4.0 + ocean_time * vec2(0.011, 0.007)).r;
+		if (fft_on) {
+			// FFT foam field (D27): born solid where a crest folds, then thinning into broken lace as it fades
+			float f = fft_foam;
+			crest = smoothstep(0.18, 0.6, f * (0.45 + 0.7 * blob + 0.35 * streak)) * smoothstep(0.03, 0.2, f);
+		} else {
 		float cap = smoothstep(0.9, 0.45, v_jacobian) * smoothstep(0.1 * hs, 0.45 * hs, v_crest);
 		float trail = smoothstep(1.05, 0.7, v_jacobian) * streak * 0.5;
 		float windy = smoothstep(2.5, 10.0, wspeed);
@@ -163,8 +212,9 @@ void fragment() {
 		// lace: the small chop's own crests fold too: thin, broken foam lines, much lighter than a whitecap
 		float lace = smoothstep(0.85, 0.55, v_jacobian) * (1.0 - smoothstep(0.0, 0.5, cap));
 		crest += lace * windy * windy * 0.55 * smoothstep(0.35, 0.7, blob * 0.7 + streak * 0.4);
+		}
 	} else {
-		crest = smoothstep(0.55, 0.15, v_jacobian) * smoothstep(0.0, 0.4 * significant_height, v_crest);
+		crest = fft_on ? fft_foam : smoothstep(0.55, 0.15, v_jacobian) * smoothstep(0.0, 0.4 * significant_height, v_crest);
 	}
 	float foam = clamp(shore * smoothstep(0.35, 0.75, fnoise + 0.25 * shore) + crest, 0.0, 1.0);
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using JustBad.Core.Terrain;
@@ -31,6 +32,8 @@ public partial class Ocean : Node3D
     private MeshInstance3D _mesh = null!;
     private ShaderMaterial _material = null!;
     private OceanWaves _waves = null!;
+    private OceanFft? _fft;                  // the FFT sea (D27); null without compute shaders → Gerstner fallback
+    private double _windAngle = 0.6;
     private double _time;
     private readonly float[] _phases = new float[OceanWaves.Count];
 
@@ -66,7 +69,16 @@ public partial class Ocean : Node3D
         _mesh = new MeshInstance3D { Name = "OceanSurface", Mesh = BuildGrid(), MaterialOverride = _material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_mesh);
         SetConditions(new SeaConditions(0.6, 0.85));
-        SetSeaState(0.35);
+        // --gerstner-sea: the fallback sea, for A/B comparisons and benchmarks
+        _fft = OS.GetCmdlineUserArgs().Contains("--gerstner-sea") ? null : OceanFft.Create();
+        if (_fft is not null)
+        {
+            _material.SetShaderParameter("fft_on", true);
+            _material.SetShaderParameter("fft_disp", _fft.Displacement);
+            _material.SetShaderParameter("fft_deriv", _fft.Derivatives);
+            _material.SetShaderParameter("fft_size", new Vector3((float)OceanSpectrum.Sizes[0], (float)OceanSpectrum.Sizes[1], (float)OceanSpectrum.Sizes[2]));
+        }
+        SetSeaState(0.35, _windAngle);   // (the weather sets the real one before the first frame is drawn)
     }
 
     public void SetConditions(SeaConditions c)
@@ -87,10 +99,16 @@ public partial class Ocean : Node3D
     // ------------------------------------------------------------------ queries
 
     /// <summary>Water surface height above sea level at a world point, now (waves calmed by the real depth).</summary>
-    public double SurfaceHeight(double x, double z)
+    public double SurfaceHeight(double x, double z) => SurfaceHeight(x, z, _time, Math.Max(-Ground.HeightAt(x, z), 0));
+
+    private double SurfaceHeight(double x, double z, double time, double depth)
     {
-        double depth = Math.Max(-Ground.HeightAt(x, z), 0);
-        return _waves.HeightAt(x, z, _time, depth);
+        if (_fft is { Ready: true })
+        {
+            double w = Math.Clamp((depth - 0.5) / 13.5, 0, 1);   // the shader's smoothstep(0.5, 14, depth) on the long waves
+            return _fft.Height(x, z, time) * w * w * (3 - 2 * w);
+        }
+        return _waves.HeightAt(x, z, time, depth);
     }
 
     public void AddFloater(RigidBody3D body, Vector3 size, float density = 500) => _floaters.Add(new Floater(body, size / 2, density));
@@ -110,8 +128,19 @@ public partial class Ocean : Node3D
         var cam = Camera.GlobalPosition;
         _mesh.GlobalPosition = new Vector3(Mathf.Snapped(cam.X, 8f), 0, Mathf.Snapped(cam.Z, 8f));
 
-        _waves.GpuPhases(_time, _origin.Origin.X, _origin.Origin.Z, _phases);
-        _material.SetShaderParameter("wave_phase", _phases);
+        if (_fft is not null)
+        {
+            _fft.Update(_time);
+            var ox = new Vector3(); var oz = new Vector3();
+            for (int c = 0; c < 3; c++) { var (x, z) = OceanSpectrum.TileOffset(c, _origin.Origin.X, _origin.Origin.Z); ox[c] = (float)x; oz[c] = (float)z; }
+            _material.SetShaderParameter("fft_offset_x", ox);
+            _material.SetShaderParameter("fft_offset_z", oz);
+        }
+        else
+        {
+            _waves.GpuPhases(_time, _origin.Origin.X, _origin.Origin.Z, _phases);
+            _material.SetShaderParameter("wave_phase", _phases);
+        }
         _material.SetShaderParameter("ocean_time", (float)(_time % 10_000));
 
         UpdateDepthField();
@@ -165,9 +194,18 @@ public partial class Ocean : Node3D
         CameraUnderwater = w.Y < SurfaceHeight(w.X, w.Z) - 0.05;   // Atmosphere switches the fog
     }
 
-    /// <summary>Weather input: scales the wave heights smoothly (no rebuild, no pop).</summary>
-    public void SetSeaState(double seaState)
+    /// <summary>Weather input: sea state and the heading the wind blows towards. FFT sea: rebuilt on a worker thread
+    /// and faded in; Gerstner fallback: the wave heights are scaled smoothly (no rebuild, no pop).</summary>
+    public void SetSeaState(double seaState, double windAngle = double.NaN)
     {
+        if (!double.IsNaN(windAngle)) _windAngle = windAngle;
+        if (_fft is not null)
+        {
+            _fft.Configure(seaState, _windAngle);
+            _material.SetShaderParameter("significant_height", (float)new SeaConditions(0, _fft.Ready ? _fft.SeaState : seaState).SignificantHeight);
+            _material.SetShaderParameter("amplitude_scale", 1f);
+            return;
+        }
         const double reference = 0.85;   // the wave set is built for this; scaling stays within its fold budget
         double scale = new SeaConditions(0, seaState).SignificantHeight / new SeaConditions(0, reference).SignificantHeight;
         scale = Math.Clamp(scale, 0.05, 1.15);
@@ -176,7 +214,13 @@ public partial class Ocean : Node3D
         _material.SetShaderParameter("amplitude_scale", (float)scale);
     }
 
-    public double SignificantHeight => _waves.Conditions.SignificantHeight * _waves.AmplitudeScale;
+    public double SignificantHeight => _fft is { Ready: true } ? new SeaConditions(0, _fft.SeaState).SignificantHeight
+        : _waves.Conditions.SignificantHeight * _waves.AmplitudeScale;
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationPredelete) { _fft?.Dispose(); _fft = null; }
+    }
 
     // ------------------------------------------------------------------ buoyancy
 
@@ -199,12 +243,18 @@ public partial class Ocean : Node3D
             var local = c * f.HalfExtents;
             var p = xf * local;
             var w = _origin.ToWorld(p);
-            double water = SurfaceHeight(w.X, w.Z);
+            double depth = Math.Max(-Ground.HeightAt(w.X, w.Z), 0);
+            double water = SurfaceHeight(w.X, w.Z, _time, depth);
             float sub = Mathf.Clamp((float)(water - w.Y) / height + 0.5f, 0, 1);
             if (sub <= 0) continue;
+            // drag acts on the velocity relative to the water: the surface's own rise and fall (dη/dt) moves the
+            // water with it, so a floater rides big waves instead of being held back by them (D27)
+            float rise = (float)((SurfaceHeight(w.X, w.Z, _time + 0.05, depth) - water) / 0.05);
             var offset = p - xf.Origin;
-            var vel = b.LinearVelocity + b.AngularVelocity.Cross(offset);
-            var force = Vector3.Up * perPoint * sub - vel * (b.Mass / Corners.Length) * 1.2f * sub;   // lift + water drag
+            var vel = b.LinearVelocity + b.AngularVelocity.Cross(offset) - Vector3.Up * rise;
+            // lift + water drag; the drag is about half-critical for a bobbing crate (radiation damping and added
+            // mass of a real box): at 1.2/s a crate resonated with the chop and bounced clear of the surface
+            var force = Vector3.Up * perPoint * sub - vel * (b.Mass / Corners.Length) * 4.0f * sub;
             b.ApplyForce(force, offset);
         }
     }

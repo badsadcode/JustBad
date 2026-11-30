@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cgjqvdi035c4x"
+path="res://.godot/imported/ocean_spectrum.glsl-7e5ee127234c0341efdc2f28a3ce1fbd.res"
+
+[deps]
+
+source_file="res://shaders/ocean_fft/ocean_spectrum.glsl"
+dest_files=["res://.godot/imported/ocean_spectrum.glsl-7e5ee127234c0341efdc2f28a3ce1fbd.res"]
+
+[params]
+

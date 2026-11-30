@@ -177,7 +177,7 @@ public partial class Atmosphere : Node
         RenderingServer.GlobalShaderParameterSet("world_rain", (float)w.Rain);
         RenderingServer.GlobalShaderParameterSet("world_wind",
             new Vector2((float)Math.Cos(w.WindDirection), (float)Math.Sin(w.WindDirection)) * (float)w.WindSpeed);
-        Ocean.Instance?.SetSeaState(w.SeaState);
+        Ocean.Instance?.SetSeaState(w.SeaState, w.WindDirection);
 
         UpdateRain(w);
     }
