@@ -11,7 +11,7 @@
 | **Surfaces** | Pixel-art terrain set, anti-aliased sampling | ✅ batch 1 (D22) |
 | | Pixel-safe anti-tiling (no visible 4 m rhythm) | ✅ part 1 (F7) |
 | | Regional palette pull (optional slider) | later, if Tom wants it |
-| **Light** | Cloud shadows sweeping over land and sea (same clouds as the sky) | part 1 |
+| **Light** | Cloud shadows sweeping over land and sea (same clouds as the sky) | ✅ part 1 (F5) |
 | | Colour grading (contrast/saturation per time of day), glow tuning | ✅ part 1 (F8) |
 | | God rays: volumetric fog lit through cloud gaps and, later, trees | part 2 |
 | | GI choice (SSIL now; SDFGI only if it survives floating-origin rebases) | part 2 |
