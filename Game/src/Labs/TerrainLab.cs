@@ -37,6 +37,8 @@ public partial class TerrainLab : Node3D
         new("Open sea, looking at the Keys",         41.0, 62.6, 5, 44.3, 59.4, 2),
         new("Underwater off the Keys",               41.0, 62.6, -3, 42.0, 61.9, -6),
         new("Shallow lagoon, Saint Orlan reef",      52.19, 48.05, 5, 52.19, 48.025, -3),
+        new("On the beach, looking out to sea",      52.19, 47.828, 0, 52.19, 48.4, 0),
+        new("High over the open sea",                38.0, 64.0, 2000, 41.5, 61.0, 0),
     };
 
     private OriginService _origin = null!;
@@ -317,7 +319,16 @@ public partial class TerrainLab : Node3D
         GD.Print(FormattableString.Invariant(
             $"JUSTBAD_OCEAN_FLOAT crates={_crates.Count} floating={floating} worst_mean_offset_m={worstMean:0.00} worst_offset_m={worstMax:0.00} sea_hs_m={hs:0.00} RESULT={(pass ? "PASS" : "FAIL")}"));
         _floatTest = false;
-        GetTree().Quit(pass ? 0 : 1);
+        var fft = _ocean.Fft;
+        if (fft is null) { GetTree().Quit(pass ? 0 : 1); return; }
+        // on the FFT sea, also report how much of each cascade is foam (tuning aid: a sea that is mostly foam reads
+        // as grey mottling from the air)
+        fft.MeasureFoam(0.2f, cover => Callable.From(() =>
+        {
+            GD.Print(FormattableString.Invariant(
+                $"JUSTBAD_OCEAN_FOAM sea_state={fft.SeaState:0.00} cover_over_0.2 c0={cover[0]:P1} c1={cover[1]:P1} c2={cover[2]:P1}"));
+            GetTree().Quit(pass ? 0 : 1);
+        }).CallDeferred());
     }
 
     private void StartCollisionTest()

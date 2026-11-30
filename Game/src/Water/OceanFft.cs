@@ -182,6 +182,36 @@ public sealed class OceanFft : IDisposable
 
     // ------------------------------------------------------------------ per frame
 
+    /// <summary>
+    /// Lab diagnostics: for each cascade, the share of the foam field above <paramref name="level"/>. Reads the
+    /// texture back from the GPU (slow: labs only); <paramref name="done"/> runs on the render thread.
+    /// </summary>
+    public void MeasureFoam(float level, Action<double[]> done) =>
+        RenderingServer.CallOnRenderThread(Callable.From(() =>
+        {
+            var field = _flip ? _foamB : _foamA;   // the one the last frame wrote
+            var cover = new double[3];
+            for (uint c = 0; c < 3; c++)
+            {
+                var texels = MemoryMarshal.Cast<byte, Half>(_rd.TextureGetData(field, c));
+                int n = 0;
+                foreach (var h in texels) if ((float)h > level) n++;
+                cover[c] = n / (double)texels.Length;
+            }
+            done(cover);
+        }));
+
+    /// <summary>
+    /// Jacobian below which foam is born. Our seas are choppier than Thornwake's (which used 0.55 everywhere), so the
+    /// threshold drops as the sea builds; otherwise a storm is 60–80% foam and reads as grey mottling from the air.
+    /// Measured with the float test's JUSTBAD_OCEAN_FOAM line (share of the 59 m cascade over 0.2): fair ≈ 1%,
+    /// overcast ≈ 3%, storm ≈ 15% (D28).
+    /// </summary>
+    public static float FoamThreshold(double seaState) => (float)Math.Clamp(0.675 - 0.45 * seaState, 0.2, 0.55);
+
+    /// <summary>Foam fades by this much per second (e-folding: ~2 s).</summary>
+    private const float FoamFade = 0.5f;
+
     /// <summary>Advances the sea to the ocean clock (call once per frame).</summary>
     public void Update(double oceanTime)
     {
@@ -192,12 +222,13 @@ public sealed class OceanFft : IDisposable
         _lastTime = oceanTime;
         _blend = Math.Min(1, _blend + dt / BlendSeconds);
         float blend = (float)_blend, chop = (float)_sea.Choppiness, t = (float)OceanSpectrum.Loop(oceanTime);
+        float foamAt = FoamThreshold(_sea.SeaState);
         var upload = _pendingUpload;
         _pendingUpload = null;
-        RenderingServer.CallOnRenderThread(Callable.From(() => Run(upload, t, dt, chop, blend)));
+        RenderingServer.CallOnRenderThread(Callable.From(() => Run(upload, t, dt, chop, blend, foamAt)));
     }
 
-    private void Run(float[]? h0, float t, float dt, float chop, float blend)
+    private void Run(float[]? h0, float t, float dt, float chop, float blend, float foamAt)
     {
         if (h0 is not null)
         {
@@ -224,9 +255,9 @@ public sealed class OceanFft : IDisposable
         _rd.ComputeListBindComputePipeline(list, _assemblePipe);
         _rd.ComputeListBindUniformSet(list, _flip ? _assembleSet2 : _assembleSet, 0);
         _flip = !_flip;
-        // foam born where the Jacobian drops below 0.55 (pinching toward a fold), fading over a few seconds, in place;
-        // the ripples' cascade makes less of it
-        Push(list, chop, chop, chop * 0.9f, dt, 0.55f, 0, 0.3f, N, 1.6f, 1.6f, 0.8f, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        // foam born where the Jacobian drops below the threshold (pinching toward a fold), fading over a few seconds,
+        // in place; the ripples' cascade makes less of it
+        Push(list, chop, chop, chop * 0.9f, dt, foamAt, 0, FoamFade, N, 1.6f, 1.6f, 0.8f, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         _rd.ComputeListDispatch(list, N / 16, N / 16, 3);
         _rd.ComputeListAddBarrier(list);
         _rd.ComputeListBindComputePipeline(list, _mipPipe);

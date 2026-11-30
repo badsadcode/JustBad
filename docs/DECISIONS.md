@@ -252,3 +252,16 @@ velocity relative to the surface's rise and fall, at ~half-critical. The float t
 offset < 0.35 m, never more than a wave height away) instead of one instant, and runs twice in the gate: headless
 (Gerstner) and windowed (FFT). Crates on the FFT sea: mean offset 0.10 m.
 Cost: none measurable — fast benchmark flight 1080p 220.8 fps FFT vs 220.2 fps Gerstner (+21 MB VRAM).
+
+## D28 — FFT sea checked at the shore and from the air; foam threshold follows the sea state (2026-11-30)
+Captured every TerrainLab viewpoint in fair weather and in a storm, plus two new ones: "On the beach, looking out to sea"
+(Saint Orlan lagoon, standing on the sand) and "High over the open sea" (2 km up). Shore: water meets sand cleanly,
+the shore foam line holds, shallow water calms as designed (cascades fade with depth); no surf yet (part 3). Air: no
+visible repeat of the 480 m tile even from 2 km. The bug: foam. Thornwake births foam where the Jacobian drops below
+0.55, but our seas are much choppier (0.9 + 0.6·s), so in steady state a storm was 79% foam on the 59 m cascade
+(60% on the 7.9 m one) and the averaged mip levels painted the whole sea grey-white from the air; fair days were 7%
+(white speckle). The first captures after start-up looked fine only because the foam field had not filled yet.
+Now `OceanFft.FoamThreshold(s) = clamp(0.675 − 0.45·s, 0.2, 0.55)` and foam fades at 0.5/s (was 0.3). The float
+test now also prints `JUSTBAD_OCEAN_FOAM` on the FFT sea (share of each cascade's foam over 0.2, read back from the
+GPU): clear 0.2%, fair 1.3%, rain 5.2%, storm 13.9% on the 59 m cascade. Noted, not fixed: the world ends in a hard
+straight line at the 64 km map edge (visible from high up: no seabed falloff beyond it).

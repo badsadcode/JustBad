@@ -35,6 +35,9 @@ public partial class Ocean : Node3D
     private OceanFft? _fft;                  // the FFT sea (D27); null without compute shaders → Gerstner fallback
     private double _windAngle = 0.6;
     private double _time;
+
+    /// <summary>The FFT sea, or null on the Gerstner fallback (labs read its foam statistics).</summary>
+    public OceanFft? Fft => _fft;
     private readonly float[] _phases = new float[OceanWaves.Count];
 
     private WorldPos _fieldCorner = new(double.NaN, 0, double.NaN);
