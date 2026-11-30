@@ -1,0 +1,76 @@
+{
+  "slices": [
+    {
+      "id": "terrain_sand",
+      "metres": 4,
+      "average_srgb": [
+        0.9098,
+        0.7176,
+        0.4314
+      ]
+    },
+    {
+      "id": "terrain_grass",
+      "metres": 4,
+      "average_srgb": [
+        0.3333,
+        0.6392,
+        0.1725
+      ]
+    },
+    {
+      "id": "terrain_jungle",
+      "metres": 4,
+      "average_srgb": [
+        0.2824,
+        0.2627,
+        0.102
+      ]
+    },
+    {
+      "id": "terrain_rock",
+      "metres": 8,
+      "average_srgb": [
+        0.3686,
+        0.3804,
+        0.4314
+      ]
+    },
+    {
+      "id": "terrain_laterite",
+      "metres": 4,
+      "average_srgb": [
+        0.651,
+        0.2039,
+        0.1137
+      ]
+    },
+    {
+      "id": "terrain_ash",
+      "metres": 4,
+      "average_srgb": [
+        0.2392,
+        0.1765,
+        0.2157
+      ]
+    },
+    {
+      "id": "terrain_fields",
+      "metres": 8,
+      "average_srgb": [
+        0.3529,
+        0.2784,
+        0.1255
+      ]
+    },
+    {
+      "id": "terrain_seabed",
+      "metres": 4,
+      "average_srgb": [
+        0.7882,
+        0.7804,
+        0.5294
+      ]
+    }
+  ]
+}

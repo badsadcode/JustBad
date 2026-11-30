@@ -150,6 +150,7 @@ public partial class TerrainLab : Node3D
         var args = OS.GetCmdlineUserArgs();
         string? time = args.FirstOrDefault(x => x.StartsWith("--time="))?["--time=".Length..];
         if (time is not null) _atmosphere.GameHours = double.Parse(time, System.Globalization.CultureInfo.InvariantCulture);
+        if (args.Contains("--photo")) TerrainPalette.SetPixelMode(false);
         string? weather = args.FirstOrDefault(x => x.StartsWith("--weather="))?["--weather=".Length..];
         if (weather is not null) _atmosphere.Weather.Forced = Enum.Parse<Core.Sky.WeatherKind>(weather, true);
         if (_captureDir is not null || time is not null) _atmosphere.ClockPaused = true;   // stills: freeze the sun
@@ -198,6 +199,7 @@ public partial class TerrainLab : Node3D
                 : w.Forced == Core.Sky.WeatherKind.Storm ? null : w.Forced + 1;
         }
         if (k.Keycode == Key.F2) GraphicsSettings.Cycle(_atmosphere);
+        if (k.Keycode == Key.F4) TerrainPalette.SetPixelMode(!TerrainPalette.PixelMode);
         if (k.Keycode == Key.X) { foreach (var c in _crates) if (IsInstanceValid(c)) c.QueueFree(); _crates.Clear(); }
         if (k.Keycode == Key.Escape) GetTree().ChangeSceneToFile("res://scenes/Boot.tscn");
     }
@@ -363,7 +365,7 @@ public partial class TerrainLab : Node3D
             $"surface {Ground.SurfaceAt(w.X, w.Z)}   speed {_camera.Speed:0} m/s   tiles {_terrain?.TileCount} (+{_terrain?.PendingCount} building)   collision {_collision.TileCount} (+{_collision.BuildingCount})   crates {_crates.Count} ({_collision.FrozenCount} waiting for ground)\n" +
             $"origin {_origin.Origin} rebases {_origin.RebaseCount}   fps {Engine.GetFramesPerSecond():0}   [C] crate  [V] car-sized block  [B] floating crate  [X] clear\n" +
             $"{Clock()}   weather {_atmosphere.Current.Kind}{(_atmosphere.Weather.Forced is null ? " (natural)" : " (forced)")}  cloud {_atmosphere.Current.CloudCover:0.00} rain {_atmosphere.Current.Rain:0.00} wet {_atmosphere.Current.Wetness:0.00} wind {_atmosphere.Current.WindSpeed:0} m/s   sea Hs {_ocean?.SignificantHeight:0.0} m{(_ocean?.CameraUnderwater == true ? "   UNDERWATER" : "")}\n" +
-            $"[T]/[Shift+T] hour  [P] pause clock  [Y] weather  [F2] graphics: {GraphicsSettings.Current.Name}";
+            $"[T]/[Shift+T] hour  [P] pause clock  [Y] weather  [F2] graphics: {GraphicsSettings.Current.Name}  [F4] textures: {(TerrainPalette.PixelMode ? "pixel art" : "photo")}";
     }
 
     private string Clock()

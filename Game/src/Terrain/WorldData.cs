@@ -52,9 +52,24 @@ public static class TerrainPalette
     private static readonly float[] NormalStrength = { 0.6f, 0.8f, 0.9f, 1.0f, 0.7f, 0.8f, 0.7f, 0.5f };
 
     private static ShaderMaterial? _material;
+    private static readonly System.Collections.Generic.List<ShaderMaterial> _copies = new();
 
     /// <summary>The shared terrain material (one instance for all tiles).</summary>
     public static ShaderMaterial Material => _material ??= Build();
+
+    /// <summary>Pixel-art set (default, D22) or the CC0 photo set. Applies to every terrain material.</summary>
+    public static bool PixelMode { get; private set; } = true;
+
+    /// <summary>Materials duplicated from <see cref="Material"/> (e.g. the far mesh) that must follow mode changes.</summary>
+    public static void Register(ShaderMaterial copy) { _copies.Add(copy); Apply(copy); }
+
+    public static void SetPixelMode(bool on)
+    {
+        PixelMode = on;
+        Apply(Material);
+        _copies.RemoveAll(m => !GodotObject.IsInstanceValid(m));
+        foreach (var m in _copies) Apply(m);
+    }
 
     private static ShaderMaterial Build()
     {
@@ -66,9 +81,26 @@ public static class TerrainPalette
         var detail = new NoiseTexture2D { Width = 512, Height = 512, Seamless = true, GenerateMipmaps = true, Noise = noise, Normalize = true };
         var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/terrain.gdshader") };
         m.SetShaderParameter("detail", detail);
-        m.SetShaderParameter("albedo_rough", GD.Load<CompressedTexture2DArray>("res://assets/textures/terrain/terrain_albedo_rough.webp"));
-        m.SetShaderParameter("normals", GD.Load<CompressedTexture2DArray>("res://assets/textures/terrain/terrain_normal.webp"));
+        Apply(m);
+        return m;
+    }
 
+    private sealed record TextureSet(Texture Albedo, Texture Normals, Vector3[] Tint, float[] Scale, float[] NormalStrength, bool Pixel);
+    private static TextureSet? _photo, _pixel;
+
+    private static void Apply(ShaderMaterial m)
+    {
+        var set = PixelMode ? (_pixel ??= LoadPixel()) : (_photo ??= LoadPhoto());
+        m.SetShaderParameter("albedo_rough", set.Albedo);
+        m.SetShaderParameter("normals", set.Normals);
+        m.SetShaderParameter("tint", set.Tint);
+        m.SetShaderParameter("tex_scale", set.Scale);
+        m.SetShaderParameter("normal_strength", set.NormalStrength);
+        m.SetShaderParameter("pixel_mode", set.Pixel);
+    }
+
+    private static TextureSet LoadPhoto()
+    {
         // tint each photo so its average colour becomes the palette colour (in linear light)
         var json = Json.ParseString(FileAccess.GetFileAsString("res://assets/textures/terrain/terrain_textures.json")).AsGodotDictionary();
         var avg = json["average_srgb"].AsGodotArray();
@@ -80,10 +112,25 @@ public static class TerrainPalette
             var want = Albedo[i].SrgbToLinear();
             tint[i] = new Vector3(want.R / Math.Max(photo.R, 0.02f), want.G / Math.Max(photo.G, 0.02f), want.B / Math.Max(photo.B, 0.02f));
         }
-        m.SetShaderParameter("tint", tint);
-        m.SetShaderParameter("tex_scale", TexScale);
-        m.SetShaderParameter("normal_strength", NormalStrength);
-        return m;
+        return new TextureSet(
+            GD.Load<CompressedTexture2DArray>("res://assets/textures/terrain/terrain_albedo_rough.webp"),
+            GD.Load<CompressedTexture2DArray>("res://assets/textures/terrain/terrain_normal.webp"),
+            tint, TexScale, NormalStrength, false);
+    }
+
+    private static TextureSet LoadPixel()
+    {
+        // the pixel set is authored in final colours (no tint); each slice covers its own metres (4 or 8, at 32 px/m)
+        var json = Json.ParseString(FileAccess.GetFileAsString("res://assets/textures/pixel/terrain_pixel.json")).AsGodotDictionary();
+        var slices = json["slices"].AsGodotArray();
+        var scale = new float[slices.Count];
+        for (int i = 0; i < scale.Length; i++) scale[i] = (float)slices[i].AsGodotDictionary()["metres"].AsDouble();
+        var tint = Enumerable.Repeat(Vector3.One, scale.Length).ToArray();
+        var normalStrength = Enumerable.Repeat(0.9f, scale.Length).ToArray();
+        return new TextureSet(
+            GD.Load<CompressedTexture2DArray>("res://assets/textures/pixel/terrain_pixel_albedo_rough.png"),
+            GD.Load<CompressedTexture2DArray>("res://assets/textures/pixel/terrain_pixel_normal.png"),
+            tint, scale, normalStrength, true);
     }
 
     /// <summary>Flat colour for maps (overview): weighted surface albedo.</summary>

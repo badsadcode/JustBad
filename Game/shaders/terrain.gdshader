@@ -4,6 +4,10 @@
 // tools/textures/pack_terrain.py): colour + roughness, and normals. Every slice is tinted to the palette colour, so
 // regions keep their identity whatever the photo. Anti-tiling: two scales per slice and macro variation. Rock is
 // projected from the side on steep slopes (triplanar), so cliffs don't smear.
+// Two texture sets (D22): the CC0 photos, and the pixel-art set (docs/art/PIXEL_TEXTURE_SPEC.md) sampled with
+// anti-aliased pixel filtering: crisp square texels up close, a clean blend within one screen pixel of each texel edge,
+// normal mip-mapping in the distance, so nothing shimmers at 300 m/s. Derivatives are taken once, outside the
+// per-surface loop (derivatives inside divergent branches are undefined).
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
@@ -17,6 +21,8 @@ uniform vec3 tint[8];            // linear multiplier: palette colour / photo's 
 uniform float tex_scale[8];      // metres per texture repeat
 uniform float normal_strength[8];
 uniform float blend_sharpness = 5.0;
+uniform bool pixel_mode = false;
+uniform float texels = 256.0;     // slice width in texels (pixel set)
 // far horizon mesh only: no terrain inside this circle (local x/z), the detailed tiles are there (D21)
 uniform vec2 hole_center = vec2(0.0);
 uniform float hole_radius = -1.0;
@@ -45,9 +51,21 @@ void vertex() {
 // keep texture coordinates small: world positions reach 64 km, floats would lose texel precision
 vec2 wrap(vec2 p) { return mod(p, 2048.0); }
 
-vec4 sample_slice(vec2 p, int i) {
-	vec4 a = texture(albedo_rough, vec3(wrap(p) / tex_scale[i], float(i)));
-	vec4 b = texture(albedo_rough, vec3(wrap(p * 0.27 + vec2(13.7, 71.3)) / tex_scale[i], float(i)));
+// one texture lookup; `coord` in repeats, (dx, dy) its screen derivatives (computed outside any branch)
+vec4 lookup(sampler2DArray tex, vec2 coord, vec2 dx, vec2 dy, float layer) {
+	if (!pixel_mode) return textureGrad(tex, vec3(coord, layer), dx, dy);
+	vec2 t = coord * texels;
+	vec2 seam = floor(t + 0.5);
+	vec2 width = max((abs(dx) + abs(dy)) * texels, vec2(1e-4));
+	t = seam + clamp((t - seam) / width, -0.5, 0.5);
+	return textureGrad(tex, vec3(t / texels, layer), dx, dy);
+}
+
+vec4 sample_slice(vec2 p, vec2 dpx, vec2 dpy, int i) {
+	float s = tex_scale[i];
+	vec4 a = lookup(albedo_rough, wrap(p) / s, dpx / s, dpy / s, float(i));
+	if (pixel_mode) return a;   // pixel art: one clean grid, no second scale on top
+	vec4 b = lookup(albedo_rough, wrap(p * 0.27 + vec2(13.7, 71.3)) / s, dpx * 0.27 / s, dpy * 0.27 / s, float(i));
 	return mix(a, b, 0.4);
 }
 
@@ -55,6 +73,9 @@ void fragment() {
 	vec2 p = world_pos.xz;
 	vec3 wn = normalize(world_normal);
 	float macro = texture(detail, wrap(p * 0.25 + vec2(17.0, -44.0)) / 197.0).r;
+	vec2 dpx = dFdx(p), dpy = dFdy(p);
+	vec2 dzyx = dFdx(world_pos.zy), dzyy = dFdy(world_pos.zy);
+	vec2 dxyx = dFdx(world_pos.xy), dxyy = dFdy(world_pos.xy);
 
 	float wt[8] = float[8](w0.r, w0.g, w0.b, w0.a, w1.r, w1.g, w1.b, w1.a);
 	vec4 smp[8];
@@ -64,12 +85,13 @@ void fragment() {
 		if (i == 3) {
 			// rock: triplanar so steep faces get texture, not smears
 			vec3 bw = pow(abs(wn), vec3(4.0)); bw /= bw.x + bw.y + bw.z;
-			vec4 tx = texture(albedo_rough, vec3(wrap(world_pos.zy) / tex_scale[i], 3.0));
-			vec4 ty = sample_slice(p, i);
-			vec4 tz = texture(albedo_rough, vec3(wrap(world_pos.xy) / tex_scale[i], 3.0));
+			float s = tex_scale[i];
+			vec4 tx = lookup(albedo_rough, wrap(world_pos.zy) / s, dzyx / s, dzyy / s, 3.0);
+			vec4 ty = sample_slice(p, dpx, dpy, i);
+			vec4 tz = lookup(albedo_rough, wrap(world_pos.xy) / s, dxyx / s, dxyy / s, 3.0);
 			smp[i] = tx * bw.x + ty * bw.y + tz * bw.z;
 		} else {
-			smp[i] = sample_slice(p, i);
+			smp[i] = sample_slice(p, dpx, dpy, i);
 		}
 		// height-based blend: brighter (higher) detail wins at borders
 		float h = dot(smp[i].rgb, vec3(0.33));
@@ -87,10 +109,10 @@ void fragment() {
 		float w = wt[i] / max(sum, 1e-4);
 		col += smp[i].rgb * tint[i] * w;
 		rough += smp[i].a * w;
-		vec3 n = texture(normals, vec3(wrap(p) / tex_scale[i], float(i))).xyz * 2.0 - 1.0;
+		vec3 n = lookup(normals, wrap(p) / tex_scale[i], dpx / tex_scale[i], dpy / tex_scale[i], float(i)).xyz * 2.0 - 1.0;
 		nrm_ts += vec3(n.xy * normal_strength[i], 0.0) * w;
 	}
-	col *= 0.85 + 0.3 * macro;
+	col *= pixel_mode ? 0.92 + 0.16 * macro : 0.85 + 0.3 * macro;
 
 	// wet at the waterline, and everywhere after rain; puddles collect on flat ground (not on rock or sand)
 	float puddle_mask = smoothstep(0.55, 0.75, texture(detail, wrap(p) / 23.0).r) * smoothstep(0.985, 0.998, wn.y)

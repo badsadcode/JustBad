@@ -1,0 +1,794 @@
+[
+  {
+    "id": "terrain_sand",
+    "set": "terrain",
+    "size": 128,
+    "metres": 4,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Make a fresh seamless original variant of this approved reference albedo. Preserve the exact close-up pixel scale, bright honey and pale warm beige colours, flat square colour blocks and speckled interlocking texture of the reference. New placement of little coral grains and small shelly clumps. Flat naturalistic dry tropical beach sand only, no bands or long dark ripples. Straight-down orthographic, no perspective, shadows, highlights, gradient, text or border, no objects cut off at edges. Crisp deliberate chunky pixel art, limited palette. Square 1024x1024.",
+    "notes": "Dry honey-beige tropical beach sand, shallow broken ripples, tiny coral chips and shell grit.",
+    "palette": [
+      "#977c4e",
+      "#a58d5a",
+      "#e3a45b",
+      "#ebad5d",
+      "#ecb063",
+      "#edb468",
+      "#efb566",
+      "#f0ba6b",
+      "#f0bd6d",
+      "#f0bd71",
+      "#f0bf70",
+      "#f0c072",
+      "#f0c177",
+      "#f0c179",
+      "#f0c580",
+      "#f0d19d"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          89,
+          89
+        ],
+        "normal": [
+          44,
+          56
+        ],
+        "roughness": [
+          41,
+          38
+        ],
+        "height": [
+          58,
+          47
+        ]
+      },
+      "mean_normal": [
+        127.51,
+        127.53,
+        253.92
+      ],
+      "top_bottom_luma": [
+        188.02,
+        187.8
+      ]
+    },
+    "reference": "_source/approved_option_a/terrain_sand_albedo.png"
+  },
+  {
+    "id": "terrain_grass",
+    "set": "terrain",
+    "size": 128,
+    "metres": 4,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Original detailed close-up pixel art albedo tile. Short saturated green meadow turf, yellow-green tips, dark teal clumps, a few warm earth flecks. Broad flat top-down tufts. Tropical island. Match chunky hand-placed Option A scale: viewer feels inches from the surface, individual angular clusters legible, like 32 by 32 logical pixels enlarged nearest-neighbour. Deliberate broken stair steps, interlocking shapes, quiet resting areas. Material realism from shape and variation. Seamless, tileable square 1024x1024 orthographic top down, no perspective, flat even lighting, no shadows or highlights, no objects cut off at edges. Limited hue-shifted palette, crisp pixel clusters, no text, no border, no single-pixel noise or checkerboard. No imitation of existing games.",
+    "notes": "Short saturated green meadow turf, yellow-green tips, dark teal clumps, a few warm earth flecks. Broad flat top-down tufts.",
+    "palette": [
+      "#14754d",
+      "#1a7c47",
+      "#2a8c3b",
+      "#359a31",
+      "#429e27",
+      "#45a024",
+      "#45a327",
+      "#46a024",
+      "#4ca522",
+      "#52ac22",
+      "#58b422",
+      "#61b41d",
+      "#85cc16",
+      "#977c4e",
+      "#a58d5a",
+      "#b1d614"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          145,
+          82
+        ],
+        "normal": [
+          84,
+          57
+        ],
+        "roughness": [
+          18,
+          27
+        ],
+        "height": [
+          44,
+          43
+        ]
+      },
+      "mean_normal": [
+        127.52,
+        127.58,
+        252.36
+      ],
+      "top_bottom_luma": [
+        137.71,
+        137.11
+      ]
+    }
+  },
+  {
+    "id": "terrain_jungle",
+    "set": "terrain",
+    "size": 128,
+    "metres": 4,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Original detailed close-up pixel art albedo tile. Deep moss greens, olive-brown fallen leaf clusters and tiny roots in jungle litter. Tropical island. Match chunky hand-placed Option A scale: viewer feels inches from the surface, individual angular clusters legible, like 32 by 32 logical pixels enlarged nearest-neighbour. Deliberate broken stair steps, interlocking shapes, quiet resting areas. Material realism from shape and variation. Seamless, tileable square 1024x1024 orthographic top down, no perspective, flat even lighting, no shadows or highlights, no objects cut off at edges. Limited hue-shifted palette, crisp pixel clusters, no text, no border, no single-pixel noise or checkerboard. No imitation of existing games.",
+    "notes": "Deep moss greens, olive-brown fallen leaf clusters and tiny roots in jungle litter.",
+    "palette": [
+      "#282c14",
+      "#2b3614",
+      "#2c2714",
+      "#2d2314",
+      "#352814",
+      "#354214",
+      "#363314",
+      "#3a4c14",
+      "#425814",
+      "#443115",
+      "#466814",
+      "#59391a",
+      "#60461a",
+      "#7b4a21",
+      "#977c4e",
+      "#a58d5a"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          83,
+          107
+        ],
+        "normal": [
+          30,
+          73
+        ],
+        "roughness": [
+          27,
+          33
+        ],
+        "height": [
+          31,
+          54
+        ]
+      },
+      "mean_normal": [
+        127.53,
+        127.56,
+        253.16
+      ],
+      "top_bottom_luma": [
+        65.1,
+        65.23
+      ]
+    }
+  },
+  {
+    "id": "terrain_rock",
+    "set": "terrain",
+    "size": 256,
+    "metres": 8,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Original detailed close-up pixel art albedo tile. Blue-grey volcanic bedrock, broad interlocking angular ledges, branching low fissures, muted warm grey faces, sparse lichen, no up direction. Tropical island. Match chunky hand-placed Option A scale: viewer feels inches from the surface, individual angular clusters legible, like 64 by 64 logical pixels enlarged nearest-neighbour. Deliberate broken stair steps, interlocking shapes, quiet resting areas. Material realism from shape and variation. Seamless, tileable square 1024x1024 orthographic top down, no perspective, flat even lighting, no shadows or highlights, no objects cut off at edges. Limited hue-shifted palette, crisp pixel clusters, no text, no border, no single-pixel noise or checkerboard. No imitation of existing games.",
+    "notes": "Blue-grey volcanic bedrock, broad interlocking angular ledges, branching low fissures, muted warm grey faces, sparse lichen, no up direction.",
+    "palette": [
+      "#353d4d",
+      "#434959",
+      "#495061",
+      "#4f5261",
+      "#4f5769",
+      "#535b6d",
+      "#585b69",
+      "#585f6f",
+      "#5b6272",
+      "#5e6575",
+      "#676672",
+      "#696a77",
+      "#6a6d7a",
+      "#746f76",
+      "#787378",
+      "#827c77"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          53,
+          37
+        ],
+        "normal": [
+          63,
+          67
+        ],
+        "roughness": [
+          31,
+          19
+        ],
+        "height": [
+          97,
+          60
+        ]
+      },
+      "mean_normal": [
+        127.65,
+        127.67,
+        252.17
+      ],
+      "top_bottom_luma": [
+        96.93,
+        97.42
+      ]
+    }
+  },
+  {
+    "id": "terrain_laterite",
+    "set": "terrain",
+    "size": 128,
+    "metres": 4,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Original detailed close-up pixel art albedo tile. Rust-red laterite earth with burnt orange ochre pebble clusters and fine dry cracks. Tropical island. Match chunky hand-placed Option A scale: viewer feels inches from the surface, individual angular clusters legible, like 32 by 32 logical pixels enlarged nearest-neighbour. Deliberate broken stair steps, interlocking shapes, quiet resting areas. Material realism from shape and variation. Seamless, tileable square 1024x1024 orthographic top down, no perspective, flat even lighting, no shadows or highlights, no objects cut off at edges. Limited hue-shifted palette, crisp pixel clusters, no text, no border, no single-pixel noise or checkerboard. No imitation of existing games.",
+    "notes": "Rust-red laterite earth with burnt orange ochre pebble clusters and fine dry cracks.",
+    "palette": [
+      "#7c1f16",
+      "#842217",
+      "#8e2416",
+      "#952818",
+      "#9d2918",
+      "#a02c1a",
+      "#a05d37",
+      "#a42d19",
+      "#a82d19",
+      "#aa301a",
+      "#ae311a",
+      "#af331b",
+      "#b1331c",
+      "#b4331a",
+      "#b87945",
+      "#bd3817"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          81,
+          76
+        ],
+        "normal": [
+          66,
+          55
+        ],
+        "roughness": [
+          46,
+          50
+        ],
+        "height": [
+          69,
+          62
+        ]
+      },
+      "mean_normal": [
+        127.57,
+        127.53,
+        253.12
+      ],
+      "top_bottom_luma": [
+        74.91,
+        74.72
+      ]
+    }
+  },
+  {
+    "id": "terrain_ash",
+    "set": "terrain",
+    "size": 128,
+    "metres": 4,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Original detailed close-up pixel art albedo tile. Dark charcoal volcanic ash with brown-purple tones, angular fine gravel and sparse pale pumice. Tropical island. Match chunky hand-placed Option A scale: viewer feels inches from the surface, individual angular clusters legible, like 32 by 32 logical pixels enlarged nearest-neighbour. Deliberate broken stair steps, interlocking shapes, quiet resting areas. Material realism from shape and variation. Seamless, tileable square 1024x1024 orthographic top down, no perspective, flat even lighting, no shadows or highlights, no objects cut off at edges. Limited hue-shifted palette, crisp pixel clusters, no text, no border, no single-pixel noise or checkerboard. No imitation of existing games.",
+    "notes": "Dark charcoal volcanic ash with brown-purple tones, angular fine gravel and sparse pale pumice.",
+    "palette": [
+      "#292028",
+      "#2d242c",
+      "#312831",
+      "#32252f",
+      "#322730",
+      "#322932",
+      "#332831",
+      "#332932",
+      "#352a33",
+      "#3a2c36",
+      "#402e39",
+      "#45333f",
+      "#503642",
+      "#563a47",
+      "#5b3e4b",
+      "#715459"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          72,
+          46
+        ],
+        "normal": [
+          52,
+          47
+        ],
+        "roughness": [
+          37,
+          6
+        ],
+        "height": [
+          60,
+          32
+        ]
+      },
+      "mean_normal": [
+        127.53,
+        127.53,
+        254.01
+      ],
+      "top_bottom_luma": [
+        49.53,
+        49.45
+      ]
+    }
+  },
+  {
+    "id": "terrain_fields",
+    "set": "terrain",
+    "size": 256,
+    "metres": 8,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Original detailed close-up pixel art albedo tile. Eight equally spaced vertical lines of small green crop clusters planted on brown soil, centres at (j+0.5)/8 of width. Show the entire repeating planted surface from straight overhead. Tropical island. Match chunky hand-placed Option A scale: viewer feels inches from the surface, individual angular clusters legible, like 64 by 64 logical pixels enlarged nearest-neighbour. Deliberate broken stair steps, interlocking shapes, quiet resting areas. Material realism from shape and variation. Seamless, tileable square 1024x1024 orthographic top down, no perspective, flat even lighting, no shadows or highlights, no objects cut off at edges. Limited hue-shifted palette, crisp pixel clusters, no text, no border, no single-pixel noise or checkerboard. No imitation of existing games.",
+    "notes": "Eight equally spaced vertical lines of small green crop clusters planted on brown soil, centres at (j+0.5)/8 of width. Show the entire repeating planted surface from straight overhead.",
+    "palette": [
+      "#26461f",
+      "#2e6827",
+      "#312f19",
+      "#432717",
+      "#468f32",
+      "#4a2819",
+      "#572e1c",
+      "#602e1d",
+      "#606d23",
+      "#612f1e",
+      "#64301e",
+      "#6c341f",
+      "#6f3e21",
+      "#759e1a",
+      "#7f3d23",
+      "#813f24"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          55,
+          73
+        ],
+        "normal": [
+          8,
+          90
+        ],
+        "roughness": [
+          12,
+          19
+        ],
+        "height": [
+          16,
+          78
+        ]
+      },
+      "mean_normal": [
+        127.54,
+        127.52,
+        250.85
+      ],
+      "top_bottom_luma": [
+        71.59,
+        72.5
+      ]
+    }
+  },
+  {
+    "id": "terrain_seabed",
+    "set": "terrain",
+    "size": 128,
+    "metres": 4,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Original detailed close-up pixel art albedo tile. Pale greenish warm sandy seabed with several shallow ripples, submerged small coral bits and pebbles; no visible water surface. Tropical island. Match chunky hand-placed Option A scale: viewer feels inches from the surface, individual angular clusters legible, like 32 by 32 logical pixels enlarged nearest-neighbour. Deliberate broken stair steps, interlocking shapes, quiet resting areas. Material realism from shape and variation. Seamless, tileable square 1024x1024 orthographic top down, no perspective, flat even lighting, no shadows or highlights, no objects cut off at edges. Limited hue-shifted palette, crisp pixel clusters, no text, no border, no single-pixel noise or checkerboard. No imitation of existing games.",
+    "notes": "Pale greenish warm sandy seabed with several shallow ripples, submerged small coral bits and pebbles; no visible water surface.",
+    "palette": [
+      "#a8a973",
+      "#b3b376",
+      "#bbbd7f",
+      "#bcc082",
+      "#bdb87a",
+      "#bfa773",
+      "#c0c181",
+      "#c8c382",
+      "#c9c989",
+      "#cccc8c",
+      "#d0ce8d",
+      "#d2cf8e",
+      "#d3d290",
+      "#d8d592",
+      "#deda97",
+      "#e2dd9b"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          47,
+          54
+        ],
+        "normal": [
+          27,
+          40
+        ],
+        "roughness": [
+          31,
+          40
+        ],
+        "height": [
+          41,
+          49
+        ]
+      },
+      "mean_normal": [
+        127.53,
+        127.59,
+        254.0
+      ],
+      "top_bottom_luma": [
+        195.44,
+        193.52
+      ]
+    }
+  },
+  {
+    "id": "ground_asphalt",
+    "set": "ground",
+    "size": 128,
+    "metres": 4,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Original detailed close-up pixel art albedo tile. Dark warm-grey asphalt, quiet worn binder with irregular groups of warm and cool aggregate chips, slight fading. No road markings. Tropical island. Match chunky hand-placed Option A scale: viewer feels inches from the surface, individual angular clusters legible, like 32 by 32 logical pixels enlarged nearest-neighbour. Deliberate broken stair steps, interlocking shapes, quiet resting areas. Material realism from shape and variation. Seamless, tileable square 1024x1024 orthographic top down, no perspective, flat even lighting, no shadows or highlights, no objects cut off at edges. Limited hue-shifted palette, crisp pixel clusters, no text, no border, no single-pixel noise or checkerboard. No imitation of existing games.",
+    "notes": "Dark warm-grey asphalt, quiet worn binder with irregular groups of warm and cool aggregate chips, slight fading. No road markings.",
+    "palette": [
+      "#3a3332",
+      "#3f3736",
+      "#413937",
+      "#423a38",
+      "#433b39",
+      "#463c39",
+      "#463d3a",
+      "#483e3b",
+      "#483f3c",
+      "#49403d",
+      "#4c413e",
+      "#4f4340",
+      "#524844",
+      "#5a4c46",
+      "#61524b",
+      "#6b5c54"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          44,
+          49
+        ],
+        "normal": [
+          44,
+          38
+        ],
+        "roughness": [
+          27,
+          28
+        ],
+        "height": [
+          40,
+          44
+        ]
+      },
+      "mean_normal": [
+        127.53,
+        127.54,
+        254.34
+      ],
+      "top_bottom_luma": [
+        67.42,
+        67.88
+      ]
+    }
+  },
+  {
+    "id": "ground_asphalt_cracked",
+    "set": "ground",
+    "size": 128,
+    "metres": 4,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Original detailed close-up pixel art albedo tile. Dark warm-grey asphalt binder and aggregate chips, branching narrow cracks and one distinct subdued square repair patch. No markings. Tropical island. Match chunky hand-placed Option A scale: viewer feels inches from the surface, individual angular clusters legible, like 32 by 32 logical pixels enlarged nearest-neighbour. Deliberate broken stair steps, interlocking shapes, quiet resting areas. Material realism from shape and variation. Seamless, tileable square 1024x1024 orthographic top down, no perspective, flat even lighting, no shadows or highlights, no objects cut off at edges. Limited hue-shifted palette, crisp pixel clusters, no text, no border, no single-pixel noise or checkerboard. No imitation of existing games.",
+    "notes": "Dark warm-grey asphalt binder and aggregate chips, branching narrow cracks and one distinct subdued square repair patch. No markings.",
+    "palette": [
+      "#3a3332",
+      "#3f3736",
+      "#413937",
+      "#423a38",
+      "#433b39",
+      "#463c39",
+      "#463d3a",
+      "#483e3b",
+      "#483f3c",
+      "#4c413e",
+      "#4f4340",
+      "#524844",
+      "#5a4c46",
+      "#61524b",
+      "#6b5c54"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          39,
+          49
+        ],
+        "normal": [
+          58,
+          61
+        ],
+        "roughness": [
+          33,
+          44
+        ],
+        "height": [
+          51,
+          68
+        ]
+      },
+      "mean_normal": [
+        127.51,
+        127.54,
+        252.95
+      ],
+      "top_bottom_luma": [
+        63.85,
+        63.38
+      ]
+    }
+  },
+  {
+    "id": "ground_dirt_road",
+    "set": "ground",
+    "size": 128,
+    "metres": 4,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Original detailed close-up pixel art albedo tile. Packed warm brown and ochre dirt road, russet grains, tyre-compacted zones, small stones. No deep tyre tread marks. Tropical island. Match chunky hand-placed Option A scale: viewer feels inches from the surface, individual angular clusters legible, like 32 by 32 logical pixels enlarged nearest-neighbour. Deliberate broken stair steps, interlocking shapes, quiet resting areas. Material realism from shape and variation. Seamless, tileable square 1024x1024 orthographic top down, no perspective, flat even lighting, no shadows or highlights, no objects cut off at edges. Limited hue-shifted palette, crisp pixel clusters, no text, no border, no single-pixel noise or checkerboard. No imitation of existing games.",
+    "notes": "Packed warm brown and ochre dirt road, russet grains, tyre-compacted zones, small stones. No deep tyre tread marks.",
+    "palette": [
+      "#833c24",
+      "#8c4125",
+      "#924425",
+      "#964826",
+      "#977c4e",
+      "#984c29",
+      "#9e4e28",
+      "#a05d37",
+      "#a15028",
+      "#a45329",
+      "#a58d5a",
+      "#ac5a2a",
+      "#af5c2a",
+      "#b15e2b",
+      "#b87945",
+      "#bc692e"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          58,
+          51
+        ],
+        "normal": [
+          34,
+          64
+        ],
+        "roughness": [
+          37,
+          36
+        ],
+        "height": [
+          41,
+          35
+        ]
+      },
+      "mean_normal": [
+        127.53,
+        127.53,
+        253.87
+      ],
+      "top_bottom_luma": [
+        104.08,
+        102.93
+      ]
+    }
+  },
+  {
+    "id": "ground_concrete",
+    "set": "ground",
+    "size": 128,
+    "metres": 4,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "license": "CC0-1.0",
+    "prompt": "Original detailed close-up pixel art albedo tile. Warm light grey concrete slabs, faint stains and fine angular grit. Exactly two vertical and two horizontal thin straight joints at quarter and three-quarter positions, creating exactly 2 slabs across per repeat. No markings. Tropical island. Match chunky hand-placed Option A scale: viewer feels inches from the surface, individual angular clusters legible, like 32 by 32 logical pixels enlarged nearest-neighbour. Deliberate broken stair steps, interlocking shapes, quiet resting areas. Material realism from shape and variation. Seamless, tileable square 1024x1024 orthographic top down, no perspective, flat even lighting, no shadows or highlights, no objects cut off at edges. Limited hue-shifted palette, crisp pixel clusters, no text, no border, no single-pixel noise or checkerboard. No imitation of existing games.",
+    "notes": "Warm light grey concrete slabs, faint stains and fine angular grit. Exactly two vertical and two horizontal thin straight joints at quarter and three-quarter positions, creating exactly 2 slabs across per repeat. No markings.",
+    "palette": [
+      "#9b8f88",
+      "#a4988f",
+      "#a89c94",
+      "#ac9f95",
+      "#ada199",
+      "#b0a49c",
+      "#b3a599",
+      "#b4a89e",
+      "#b5aaa1",
+      "#b7aca3",
+      "#b8aba1",
+      "#b9ada4",
+      "#b9aea5",
+      "#bbafa5",
+      "#bcb0a6",
+      "#beb2a8"
+    ],
+    "checks": {
+      "edge_max_xy": {
+        "albedo": [
+          27,
+          21
+        ],
+        "normal": [
+          53,
+          44
+        ],
+        "roughness": [
+          19,
+          20
+        ],
+        "height": [
+          42,
+          31
+        ]
+      },
+      "mean_normal": [
+        127.53,
+        127.53,
+        253.87
+      ],
+      "top_bottom_luma": [
+        168.79,
+        168.52
+      ]
+    }
+  }
+]

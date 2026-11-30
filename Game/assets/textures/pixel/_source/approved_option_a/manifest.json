@@ -1,0 +1,39 @@
+[
+  {
+    "id": "terrain_sand",
+    "set": "terrain",
+    "size": 128,
+    "metres": 4.0,
+    "px_per_metre": 32,
+    "maps": [
+      "albedo",
+      "normal",
+      "roughness",
+      "height"
+    ],
+    "alpha": false,
+    "palette": [
+      "#ce9967",
+      "#e1aa62",
+      "#e2ad65",
+      "#e5af66",
+      "#eab76e",
+      "#eebe7a",
+      "#eec281",
+      "#efc688",
+      "#f0c27b",
+      "#f0c27d",
+      "#f0c37d",
+      "#f0c47f",
+      "#f0c582",
+      "#f0c887",
+      "#f0cf97",
+      "#f0deb7"
+    ],
+    "seed": null,
+    "generator": "image generation + tools/textures/pixel_maps.py",
+    "prompt": "Draw a deliberately chunky, hand-placed pixel-art tile of a CLOSE-UP small patch of dry tropical beach sand. The viewer should feel inches from the ground, able to pick out individual clumps, tiny bits of coral, shell grit and rounded mineral grains. Design as if hand-pixelled on a 32 by 32 logical grid, shown nearest-neighbour enlarged to a square 1024 by 1024 image. Bold square stair-step edges, interlocking angular 2\u20136 pixel shapes, restrained cream, ochre and cooler muted mauve-taupe swatches; a few recognizable pale angular shell chips. Light honey sand should dominate. Small irregular shallow grain depressions. Mostly quiet midtone between little clusters. No long ripples or dunes. Seamless repeating top-down orthographic tile, flat even albedo with no shadows, highlights, borders, lettering, gradients, dithering, smooth edges or photographic grain. No objects cut off at the edges. Original video game pixel artwork.",
+    "license": "CC0-1.0",
+    "notes": "Close-up dry tropical sand with chunky ochre grain clusters, shell grit and coral chips."
+  }
+]

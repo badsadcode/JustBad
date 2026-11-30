@@ -147,3 +147,25 @@ generator can do, or regenerating assets, fetch its default branch (and submodul
 `tools/fetch_assets.py` says so at the top. Characters regenerated from `3e86864`; the asset test now expects 49
 sockets and the clips later milestones rely on (climb, ledge, swim, dive, enter/drive car, carry, rifle aim,
 death, get-up).
+
+## D21 — M1.8 benchmark and the hitch fixes (2026-11-30)
+`--lab=terrain --benchmark` flies 169 km over all eight regions at 300 m/s with VSync off and writes a per-frame
+CSV + summary (`docs/benchmarks/`, CSVs git-ignored). On Tom's RTX 3080 / Ryzen 9 5950X at 1920×1080 (his monitors
+are 1080p, so the plan's 1440p target is measured as a render-scale run later): ~220 fps average, 1% low 144 fps.
+Fixes found by the benchmark: (1) the far horizon mesh (392k vertices) was rebuilt every 1.5 km and uploaded in one
+frame → built once, its hole under the detail rings is now a vertex sink in the shader; (2) a fragment `discard`
+for that hole disabled early-Z for every terrain tile (−40% fps) → never discard in the terrain shader;
+(3) .NET full GCs every ~7 s → `GCLatencyMode.SustainedLowLatency`. Open: the run #3 hitches all fell in the minutes
+when other work ran on the same PC; a clean idle run (1080p + 1440p-equivalent) is still owed before M1 is closed.
+
+## D22 — Pixel-art PBR terrain is the default look (2026-11-30)
+Art direction (Tom): we don't compete on AAA assets; we compete on atmosphere — pixel-art PBR surfaces under modern
+light (volumetrics, clouds, water), Valheim-style strategy. Spec: `docs/art/PIXEL_TEXTURE_SPEC.md` (32 px/m, seamless,
+albedo/normal/roughness/height on one grid). Batch 1 was made with Codex image generation + code
+(`tools/textures/pixel_maps.py`), checked against the spec (exact sizes, ≤16 colours, no baked light, seams within
+ordinary neighbour differences, normals green-up), packed by `tools/textures/pack_pixel_terrain.py` into LOSSLESS
+texture arrays (GPU block compression smears pixel art). The terrain shader samples them with anti-aliased pixel
+filtering (crisp texels up close, smooth blend within one screen pixel of each texel edge, mip-mapped in the
+distance; derivatives taken outside the per-surface loop). Photos stay available: F4 in the Terrain Lab, `--photo`.
+Tom: "not 100% happy, but let's go with that" — expect a second batch. Open: anti-tiling for pixel art (the 4 m
+repeat shows on big flat grass), optional regional palette pull (jungle floor reads brown from the air).

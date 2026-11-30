@@ -93,7 +93,7 @@ public partial class TerrainField : Node3D
         {
             var data = _farTask.Result;
             _farTask = null;
-            _farMaterial ??= (ShaderMaterial)_material.Duplicate();
+            if (_farMaterial is null) { _farMaterial = (ShaderMaterial)_material.Duplicate(); TerrainPalette.Register(_farMaterial); }
             _far ??= new MeshInstance3D { Name = "FarLand", MaterialOverride = _farMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             if (_far.GetParent() is null) AddChild(_far);
             _far.Mesh = BuildMesh(data);
