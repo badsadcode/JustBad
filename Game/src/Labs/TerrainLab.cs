@@ -86,7 +86,8 @@ public partial class TerrainLab : Node3D
         bool benchmark = bench is not null || BenchmarkRequested;
         BenchmarkRequested = false;
         string? scale = args.FirstOrDefault(a => a.StartsWith("--render-scale="))?["--render-scale=".Length..];
-        if (scale is not null) GetViewport().Scaling3DScale = float.Parse(scale, System.Globalization.CultureInfo.InvariantCulture);
+        // through GraphicsSettings, so the preset applied later doesn't overwrite it (the first "1440p" run did)
+        if (scale is not null) GraphicsSettings.RenderScaleOverride = float.Parse(scale, System.Globalization.CultureInfo.InvariantCulture);
 
         _origin = OriginService.Instance;
         _world = new Node3D { Name = "World" };

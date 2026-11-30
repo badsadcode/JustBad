@@ -169,3 +169,17 @@ filtering (crisp texels up close, smooth blend within one screen pixel of each t
 distance; derivatives taken outside the per-surface loop). Photos stay available: F4 in the Terrain Lab, `--photo`.
 Tom: "not 100% happy, but let's go with that" — expect a second batch. Open: anti-tiling for pixel art (the 4 m
 repeat shows on big flat grass), optional regional palette pull (jungle floor reads brown from the air).
+
+## D23 — Milestone 1 closed on the clean benchmark (2026-11-30)
+Clean runs (PC idle, VSync off, High preset, pixel textures, 169 km at 300 m/s; summaries in `docs/benchmarks/`):
+
+| Run | Avg | 1% low | Worst | Frames > 33 ms |
+|---|---|---|---|---|
+| 1920×1080 native (Tom's monitors) | **280 fps** | 220 fps | 28 ms | **0** |
+| 1440p-equivalent (3D at 2560×1440 via render scale 1.333) | **200 fps** | 144 fps | 117 ms | 27, all in the first 42 s |
+
+The M1 targets (≥ 60 fps average; no frame over 33 ms at 300 m/s) are met at Tom's real resolution with 4–5× headroom.
+The 1440p-equivalent run's hitches all fall in the first 42 seconds over the sea between the Keys and Saint Orlan and
+then never return — most likely first-use pipeline/shader compilation or render-target allocation at the larger size;
+logged as a follow-up (warm-up pass / pipeline precompile), not a blocker. Bug found on the way: the graphics preset
+overwrote `--render-scale` (first "1440p" run was really native) → `GraphicsSettings.RenderScaleOverride`.

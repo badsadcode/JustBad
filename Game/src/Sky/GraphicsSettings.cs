@@ -21,7 +21,10 @@ public static class GraphicsSettings
         new("Ultra",  true, 8192, 3500, true,  true,  true,  true,  true,  Viewport.Msaa.Msaa4X,  1.0f),
     };
 
-    public static int Index { get; private set; } = 2;   // High: the M1 target on Tom's RTX 3080
+    public static int Index { get; private set; } = 2;
+
+    /// <summary>Command-line / benchmark override of the preset's 3D render scale (null = use the preset).</summary>
+    public static float? RenderScaleOverride { get; set; }   // High: the M1 target on Tom's RTX 3080
     public static Preset Current => All[Index];
 
     public static void Cycle(Atmosphere a) { Index = (Index + 1) % All.Length; Apply(a); }
@@ -41,6 +44,6 @@ public static class GraphicsSettings
         RenderingServer.DirectionalShadowAtlasSetSize(p.ShadowSize, true);
         var vp = a.GetViewport();
         vp.Msaa3D = p.Msaa;
-        vp.Scaling3DScale = p.RenderScale;
+        vp.Scaling3DScale = RenderScaleOverride ?? p.RenderScale;
     }
 }

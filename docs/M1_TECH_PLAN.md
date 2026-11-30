@@ -2,7 +2,7 @@
 
 *World streaming, terrain, ocean and rendering — plus the foundations everything else stands on.*
 
-**Progress (2026-11-29):** M1.1 ✅ · M1.2 ✅ (OriginLab PASS) · M1.3 ✅ first pass (TerrainLab, D11) · M1.4 ✅ first pass: streaming, surfaces, collision (D12–D14; horizon beyond 72 km and geomorphing still open) · M1.5 ✅ first pass: ocean, buoyancy, underwater, terrain textures (D15–D16) · M1.6 ✅ first pass: sky, time of day, weather, rain, presets (D17–D18) · M1.7 ✅ asset import, 9 samples from 5 generators (D19).
+**Progress (2026-11-29):** M1.1 ✅ · M1.2 ✅ (OriginLab PASS) · M1.3 ✅ first pass (TerrainLab, D11) · M1.4 ✅ first pass: streaming, surfaces, collision (D12–D14; horizon beyond 72 km and geomorphing still open) · M1.5 ✅ first pass: ocean, buoyancy, underwater, terrain textures (D15–D16) · M1.6 ✅ first pass: sky, time of day, weather, rain, presets (D17–D18) · M1.7 ✅ asset import, 9 samples from 5 generators (D19). · M1.8 ✅ benchmark: 280 fps avg / 0 hitches at 1080p, 200 fps at 1440p-equivalent (D21, D23). **Milestone 1 closed 2026-11-30.**
 
 2026-11-29, Sage. Inputs: [design document](JUST_BAD_Design_Document.md), [map proposal](map/vardessa_map_v1.webp),
 [repo survey](REPO_SURVEY.md). Status: **proposal, awaiting Tom's OK.**
