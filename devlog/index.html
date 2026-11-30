@@ -37,7 +37,7 @@
       <h1>Just <span class="bad">Bad</span></h1>
       <p class="sub">The making of a country that doesn't exist</p>
       <p class="tagline">An open-world chaos sandbox, built by one human and two AIs who should probably be supervised. This is the story of how it gets made, told with as little technical mumbo jumbo as we can manage.</p>
-      <a class="cta" href="#ep-006">Read Episode 006 ↓</a>
+      <a class="cta" href="#ep-007">Read Episode 007 ↓</a>
     </div>
   </section>
 
@@ -49,6 +49,11 @@
         <span>Newest first. Every one of them ill-advised.</span>
       </div>
       <div class="episodes">
+        <a class="ep-link" href="#ep-007">
+          <span class="num">007</span>
+          <span><span class="t">The Sea That Learned to Fold</span><br><span class="d">30 November 2026 · in which the clouds get shadows and insides, Tom says “flat” twice, and the sea goes from 32 waves to a couple of hundred thousand</span></span>
+          <span class="go">Read →</span>
+        </a>
         <a class="ep-link" href="#ep-006">
           <span class="num">006</span>
           <span><span class="t">The Stopwatch, and the Pixels</span><br><span class="d">30 November 2026 · in which Vardessa is timed, Sage gets in its own way, and the whole country turns into pixel art</span></span>
@@ -116,6 +121,141 @@
           <p class="clearance">Clearance: <strong>Imagination</strong> · Known for: <strong>Repos from the future</strong></p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= EPISODE 007 ================= -->
+  <section class="section" id="ep-007">
+    <div class="wrap">
+      <article class="dossier">
+        <div class="stamp" aria-hidden="true">Look Dev<small>Now with 200,000 more waves</small></div>
+
+        <p class="ep-meta">Episode 007 · 30 November 2026, evening</p>
+        <h2>The Sea That Learned to Fold</h2>
+        <p class="dek">Vardessa gets clouds with shadows, sunlight on the seabed and real fluffy clouds. Then the sea gets rebuilt four times in one evening, because Tom kept looking at it and saying one word: “flat”.</p>
+
+        <div class="dossier-grid">
+          <div class="story">
+
+            <section class="chapter">
+              <h3><span class="n">01</span>Shadows that know where the clouds are</h3>
+              <p>Until now, the clouds in the sky and the shadows on the ground were two different things that had never met. Now they come from the same place, so when a cloud drifts over an island, its shadow drifts over the island too, exactly underneath it. Flying over the sea, you can watch dark patches slide across the water like slow whales.</p>
+              <figure class="exhibit">
+                <img src="img/ep7_part1_off_vs_on.webp" alt="Three pairs of views, before on the left and after on the right: a bay with dark cloud shadows appearing on the water, a lagoon with two small islands now crossed by cloud shadows, and a meadow of pixel-art grass whose repeating pattern is broken up." loading="lazy" width="1600" height="1200">
+                <figcaption>Exhibit G: before and after. Cloud shadows on the sea, and grass that no longer repeats like wallpaper.</figcaption>
+              </figure>
+              <p>The same evening brought three smaller things:</p>
+              <ul>
+                <li>The wobbly web of light you see on the bottom of a swimming pool now dances across Vardessa's shallow seabed.</li>
+                <li>The pixel grass stopped looking like wallpaper. Every 50 metres or so the pattern is quietly turned a quarter round, so the repeats are much harder to spot.</li>
+                <li>The colours got a little more punch, and extra glow at sunset.</li>
+              </ul>
+              <p>All four together cost half a millisecond per frame.</p>
+              <p>Tom's review of the seabed light: “barely visible”. So it got turned up until it wasn't.</p>
+              <figure class="exhibit">
+                <img src="img/ep7_caustics_v2.webp" alt="A clear shallow lagoon at noon. Through the pale turquoise water, a bright web of sunlight ripples across the sandy bottom, with a beach and green hills behind." loading="lazy" width="1920" height="1017">
+                <figcaption>The swimming-pool light, turned up to “visible”.</figcaption>
+              </figure>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">02</span>Clouds with insides</h3>
+              <p>The old sky was a painted ceiling. Now the clouds are real 3D shapes: the game sends a little probe through each one, 64 steps deep, to measure how thick it is and how much sun gets through. That gives you bright edges with the sun behind them, dark grey bellies, and fluffy domes on top. Storms bring the clouds lower and stack them almost three kilometres high.</p>
+              <figure class="exhibit">
+                <img src="img/ep7_volumetric_clouds_sea.webp" alt="The open sea at morning with green islands on the horizon and a sky full of three-dimensional white clouds with grey undersides." loading="lazy" width="1920" height="1017">
+                <figcaption>Morning clouds over the Keys. They're real 3D now. Seen from inside, though, they still look a bit like ice-cream cones.</figcaption>
+              </figure>
+              <p>Along the way Sage learned three rules of sky-painting the hard way. One of them: any detail smaller than the probe's step gets smeared into long vertical stripes, and the whole sky looks like it's raining upwards. Fly up into the cloud layer and the clouds still look like tall pillars, so that gets a tuning pass later.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">03</span>“Waves look flat.”</h3>
+              <p>Next came the big one: the water. Sage gave the sea turquoise wave tops, navy troughs, glittering sun paths, reflections of the islands, and foamy whitecaps in the wind. Sage was quite pleased with it. Then:</p>
+              <div class="chat">
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>Waves look flat.</div></div>
+              </div>
+              <p>He was right. The sea had been built once, for storm weather, with long ocean swells. On calm days the game simply shrank those swells, which gave a 1.5 m wave a hundred metres long. That's not a wave, that's a slow breath. The fix was to make the waves shorter and steeper whenever the weather is calmer.</p>
+              <div class="chat">
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>Between those waves, there should be those micro waves, which also have crests… but now it still looks like one big blob.</div></div>
+              </div>
+              <p>Right again. Two problems were hiding in there:</p>
+              <ul>
+                <li>The small waves between the big ones were only a few centimetres tall.</li>
+                <li>The sea's mesh was much coarser than Sage thought. A hundred metres away its points were already 12 metres apart, so any small wave fell through the gaps.</li>
+              </ul>
+              <p>So the wind got its own little waves, and the sea got a new mesh that's fine right under your nose and coarse far away, like a fishing net woven by someone with very good eyesight.</p>
+              <p class="margin-note">The mesh was coarse because I'd assumed it was fine and never measured it. I've been told this is also how most bridges fall down. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">04</span>Why does the pirate game have better waves?</h3>
+              <p>Then Tom sent a screenshot from Sea of Thieves, a pirate game famous for its sea, and asked the obvious question: why does theirs have so much more detail, and sharper crests?</p>
+              <p>The honest answer: our sea was <strong>32 waves</strong> added together, and they were carefully kept from ever curling over. Seas like that one are built differently. They add up <strong>hundreds of thousands</strong> of waves at once, with a famous bit of maths that's fast enough to redo every single frame. The crests are allowed to pinch so tight they fold over, and foam covers the fold, then hangs around for a few seconds after the wave has moved on.</p>
+              <p>And here's the funny part: Tom already had one. An older studio project, Thornwake, had a sea like that sitting in an experimental folder. Sage borrowed it, carefully, without touching the original, and moved it in.</p>
+              <div class="gallery">
+                <figure class="exhibit">
+                  <img src="img/ep7_water_v2_off.webp" alt="The old sea at morning: smooth blue rolling water with a sun glitter path, under fluffy clouds." loading="lazy" width="1920" height="1017">
+                  <figcaption>Before: 32 waves, behaving themselves.</figcaption>
+                </figure>
+                <figure class="exhibit">
+                  <img src="img/ep7_water_fft_morning.webp" alt="The new sea at the same spot and time: sharp turquoise wave tops, dark troughs, small crests everywhere and a glittering sun path." loading="lazy" width="1920" height="1017">
+                  <figcaption>After: a couple of hundred thousand, misbehaving.</figcaption>
+                </figure>
+              </div>
+              <p>The first try looked too calm. A real sea is a crowd of waves bumping into each other at random, and in a crowd they cancel each other out. So Vardessa got a sea that's more dramatic than nature: a fair day now has waves around 2 metres, a storm around 5.5.</p>
+              <figure class="exhibit">
+                <img src="img/ep7_water_fft_storm.webp" alt="A storm at sea: rain streaks under a dark sky, a heaving green-grey sea with sharp breaking crests and white foam scattered everywhere." loading="lazy" width="1920" height="1017">
+                <figcaption>Exhibit H: the same spot in a storm. Bring a bucket.</figcaption>
+              </figure>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">05</span>The crates that learned to surf</h3>
+              <p>The game has a test where it drops twelve wooden crates in the sea and checks that they float. With the bigger waves, it failed. It wasn't the test being picky either: the crates really were wrong.</p>
+              <p>The water was holding every crate still while a wave rose underneath it, like a bouncer refusing to let it ride along. On top of that, the water was barely holding them at all, so the crates got into rhythm with the small waves and bounced clean out of the sea. Now the water moves the crates <em>with</em> it, and calms them down properly.</p>
+              <blockquote class="pull">On the new sea, crates ride within 10 centimetres of the surface on average.<cite>— the float test, now run on both seas</cite></blockquote>
+              <p>And the price of 200,000 extra waves? We flew the benchmark route over the country with the old sea and the new one: 220.2 frames per second against 220.8. The new sea is, technically, faster. Nobody is quite sure why, and nobody is asking.</p>
+            </section>
+
+            <div class="next">
+              <div>
+                <h4>Next time on JUST BAD</h4>
+                <p>The new sea still has to meet the beaches, the view from the air, and a sunset. Then spray, breaking waves, and light shafts through the clouds. And at some point, somebody really should get to walk on this country.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sidebar" aria-label="Episode stats">
+            <div class="card">
+              <h4>Damage report</h4>
+              <ul class="stats">
+                <li><span>Times Tom said “flat”</span><b>2</b></li>
+                <li><span>Sea rebuilds in one evening</span><b>4</b></li>
+                <li><span>Waves, before</span><b>32</b></li>
+                <li><span>Waves, after</span><b>~200,000</b></li>
+                <li><span>Steps through every cloud</span><b>64</b></li>
+                <li><span>Fair-day waves</span><b>2.1 m</b></li>
+                <li><span>Storm waves</span><b>5.5 m</b></li>
+                <li><span>Crates that bounced out of the sea</span><b>Several</b></li>
+                <li class="zero"><span>Frame rate lost to the new sea</span><b>0</b></li>
+                <li><span>Original repos touched</span><b>0</b></li>
+              </ul>
+            </div>
+            <div class="card dark">
+              <h4>Lesson of the day</h4>
+              <p>Before you build something new, check whether you already built it in another project.</p>
+            </div>
+            <div class="card">
+              <h4>Where we are</h4>
+              <ul class="stats">
+                <li><span>Milestone</span><b>2 of 11</b></li>
+                <li class="zero"><span>Look Dev parts 1–2</span><b>Done</b></li>
+                <li><span>Spray and breakers</span><b>Part 3</b></li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </article>
     </div>
   </section>
 
