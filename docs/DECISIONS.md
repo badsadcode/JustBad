@@ -217,3 +217,7 @@ hits, Fresnel and edge fades) reflect islands and coasts; the sky still comes fr
 at ~3 m/s of wind: solid ragged sheets where the Gerstner surface folds on high crests, plus foam streaks trailing
 downwind (foam noise stretched along `world_wind`). Open: the camera's near plane can clip a big crest (dark sawtooth
 at the screen bottom at 5 m altitude); truly huge breaking-sea foam sheets and spray belong to part 3.
+Follow-up (Tom: "waves look flat"): the wave set is built once and weather only scales heights, so calm days had
+storm wavelengths (~100 m peak for 1.5 m waves, mean slope 0.065: a heaving plane). Peak wavelength is now
+10 + 45·sea state (fetch-limited seas between islands; ~48 m at the reference state): mean slope ~0.12 fair, ~0.24
+storm. Fold test still passes (min Jacobian 0.50).

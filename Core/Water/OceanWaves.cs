@@ -7,8 +7,9 @@ public readonly record struct SeaConditions(double WindDirection, double SeaStat
 {
     /// <summary>Significant wave height in metres (the "how big are the waves" number sailors use).</summary>
     public double SignificantHeight => 0.25 + 3.6 * Math.Pow(Math.Clamp(SeaState, 0, 1), 1.5);
-    /// <summary>Wavelength carrying the most energy, metres.</summary>
-    public double PeakWavelength => 18 + 95 * Math.Clamp(SeaState, 0, 1);
+    /// <summary>Wavelength carrying the most energy, metres. Short, steep, fetch-limited seas between islands
+    /// (D26): open-ocean swells are longer and would read as a flat, gently heaving plane at this scale.</summary>
+    public double PeakWavelength => 10 + 45 * Math.Clamp(SeaState, 0, 1);
 }
 
 /// <summary>
