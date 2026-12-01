@@ -11,6 +11,17 @@
 global uniform vec4 tree_ranges;
 global uniform vec4 tree_camera;
 global uniform vec4 tree_lod;
+// which 128 m cells around the camera have their 3D trees in (D36; VegetationField): 1 = built. tree_ready_frame:
+// world x/z of the map's corner, the cell size, w = 1 while in use. The impostors only step aside in built cells.
+global uniform sampler2D tree_ready : filter_nearest, repeat_disable;
+global uniform vec4 tree_ready_frame;
+global uniform vec3 world_origin;
+bool tree_cell_ready(vec3 local_pos) {
+	if (tree_ready_frame.w < 0.5) return true;
+	vec2 c = floor(((local_pos.xz + world_origin.xz) - tree_ready_frame.xy) / tree_ready_frame.z);
+	if (c.x < 0.0 || c.y < 0.0 || c.x >= 16.0 || c.y >= 16.0) return true;
+	return texelFetch(tree_ready, ivec2(c), 0).r > 0.5;
+}
 
 float tree_bayer(vec2 frag) {
 	ivec2 p = ivec2(mod(frag, 4.0));

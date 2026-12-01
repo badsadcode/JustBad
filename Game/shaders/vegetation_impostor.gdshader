@@ -27,9 +27,11 @@ varying float view_angle0;
 varying float view_angle1;
 varying float top_rotation;
 varying float yaw;
+varying flat float cell_ready;   // the tree's 3D cell is built (else the impostor stays, even close)
 
 void vertex() {
 	vec3 origin = MODEL_MATRIX[3].xyz;
+	cell_ready = tree_cell_ready(origin) ? 1.0 : 0.0;
 	vec3 axis_x = MODEL_MATRIX[0].xyz;
 	float scale = length(axis_x);
 	yaw = atan(-axis_x.z, axis_x.x);
@@ -70,7 +72,7 @@ vec3 side_normal(vec4 encoded, float a) {
 }
 
 void fragment() {
-	if (tree_fade_in(card_world, FRAGCOORD.xy, tree_ranges.x) || tree_fade_out(card_world, FRAGCOORD.xy, tree_ranges.y)) discard;
+	if ((cell_ready > 0.5 && tree_fade_in(card_world, FRAGCOORD.xy, tree_ranges.x)) || tree_fade_out(card_world, FRAGCOORD.xy, tree_ranges.y)) discard;
 	vec2 uv = UV;
 	vec4 a0 = texture(albedo_frames, vec3(uv, float(layer0)));
 	vec4 a1 = texture(albedo_frames, vec3(uv, float(layer1)));

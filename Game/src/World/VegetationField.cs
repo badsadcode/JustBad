@@ -86,7 +86,14 @@ public sealed partial class VegetationField : Node3D
         RenderingServer.GlobalShaderParameterSet("tree_lod", new Vector4(NearRange, LodBand, ShrubRange, 0));
     }
 
-    public override void _ExitTree() => RenderingServer.GlobalShaderParameterSet("tree_ranges", new Vector4(0, 0, 1, 0));
+    public override void _ExitTree()
+    {
+        RenderingServer.GlobalShaderParameterSet("tree_ranges", new Vector4(0, 0, 1, 0));
+        RenderingServer.GlobalShaderParameterSet("tree_ready_frame", new Vector4(0, 0, 128, 0));
+    }
+
+    // debug (D36): never build 3D cells — the impostors must then cover everything, right under the camera too
+    private static readonly bool No3D = OS.GetCmdlineUserArgs().Contains("--no-3d-trees");
 
     /// <summary>Drop everything (teleports).</summary>
     public void Reset()
@@ -117,6 +124,7 @@ public sealed partial class VegetationField : Node3D
         double px = focus.X, pz = focus.Z;
         if (!_impostors.Ready) return;
         if (!Warm(cam)) return;
+        UpdateReadyMap(px, pz);
         _desired.Clear();
         AddCells(false, px, pz, 0, DetailRange + Fade);
         AddCells(true, px, pz, DetailRange - Fade, ImpostorRange + Fade);
@@ -133,9 +141,9 @@ public sealed partial class VegetationField : Node3D
         }
 
         double nearRange = Math.Max(ShrubRange, CollisionRange) + Fade + NearCell;
-        var missing = _desired.Where(k => !_cells.TryGetValue(k, out var c) || c.Revision != _revision
+        var missing = _desired.Where(k => (k.Far || !No3D) && (!_cells.TryGetValue(k, out var c) || c.Revision != _revision
             || (!k.Far && !c.Near && Dist(k, px, pz) < nearRange - NearCell)
-            || (!k.Far && !c.Collide && Dist(k, px, pz) < CollisionRange)).ToList();
+            || (!k.Far && !c.Collide && Dist(k, px, pz) < CollisionRange))).ToList();
         Missing = missing.Count;
         foreach (bool far in new[] { false, true })
         {
@@ -177,6 +185,34 @@ public sealed partial class VegetationField : Node3D
                 double farthest = Math.Sqrt(Math.Pow(Math.Abs(cx - px) + size / 2, 2) + Math.Pow(Math.Abs(cz - pz) + size / 2, 2));
                 if (Dist(key, px, pz) <= outer && farthest >= inner) _desired.Add(key);
             }
+    }
+
+    // which 128 m cells around the camera have their 3D trees in (D36): the impostors only step aside there, so a cell
+    // whose 3D trees are still being built keeps its impostors — no hole under the camera at any speed
+    private const int ReadyN = 16;
+    private readonly byte[] _ready = new byte[ReadyN * ReadyN], _readyShown = new byte[ReadyN * ReadyN];
+    private ImageTexture? _readyTex;
+    private (long X, long Z) _readyOrigin = (long.MinValue, 0);
+
+    private void UpdateReadyMap(double px, double pz)
+    {
+        long ox = (long)Math.Floor(px / NearCell) - ReadyN / 2, oz = (long)Math.Floor(pz / NearCell) - ReadyN / 2;
+        for (int j = 0; j < ReadyN; j++)
+            for (int i = 0; i < ReadyN; i++)
+                _ready[j * ReadyN + i] = (byte)(_cells.TryGetValue((false, ox + i, oz + j), out var c) && c.Revision == _revision ? 255 : 0);
+        bool moved = (ox, oz) != _readyOrigin;
+        if (!moved && _readyTex is not null && _ready.AsSpan().SequenceEqual(_readyShown)) return;
+        _ready.CopyTo(_readyShown, 0);
+        _readyOrigin = (ox, oz);
+        var img = Image.CreateFromData(ReadyN, ReadyN, false, Image.Format.R8, _ready);
+        if (_readyTex is null)
+        {
+            _readyTex = ImageTexture.CreateFromImage(img);
+            RenderingServer.GlobalShaderParameterSet("tree_ready", _readyTex);
+        }
+        else _readyTex.Update(img);
+        // world x/z of the map's corner, the cell size, and "on"
+        RenderingServer.GlobalShaderParameterSet("tree_ready_frame", new Vector4((float)(ox * NearCell), (float)(oz * NearCell), (float)NearCell, 1));
     }
 
     private Node3D? _warm;

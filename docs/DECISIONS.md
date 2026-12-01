@@ -408,3 +408,12 @@ the far colour from 800 → 2500 m, the baked normals from 300 → 1500 m (tilin
 Core: `ZoneFrom(x, z, sample, normalY)` (the scatter's zone rules for a sample already taken), `CanopyCover`,
 `ZoneTrees`, `PlantationOpen`.
 Next ideas: impostors to stay until their 3D cell exists; cluster impostors further out; a GPU-driven scatter.
+
+## D36 — Impostors stay until their 3D trees arrive (2026-12-01)
+The impostors stepped aside inside the 3D range (450 m) whether or not the 3D cell had been built yet: when the
+camera outran the workers (Tom over Isla Brava), an empty ring under the camera. Now VegetationField keeps a 16×16 map
+of the 128 m cells around the camera (R8 texture, global `tree_ready` + `tree_ready_frame`: corner, cell size, on),
+1 where the cell's 3D trees are in; the impostor shader asks it per tree (`tree_cell_ready`,
+include/vegetation_fade.gdshaderinc) and only fades out where its 3D cell is ready — elsewhere it stays, even right
+under the camera. Updated only when it changes. `--no-3d-trees` (debug: never build 3D cells) shows the impostors
+covering everything. Fast flight: 111.8 fps, 1 frame > 33 ms (worst 37.5 ms).

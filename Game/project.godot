@@ -36,6 +36,16 @@ lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 
 [shader_globals]
 
+tree_ready={
+"type": "sampler2D",
+"value": ""
+}
+
+tree_ready_frame={
+"type": "vec4",
+"value": Vector4(0, 0, 128, 0)
+}
+
 tree_ranges={
 "type": "vec4",
 "value": Vector4(450, 3000, 30, 0)
