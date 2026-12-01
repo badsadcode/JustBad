@@ -353,3 +353,41 @@ The leaves (vegetation_leaves via include/vegetation.gdshaderinc) now light them
 * crown shade: ambient occlusion from the depth in the crown and its underside (0.5 at the core);
 * colour variation per leaf cluster (lighter/yellower ↔ darker/bluer) and per tree.
 Bark keeps Godot's lighting.
+
+## D34 — Trees planted across Vardessa: placement, streaming, impostors (2026-12-01)
+Tom: "Plant them". Ported Baltic Drive's tree system (from Thornwake) onto our own placement:
+* **Placement** (`Core/World/VegetationScatter.cs`, VegetationScatterTests): a pure function of the world — the same
+  tree whichever cell asks. Three world-aligned jittered grids: Big 24 m (jungle giants, forest pines, big town and
+  meadow trees), Mid 11 m (canopy, palms, mangroves, strand, dry-land thorn trees) and Small 6 m (undergrowth, shrubs,
+  ground plants; near the camera only); plantations grow in rows (5 × 6 m, one crop per 160 m block, a quarter of the
+  blocks open fields). Each point reads height, slope, surface weights, region, coast distance and nearby sites and
+  picks a zone (mangrove, beach, strand, jungle, pine, meadow, town, plantation, dry, montane, none) and a species by
+  weight. Nothing in the sea (mangroves at the waterline excepted), on cliffs, ash, the airport, the mine, the
+  harbour, industrial or military sites. Zones per region (test): Green Spine 60% jungle, Isla Brava 85% plantation,
+  Red Basin 84% dry, Cape Meridian 54% pine.
+* **Streaming** (`World/VegetationField.cs`, under the world root): near cells 128 m — 3D trees, one MultiMesh per
+  species, form and model; the detailed model with shadows to 110 m, the lighter one to 450 m; shrubs to 170 m; trunk
+  collision (cylinders) within ~150 m. Far cells 1 km — impostors to 3 km. Hand-overs dithered on circles around the
+  camera (`include/vegetation_fade.gdshaderinc`, Baltic's TreeFade): no rings, no popping. Near and far cells have
+  their own worker pools.
+* **Impostors** (`World/VegetationImpostors.cs`, `vegetation_impostor(_bake).gdshader`): every species baked at start-up
+  from 8 sides and from above (colour with the crown shade baked in, and the crown-bent normal), 128², ~1.3 s; lit with
+  the leaves' light model; sway with the wind.
+* In the Terrain Lab and the benchmark (`--no-trees` to compare); HUD: trees 3D / impostors / cells pending.
+Found while testing (Tom's screenshots):
+* a ring with no trees from a little height: Godot's visibility range (3D distance) cut the 3D trees before the
+  impostors (horizontal distance) took over → no far cut-off on 3D trees (streaming drops the cells anyway);
+* the dithered bands read as a checkerboard ring without TAA → bands narrowed (60 → 20 m, 30 → 12 m);
+* impostors lighter than the 3D crowns → the crown shade is baked into them;
+* old cells were only cleared once nothing was missing, which never happens in flight: 175 000 3D trees and 800 000
+  impostors piled up (the fast flight's 148 stutters, physics and process time inflated by the stalls) → cells well
+  outside their ring go at once;
+* an empty ring under the camera: the near cells waited behind 1 km impostor cells in one worker pool → separate
+  pools; plantation rows skip the slope test (one terrain sample instead of five; far cells ~2–4× faster);
+* every new model's first draw compiles its pipeline mid-flight → all species, forms and models drawn once at start-up.
+Cost (1080p, PC idle): fast flight (1500 m/s) 117.8 fps, 4 frames > 33 ms; standard flight (300 m/s) 106.7 fps
+(1% low 46.9), 31 frames > 33 ms in a few bursts (worst 143 ms), Isla Brava the slowest region (60.7 fps: dense
+plantation rows in 3D out to 450 m). Before the trees: 137 fps, 0. Open: the bursts are mostly not CPU (normal process
+time, only 8 of 33 near an origin rebase) — a GPU-side profiling pass; plantation 3D range; impostors should stay until
+their 3D cell exists (no hole at any speed); the far terrain gets a painted forest/colour/normal map (Tom: how Just
+Cause has no bald distance), then impostors further out.

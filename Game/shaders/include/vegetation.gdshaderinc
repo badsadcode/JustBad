@@ -14,6 +14,7 @@
 // (two shaders, not one switch: a shader that writes ALPHA anywhere puts the bark in the transparent pass)
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/vegetation_fade.gdshaderinc"
 
 global uniform vec2 world_wind;
 
@@ -29,6 +30,7 @@ uniform float transmission = 0.9;                  // light through the leaves
 uniform float sheen = 0.05;                        // the waxy highlight
 
 varying vec3 v_world;
+varying flat vec2 v_role;   // MultiMesh custom data: x = model hand-over role, y = shrub (vegetation_fade)
 varying vec3 v_crown;      // position in the crown, -1..1 per axis (ellipsoid space)
 varying vec3 v_crown_n;    // outward from the crown, view space
 varying float v_seed;      // per leaf cluster
@@ -50,6 +52,7 @@ vec4 lookup(vec2 uv) {
 }
 
 void vertex() {
+	v_role = INSTANCE_CUSTOM.xy;
 	vec3 root = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float h = max(height, 0.5);
 	float k = clamp(VERTEX.y / h, 0.0, 1.2);
@@ -82,6 +85,9 @@ void vertex() {
 }
 
 void fragment() {
+	// hand-overs by distance (VegetationField): to the lighter model, to impostors, shrubs to nothing
+	if (tree_lod_out(v_role.x, v_world, FRAGCOORD.xy)
+		|| tree_fade_out(v_world, FRAGCOORD.xy, v_role.y > 0.5 ? tree_lod.z : tree_ranges.x)) discard;
 	vec4 c = lookup(UV);
 	vec3 col = c.rgb;
 	if (use_vertex_color) col *= COLOR.rgb;
