@@ -21,6 +21,8 @@ echo == Ocean: 12 wooden crates must float on the waves (Gerstner fallback, head
 "%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --float-test || exit /b 1
 echo == Ocean: the same on the FFT sea (needs a window: compute shaders; headless runs use the Gerstner fallback)
 "%godot%" --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --float-test || exit /b 1
+echo == Walker: Adrian lands on the slice island and runs uphill, then swims at sea (headless)
+"%godot%" --headless --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --walk-test || exit /b 1
 echo == AssetLab: every generated asset imports, markers resolve, the right way up and round
 "%godot%" --headless --path "%root%\Game" -- --lab=assets --test || exit /b 1
 echo == VegetationLab: every tree species loads, the right size, standing on the ground, with its materials

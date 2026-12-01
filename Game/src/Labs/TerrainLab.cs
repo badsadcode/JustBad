@@ -8,6 +8,7 @@ using JustBad.Terrain;
 using JustBad.Climate;
 using JustBad.Water;
 using JustBad.World;
+using JustBad.Player;
 
 namespace JustBad.Labs;
 
@@ -52,6 +53,7 @@ public partial class TerrainLab : Node3D
     private TerrainField? _terrain;
     private VegetationField? _vegetation;
     private GroundCover? _cover;
+    private Walker? _walker;   // Adrian on foot (M2, D39): F toggles
     private TerrainCollision _collision = null!;
     private readonly System.Collections.Generic.List<RigidBody3D> _crates = new();
     private bool _collisionTest;
@@ -97,6 +99,7 @@ public partial class TerrainLab : Node3D
         if (only is not null) _captureOnly = int.Parse(only) - 1;
         _collisionTest = args.Contains("--collision-test");
         _floatTest = args.Contains("--float-test");
+        _walkTest = args.Contains("--walk-test");
         string? bench = args.FirstOrDefault(a => a == "--benchmark" || a.StartsWith("--benchmark="));
         bool benchmark = bench is not null || BenchmarkRequested;
         BenchmarkRequested = false;
@@ -121,6 +124,7 @@ public partial class TerrainLab : Node3D
         _collision.AddObserver(_camera);
         if (_collisionTest) { StartCollisionTest(); return; }
         if (_floatTest) { BuildOcean(); StartFloatTest(); return; }
+        if (_walkTest) { BuildOcean(); StartWalkTest(); return; }
 
         _terrain = new TerrainField { Name = "Terrain", Focus = _camera };
         _world.AddChild(_terrain);
@@ -156,6 +160,7 @@ public partial class TerrainLab : Node3D
             return;
         }
         GoTo(Math.Max(_captureOnly, 0));
+        if (args.Contains("--on-foot")) CallDeferred(MethodName.ToggleOnFoot);
         if (_captureDir is not null) { DirAccess.MakeDirRecursiveAbsolute(_captureDir); _captureIndex = Math.Max(_captureOnly, 0); }
     }
 
@@ -191,8 +196,50 @@ public partial class TerrainLab : Node3D
         layer.AddChild(_hud);
     }
 
+    /// <summary>Adrian on foot where the fly camera is (on the ground below it, or afloat at sea), or back to flying
+    /// from where his camera is. Everything that streams around the camera follows whoever has the view.</summary>
+    private void ToggleOnFoot()
+    {
+        if (_terrain is null) return;
+        if (_walker is null)
+        {
+            var at = _origin.WorldPositionOf(_camera);
+            double ground = Ground.HeightAt(at.X, at.Z), sea = _ocean?.SurfaceHeight(at.X, at.Z) ?? 0;
+            at = at with { Y = Math.Max(ground + 0.3, sea - 1.3) };
+            _walker = new Walker { Name = "Adrian", HasGround = p => _collision.IsReady(p) };
+            _world.AddChild(_walker);
+            _walker.Activate(_origin.ToLocal(at), _camera.GlobalRotation.Y);
+            _collision.AddObserver(_walker);
+            Follow(_walker, _walker.Camera);
+            _camera.ProcessMode = ProcessModeEnum.Disabled;
+        }
+        else
+        {
+            var eye = _walker.Camera.GlobalTransform;
+            _camera.ProcessMode = ProcessModeEnum.Inherit;
+            _camera.GlobalPosition = eye.Origin;
+            _camera.LookAtPoint(eye.Origin - eye.Basis.Z * 10);
+            _camera.Current = true;
+            Follow(_camera, _camera);
+            _collision.RemoveObserver(_walker);
+            _walker.QueueFree();
+            _walker = null;
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+        }
+    }
+
+    private void Follow(Node3D focus, Camera3D camera)
+    {
+        _origin.Focus = focus;
+        if (_terrain is not null) _terrain.Focus = focus;
+        if (_vegetation is not null) _vegetation.Focus = focus;
+        if (_cover is not null) _cover.Focus = focus;
+        _atmosphere.Camera = camera;
+    }
+
     private void GoTo(int i)
     {
+        if (_walker is not null) ToggleOnFoot();
         var v = Views[i];
         _viewName = v.Name;
         var eye = WorldPos.FromKm(v.EyeXKm, v.EyeZKm);
@@ -226,6 +273,7 @@ public partial class TerrainLab : Node3D
         }
         if (k.Keycode == Key.F2) GraphicsSettings.Cycle(_atmosphere);
         if (k.Keycode == Key.F4) TerrainPalette.SetPixelMode(!TerrainPalette.PixelMode);
+        if (k.Keycode == Key.F && !k.Echo) ToggleOnFoot();
         if (k.Keycode == Key.F5) LookSettings.Set(cloudShadows: !LookSettings.CloudShadows);
         if (k.Keycode == Key.F6) LookSettings.Set(caustics: !LookSettings.Caustics);
         if (k.Keycode == Key.F7) LookSettings.Set(antiTiling: !LookSettings.AntiTiling);
@@ -350,6 +398,60 @@ public partial class TerrainLab : Node3D
         }).CallDeferred());
     }
 
+    // ---- walk test (M2, D39): Adrian lands on the slice island and runs uphill, then swims in the sea -----------------
+    private bool _walkTest;
+    private double _walkT;
+    private int _walkPhase;
+    private WorldPos _walkStart;
+    private double _walkLowest = double.PositiveInfinity;
+    private string _walkLand = "";
+
+    private void StartWalkTest() => SpawnWalker(WorldPos.FromKm(44.05, 59.62));
+
+    private void SpawnWalker(WorldPos where)
+    {
+        if (_walker is not null) { _collision.RemoveObserver(_walker); _walker.QueueFree(); }
+        double ground = Ground.HeightAt(where.X, where.Z), sea = _ocean?.SurfaceHeight(where.X, where.Z) ?? 0;
+        where = where with { Y = Math.Max(ground + 1.0, sea - 1.3) };
+        _origin.MoveTo(where);
+        _origin.Place(_camera, where with { Y = where.Y + 30 });   // (a rebase keeps nodes where they were: the fly camera too)
+        _walker = new Walker { Name = "Adrian", HasGround = p => _collision.IsReady(p), Autopilot = () => (new Vector2(0.3f, 1), false) };
+        _world.AddChild(_walker);
+        _walker.Activate(_origin.ToLocal(where), 0.6f);
+        _collision.AddObserver(_walker);
+        _origin.Focus = _walker;
+        _walkStart = where;
+        _walkT = 0;
+        _walkLowest = double.PositiveInfinity;
+    }
+
+    private void UpdateWalkTest(double delta)
+    {
+        if (_walker is null) return;
+        var w = _origin.WorldPositionOf(_walker);
+        if (!_collision.IsReady(w)) { if (Time.GetTicksMsec() > 120_000) { GD.Print("JUSTBAD_WALK RESULT=FAIL (ground never arrived)"); GetTree().Quit(1); } return; }
+        _walkT += delta;
+        _walkLowest = Math.Min(_walkLowest, w.Y - Ground.HeightAt(w.X, w.Z));
+        if (_walkT < 6) return;
+        double moved = w.HorizontalDistanceTo(_walkStart), above = w.Y - Ground.HeightAt(w.X, w.Z);
+        if (_walkPhase == 0)
+        {
+            // on land: ran > 15 m, stands on the ground (within 0.5 m), never sank through it
+            bool ok = moved > 15 && Math.Abs(above) < 0.5 && _walkLowest > -0.3 && !_walker.Swimming;
+            _walkLand = FormattableString.Invariant($"land moved={moved:0.0}m above_ground={above:0.00}m lowest={_walkLowest:0.00}m state={_walker.State} {(ok ? "ok" : "FAIL")}");
+            _walkPhase = ok ? 1 : 2;
+            SpawnWalker(WorldPos.FromKm(41.0, 62.6));   // the open sea west of the Keys
+            return;
+        }
+        // at sea: swims, moved > 5 m, the chest at the surface (feet ~1.35 m under it; the waves move it, so ±0.6 m)
+        double sea = _ocean!.SurfaceHeight(w.X, w.Z), under = sea - w.Y;
+        bool swimOk = _walker.Swimming && moved > 5 && under > 0.75 && under < 1.95;
+        bool pass = _walkPhase == 1 && swimOk;
+        GD.Print(FormattableString.Invariant($"JUSTBAD_WALK {_walkLand}; sea moved={moved:0.0}m feet_under_surface={under:0.00}m swimming={_walker.Swimming} state={_walker.State} {(swimOk ? "ok" : "FAIL")} RESULT={(pass ? "PASS" : "FAIL")}"));
+        _walkTest = false;
+        GetTree().Quit(pass ? 0 : 1);
+    }
+
     private void StartCollisionTest()
     {
         var c = WorldPos.FromKm(44.3, 59.4);
@@ -402,21 +504,23 @@ public partial class TerrainLab : Node3D
     {
         if (_collisionTest) UpdateCollisionTest(delta);
         if (_floatTest) UpdateFloatTest(delta);
+        if (_walkTest) UpdateWalkTest(delta);
     }
 
     public override void _Process(double delta)
     {
-        if (_collisionTest || _floatTest) return;
+        if (_collisionTest || _floatTest || _walkTest) return;
 
         if (_captureIndex >= 0) Capture();
 
         if (_hud is null || !_hud.Visible) return;
         if (_benchmark?.Summary is { } summary) { _hud.Text = summary + "\nEsc: back to the launcher"; return; }
-        var w = _origin.WorldPositionOf(_camera);
+        var w = _origin.WorldPositionOf(_walker is not null ? _walker : _camera);
         var s = WorldData.Terrain.Sample(w.X, w.Z);
         _hud.Text =
             $"TERRAIN LAB — {_viewName}   (1–{Views.Length} viewpoints, right mouse look, WASD/QE, Shift fast, wheel speed, F1 HUD)\n" +
             $"position {w.X / 1000:0.000} km E, {w.Z / 1000:0.000} km S   altitude {w.Y:0} m   ground {s.Height:0.0} m   {s.Region}\n" +
+            (_walker is not null ? $"ON FOOT: {_walker.State} {_walker.Speed:0.0} m/s   [F] fly   WASD move, Shift sprint, Alt walk, Ctrl crouch, Space jump, wheel camera, Esc mouse\n" : "[F] on foot as Adrian\n") +
             $"surface {Ground.SurfaceAt(w.X, w.Z)}   speed {_camera.Speed:0} m/s   tiles {_terrain?.TileCount} (+{_terrain?.PendingCount} building)   collision {_collision.TileCount} (+{_collision.BuildingCount})   crates {_crates.Count} ({_collision.FrozenCount} waiting for ground)\n" +
             $"origin {_origin.Origin} rebases {_origin.RebaseCount}   fps {Engine.GetFramesPerSecond():0}   [C] crate  [V] car-sized block  [B] floating crate  [X] clear\n" +
             $"{Clock()}   weather {_atmosphere.Current.Kind}{(_atmosphere.Weather.Forced is null ? " (natural)" : " (forced)")}  cloud {_atmosphere.Current.CloudCover:0.00} rain {_atmosphere.Current.Rain:0.00} wet {_atmosphere.Current.Wetness:0.00} wind {_atmosphere.Current.WindSpeed:0} m/s   sea Hs {_ocean?.SignificantHeight:0.0} m{(_ocean?.CameraUnderwater == true ? "   UNDERWATER" : "")}\n" +

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "name": "Adrian Vale",
+  "seed": 221,
+  "style": "ps1",
+  "theme": "explorer",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.794,
+    "gender": 0.132,
+    "muscle": 0.388,
+    "fat": 0.177,
+    "headScale": 1.044,
+    "roundness": 0.239,
+    "legLength": -0.223,
+    "skin": "#b57b55"
+  },
+  "face": {
+    "eyes": "sleepy",
+    "iris": "#3f7a4a",
+    "mouth": "line",
+    "brows": "thick",
+    "browColor": "#1e1611",
+    "blush": false,
+    "nose": true,
+    "ears": true
+  },
+  "outfit": {
+    "hair": {
+      "id": "messy",
+      "color": "#1e1611",
+      "color2": "#1e1611"
+    },
+    "beard": {
+      "id": "stubble",
+      "color": "#1e1611",
+      "color2": "#1e1611"
+    },
+    "head": {
+      "id": "none",
+      "color": "#3a7a6f",
+      "color2": "#d4a62a"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#2c5f6e",
+      "color2": "#d4a62a"
+    },
+    "top": {
+      "id": "tee",
+      "color": "#4a6e4a",
+      "color2": "#d4a62a"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#5a3d26",
+      "color2": "#3b2818"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#3a7a6f",
+      "color2": "#d4a62a"
+    },
+    "feet": {
+      "id": "hikers",
+      "color": "#5b3a22",
+      "color2": "#2e2016"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#2c5f6e",
+      "color2": "#d4a62a"
+    },
+    "armor": {
+      "id": "none",
+      "color": "#3a7a6f",
+      "color2": "#d4a62a"
+    },
+    "belt": {
+      "id": "belt",
+      "color": "#3a2716",
+      "color2": "#d4a62a"
+    },
+    "back": {
+      "id": "rucksack",
+      "color": "#6b4425",
+      "color2": "#c9b48a"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#2f6f73",
+      "color2": "#d4a62a"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#6e4a2a",
+      "color2": "#4a3020"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "medium",
+    "shading": "smooth",
+    "morphs": true
+  }
+}

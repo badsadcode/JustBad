@@ -442,3 +442,23 @@ step brightens gaps and darkens the shadow lanes. Ours: 24 + 3 × 10 samples ins
 every frame the sun is on screen), strength 0.9, contrast 0.35 to keep the beams defined. Sun colour from the light model.
 `--no-shafts` to compare. Not this: beams *inside* a forest with the sun overhead and off screen — that needs hazy air
 lit through the canopy (Godot's volumetric fog with a local fog volume in the jungle) — next on the light list.
+
+## D39 — M2 begins: Adrian Vale on foot (2026-12-01)
+Adrian's look (Tom's pick from the new Lineup Lab, `--lab=lineup --dir=…`: seven BadCharacters styles side by side,
+same seed): **PS1** — late-90s console 3D, 6-sided limbs, a chunky pixel face, 1,784 triangles; Tom leaned Chibi, and
+since every style shares the same 25-bone skeleton and clips, re-dressing him is one line. `tools/characters/adrian.ts`
+holds his recipe as code (BadCharacters seed 221, "explorer" outfit for now, a sun-tanned skin: he was born in Vardessa
+and the roll came out pale); `make_adrian.py` runs it in a work copy of the read-only generator →
+Game/assets/characters/adrian (adrian.glb with all 197 clips, adrian.badchar.json).
+`Player/Walker.cs`, after Baltic Drive's walker (its capsule, spring arm, step-up and waiting for the ground; without
+guns, ragdoll, survival and leaning — later milestones): a 1.8 m capsule; WASD, Shift sprint, Alt walk, Ctrl crouch,
+Space jump; mouse look (captured, Esc frees it), wheel camera distance; a spring-arm camera over the right shoulder
+(pulled in by terrain and trunks, a little further out at a sprint); the body turns toward where it moves (Just Cause
+style); clips Idle/Walk/Run/Sprint/Crouch/CrouchWalk/Jump/Fall cross-faded, playback scaled to the real speed so the feet
+don't slide; deeper than his chest in the sea he swims (Swim/Float), a stiff spring keeping his chest at the moving
+surface. Terrain Lab: F switches between the fly camera and Adrian (dropped on the ground below, or afloat); terrain,
+trees, ground cover, collision and clouds follow whoever has the view; `--on-foot` for captures. `--walk-test`
+(headless, in RUN_TESTS): an autopilot runs him uphill on the slice island (moved 24 m, on the ground, never below it),
+then swims him at sea (feet 0.75–1.95 m under the surface). Note: a rebase keeps nodes at their world positions, so
+the test moves the fly camera along too (else collision got built at world 0, out of range).
+Next: Adrian's outfit and details, ledge grab and climb, vault, slide, dive, camera polish.
