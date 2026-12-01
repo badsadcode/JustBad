@@ -31,7 +31,8 @@ public partial class Atmosphere : Node
 
     private DirectionalLight3D _moon = null!;
     private ShaderMaterial _sky = null!, _near = null!;
-    private MeshInstance3D? _nearQuad;
+    private MeshInstance3D? _nearQuad, _shaftQuad;
+    private ShaderMaterial _shafts = null!;
     private readonly ColorGrade _grade = new();
     private double _driftX, _driftZ, _cloudTime;
     private GpuParticles3D? _rain;
@@ -48,6 +49,9 @@ public partial class Atmosphere : Node
         // ground shadows, and two tiling 3D noises that carve the billows; the sky and the near pass read the same set
         _sky = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sky.gdshader") };
         _near = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/clouds_near.gdshader"), RenderPriority = 99 };
+        _shafts = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sun_shafts.gdshader"), RenderPriority = 100 };   // D38
+        _shafts.SetShaderParameter("intensity", System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-shafts") >= 0 ? 0f : 0.9f);
+        _shafts.SetShaderParameter("contrast", 0.35f);
         var cloudMap = CloudNoise3D.CloudMap();
         SkyParam("cloud_tex", cloudMap);
         SkyParam("cloud_noise", CloudNoise3D.Create());
@@ -152,6 +156,8 @@ public partial class Atmosphere : Node
         RenderingServer.GlobalShaderParameterSet("cloud_cover_g", (float)w.CloudCover);
         RenderingServer.GlobalShaderParameterSet("sun_dir_g", sunDir);
         AttachNearClouds();
+        _shafts.SetShaderParameter("sun_direction", sunDir);
+        _shafts.SetShaderParameter("sun_color", new Color(light.SunColor.X, light.SunColor.Y, light.SunColor.Z));
 
         // colour grading (D31): the moment's grade as a lookup table — cool shadows and warm light, golden at golden hour,
         // blue at night, flat in rain (F8 to compare)
@@ -215,6 +221,15 @@ public partial class Atmosphere : Node
             GIMode = GeometryInstance3D.GIModeEnum.Disabled,
         };
         Camera.AddChild(_nearQuad);
+        // sun shafts ride on the same camera (D38)
+        if (_shaftQuad is not null && IsInstanceValid(_shaftQuad)) _shaftQuad.QueueFree();
+        _shaftQuad = new MeshInstance3D
+        {
+            Name = "SunShafts", Mesh = new QuadMesh { Size = new Vector2(2, 2) }, MaterialOverride = _shafts,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 16384, Position = new Vector3(0, 0, -1),
+            GIMode = GeometryInstance3D.GIModeEnum.Disabled,
+        };
+        Camera.AddChild(_shaftQuad);
         _near.SetShaderParameter("fog_depth", Environment.Environment.VolumetricFogLength * 1.02f + 1);
     }
 

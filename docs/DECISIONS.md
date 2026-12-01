@@ -432,3 +432,13 @@ clump by clump; wind leans the tips with gust waves; light through the blades. G
 colour so blades and ground agree; ferns their own green (the jungle ground's average is leaf litter: grey ferns).
 G toggles it, `--no-cover` starts without. New viewpoint 17: on foot in the Green Spine jungle (the placement test now
 prints the jungle square it found).
+
+## D38 — Sun shafts (2026-12-01)
+Baltic Drive's screen-space sun shafts (Tom's settings there were strength 0.6, contrast 0.15): `shaders/sun_shafts.gdshader`,
+a full-screen quad on the camera beside the near clouds (Atmosphere.cs). From each pixel, a march toward the sun's
+screen position gathers the bright, unobstructed sky (sky pixels within ~8° of the sun, above a brightness threshold);
+whatever stands in front of the sun — crowns (the leaves write depth), ridges, clouds — cuts it into beams; the contrast
+step brightens gaps and darkens the shadow lanes. Ours: 24 + 3 × 10 samples instead of 32 + 3 × 16 (full resolution,
+every frame the sun is on screen), strength 0.9, contrast 0.35 to keep the beams defined. Sun colour from the light model.
+`--no-shafts` to compare. Not this: beams *inside* a forest with the sun overhead and off screen — that needs hazy air
+lit through the canopy (Godot's volumetric fog with a local fog volume in the jungle) — next on the light list.
