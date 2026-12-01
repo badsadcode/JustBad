@@ -30,9 +30,10 @@ public partial class Atmosphere : Node
     public Camera3D? Camera { get; set; }
 
     private DirectionalLight3D _moon = null!;
-    private ShaderMaterial _sky = null!;
+    private ShaderMaterial _sky = null!, _near = null!;
+    private MeshInstance3D? _nearQuad;
+    private double _driftX, _driftZ, _cloudTime;
     private GpuParticles3D? _rain;
-    private Vector2 _cloudDrift;
     private double _flash, _nextFlash = 3;
     private bool _first = true;
     private readonly RandomNumberGenerator _rng = new() { Seed = 1890 };
@@ -42,21 +43,15 @@ public partial class Atmosphere : Node
 
     public override void _Ready()
     {
-        var cloudNoise = new FastNoiseLite
-        {
-            NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, Frequency = 0.008f, Seed = 77,
-            FractalType = FastNoiseLite.FractalTypeEnum.Fbm, FractalOctaves = 5,
-        };
+        // the clouds (D30, Baltic Drive / Thornwake): a 2D cloud map (where cloud is, how high it grows), shared with the
+        // ground shadows, and two tiling 3D noises that carve the billows; the sky and the near pass read the same set
         _sky = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sky.gdshader") };
-        var cloudTex = new NoiseTexture2D { Width = 1024, Height = 1024, Seamless = true, Noise = cloudNoise, GenerateMipmaps = true, Normalize = true };
-        _sky.SetShaderParameter("cloud_noise", cloudTex);
-        var detailNoise = new FastNoiseLite
-        {
-            NoiseType = FastNoiseLite.NoiseTypeEnum.Cellular, Frequency = 0.08f, Seed = 99,
-            CellularReturnType = FastNoiseLite.CellularReturnTypeEnum.Distance, FractalType = FastNoiseLite.FractalTypeEnum.Fbm, FractalOctaves = 3,
-        };
-        _sky.SetShaderParameter("cloud_detail", new NoiseTexture3D { Width = 64, Height = 64, Depth = 64, Seamless = true, Noise = detailNoise, Normalize = true });
-        RenderingServer.GlobalShaderParameterSet("cloud_noise_tex", cloudTex);   // same clouds for ground shadows (D24)
+        _near = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/clouds_near.gdshader"), RenderPriority = 99 };
+        var cloudMap = CloudNoise3D.CloudMap();
+        SkyParam("cloud_tex", cloudMap);
+        SkyParam("cloud_noise", CloudNoise3D.Create());
+        SkyParam("cloud_fine_noise", CloudNoise3D.CreateDetail());
+        RenderingServer.GlobalShaderParameterSet("cloud_noise_tex", cloudMap);   // same clouds for ground shadows (D24)
         LookSettings.Push();
 
         var env = new Godot.Environment
@@ -118,29 +113,39 @@ public partial class Atmosphere : Node
         }
         float flash = (float)(_flash * (_flash > 0.6 || ((int)(_flash * 20) % 3 == 0) ? 1 : 0.3));
 
-        // sky material
-        // clouds drift with the wind (3x real speed: at 1.6 km up, true speed looks frozen)
-        _cloudDrift += new Vector2((float)Math.Cos(w.WindDirection), (float)Math.Sin(w.WindDirection)) * (float)(w.WindSpeed * 3 * delta);
+        // sky material (and the near clouds, which share its look uniforms)
+        // clouds drift with the wind (3x real speed: at 1.6 km up, true speed looks frozen). The drift wraps at 600 km:
+        // the 3D noises don't tile at that period, so the clouds jump once every few hours of storm (D30)
+        double windX = Math.Cos(w.WindDirection), windZ = Math.Sin(w.WindDirection);
+        _driftX = (_driftX + windX * w.WindSpeed * 3 * delta) % 600_000;
+        _driftZ = (_driftZ + windZ * w.WindSpeed * 3 * delta) % 600_000;
+        _cloudTime = (_cloudTime + delta) % 100_000;
         var origin = OriginService.Instance.Origin;
-        double ox = (origin.X + _cloudDrift.X) % 12000, oz = (origin.Z + _cloudDrift.Y) % 12000;   // double, then wrap
-        _sky.SetShaderParameter("sun_dir", sunDir);
-        _sky.SetShaderParameter("moon_dir", moonDir);
-        _sky.SetShaderParameter("moon_light", moonLight);
-        _sky.SetShaderParameter("daylight", (float)day);
-        _sky.SetShaderParameter("sunset", sunset);
+        double ox = (origin.X + _driftX) % 12000, oz = (origin.Z + _driftZ) % 12000;   // double, then wrap
+        var camLocal = Camera?.GlobalPosition ?? Vector3.Zero;
+        double camX = origin.X + camLocal.X, camY = origin.Y + camLocal.Y, camZ = origin.Z + camLocal.Z;
+        SkyParam("sun_dir", sunDir);
+        SkyParam("moon_dir", moonDir);
+        SkyParam("moon_light", moonLight);
+        SkyParam("daylight", (float)day);
+        SkyParam("sunset", sunset);
+        SkyParam("haze", (float)w.Haze);
+        SkyParam("volumetric", GraphicsSettings.Current.VolumetricClouds);
         _sky.SetShaderParameter("cloud_cover", (float)w.CloudCover);
         _sky.SetShaderParameter("cloud_dark", (float)w.CloudDarkness);
-        _sky.SetShaderParameter("haze", (float)w.Haze);
         _sky.SetShaderParameter("flash", flash);
-        _sky.SetShaderParameter("cloud_offset", new Vector2((float)ox, (float)oz));
-        // volumetric deck: storms sit lower and build much taller (D25); fair-weather cumulus are about as tall as
-        // they are wide (a few hundred metres), so the layer stays thin until the weather darkens (D29)
-        _sky.SetShaderParameter("volumetric", GraphicsSettings.Current.VolumetricClouds);
-        _sky.SetShaderParameter("cloud_base", (float)(1300 - 350 * w.CloudDarkness));
-        _sky.SetShaderParameter("cloud_thickness", (float)(420 + 2300 * w.CloudDarkness * w.CloudDarkness));
+        // the volume (D30): base ~1.5 km above the sea, lower under a storm deck; storms greyer, denser and taller;
+        // afternoon towers as Baltic Drive ships them (0.35), more with lightning about
+        double storm = Math.Clamp(w.CloudDarkness * 1.1 - 0.1, 0, 1);
+        double baseAboveSea = 1500 - 400 * w.CloudDarkness;
+        RenderingServer.GlobalShaderParameterSet("cloud_state", new Vector4((float)(camX + _driftX), (float)(camZ + _driftZ), (float)w.CloudCover, (float)storm));
+        RenderingServer.GlobalShaderParameterSet("cloud_types", new Vector4((float)(0.35 + 0.3 * w.Lightning), 0, 0, 0));
+        RenderingServer.GlobalShaderParameterSet("cloud_more", new Vector4(0, (float)w.WindDirection, (float)_cloudTime, (float)Math.Min(baseAboveSea - camY, 2200)));
+        RenderingServer.GlobalShaderParameterSet("cloud_wind", new Vector4((float)windX, (float)(w.WindSpeed / 8), (float)windZ, 0));
         RenderingServer.GlobalShaderParameterSet("cloud_offset_g", new Vector2((float)ox, (float)oz));
         RenderingServer.GlobalShaderParameterSet("cloud_cover_g", (float)w.CloudCover);
         RenderingServer.GlobalShaderParameterSet("sun_dir_g", sunDir);
+        AttachNearClouds();
 
         // colour grading: a touch more contrast and saturation; warmer at golden hour (F8 to compare)
         var grade = Environment.Environment;
@@ -181,6 +186,27 @@ public partial class Atmosphere : Node
         Ocean.Instance?.SetSeaState(w.SeaState, w.WindDirection);
 
         UpdateRain(w);
+    }
+
+    private void SkyParam(string name, Variant value)
+    {
+        _sky.SetShaderParameter(name, value);
+        _near.SetShaderParameter(name, value);
+    }
+
+    /// <summary>The clouds in front of the scene (clouds_near.gdshader) ride on the camera that draws: a full-screen quad.</summary>
+    private void AttachNearClouds()
+    {
+        if (Camera is null || (_nearQuad is not null && IsInstanceValid(_nearQuad) && _nearQuad.GetParent() == Camera)) return;
+        if (_nearQuad is not null && IsInstanceValid(_nearQuad)) _nearQuad.QueueFree();
+        _nearQuad = new MeshInstance3D
+        {
+            Name = "NearClouds", Mesh = new QuadMesh { Size = new Vector2(2, 2) }, MaterialOverride = _near,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 16384, Position = new Vector3(0, 0, -1),
+            GIMode = GeometryInstance3D.GIModeEnum.Disabled,
+        };
+        Camera.AddChild(_nearQuad);
+        _near.SetShaderParameter("fog_depth", Environment.Environment.VolumetricFogLength * 1.02f + 1);
     }
 
     private static Color HorizonColour(double day, float sunset, WeatherSample w)

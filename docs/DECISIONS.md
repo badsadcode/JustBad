@@ -278,3 +278,23 @@ New viewpoint 14, "Looking up at the clouds". Looked at Baltic Drive's clouds (T
 noise, per-cloud heights from the map, 3D-warped sides, multiple scattering, blue-grey sky-lit bases, distance-scaled
 steps, also a half-resolution pass) and Dead Recon's (a flat painted deck): the Thornwake renderer is the candidate if
 we want richer cloud light next.
+
+## D30 — Baltic Drive's volumetric clouds (Thornwake's renderer), ported (2026-12-01)
+Tom: "Look at Baltic Drive and Dead Recon repos for clouds", then "Yes, port it". Dead Recon has a flat painted deck;
+Baltic Drive has Thornwake's cloud renderer, tuned with Tom over ~30 rounds. Ported (refs untouched):
+`Game/src/Sky/CloudNoise3D.cs` (the 2D cloud map: where cloud is and how high it grows; a 64³ Perlin-Worley noise and
+a 128³ finer Worley noise for the billows), `shaders/include/cloud_volume.gdshaderinc` (SkyCommon's cloud field and
+march, trimmed), the sky's half-resolution pass marching it, and `shaders/clouds_near.gdshader` (Baltic's CloudsNear:
+the same volume in front of the scene on a camera quad, so clouds hang in front of islands and can be flown into; it
+also draws them below the horizon and, near the cloud base, the whole sky in one pass). Baltic Drive's settings are
+fixed at the values it ships (Tom's Thornwake settings): cloud look "reference" (bright tops, flat blue-grey bases,
+fogged once via FOG_UNDO_K), rounded shape, fine detail, smooth shading, two density samples per step, cost "Low",
+turbulence within 600 m. Not ported: the simulated weather map, mountains catching cloud, fronts, the cloud sea, far
+storm cells and towers on the horizon, cirrus/mackerel layers, sun shafts.
+Ours: the weather drives cover (Clear 0.12 … Storm 1.0), storm = 1.1·darkness − 0.1, towers 0.35 (+0.3 with
+lightning), base 1500 − 400·darkness m above the sea; lit by our sun colour and our sky gradient (the ambient), the sea
+as the ground bounce. Ground shadows read the same map (clouds.gdshaderinc, no 3D warp). Low/Medium presets and the
+reflection cubemap get a flat deck from the same map. Coordinates are Baltic's (camera-relative, cloud_state.xy =
+camera world x/z + drift); the drift wraps at 600 km, where the 3D noises don't tile (a jump every few hours of storm).
+Cost: fast benchmark flight 1080p 137.2 fps (1% low 80, worst 24 ms, nothing over 33 ms) vs 208.9 fps with the
+previous clouds (D29), ≈ +2.5 ms. Room to trim (fewer light samples far away, the 128³ noise only near) if needed.
