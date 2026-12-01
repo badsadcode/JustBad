@@ -18,6 +18,7 @@ namespace JustBad.Labs;
 /// Command line (with --lab=terrain):
 ///   --overview=file.png   write a 1024² shaded map of the whole archipelago and quit (works headless)
 ///   --capture=dir         visit every viewpoint, save view_N.png into dir and quit (needs a window)
+///   --bake-far-map        headless: paint the far map (Game/world/far, D35) and quit
 ///   --collision-test      headless: drop 25 crates on the slice island, check they rest on the ground, quit
 /// </summary>
 public partial class TerrainLab : Node3D
@@ -81,6 +82,7 @@ public partial class TerrainLab : Node3D
     public override void _Ready()
     {
         var args = OS.GetCmdlineUserArgs();
+        if (args.Contains("--bake-far-map")) { FarMap.Bake(); GetTree().Quit(); return; }   // D35
         string? overview = args.FirstOrDefault(a => a.StartsWith("--overview="))?["--overview=".Length..];
         if (overview is not null)
         {

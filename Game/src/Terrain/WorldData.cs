@@ -88,6 +88,14 @@ public static class TerrainPalette
             CellularReturnType = FastNoiseLite.CellularReturnTypeEnum.Distance2Sub, CellularJitter = 1.0f,
         };
         m.SetShaderParameter("caustic_tex", new NoiseTexture2D { Width = 256, Height = 256, Seamless = true, Noise = caustic, GenerateMipmaps = true, Normalize = true });
+        // the far map (D35): baked by `--lab=terrain --bake-far-map`
+        if (ResourceLoader.Exists(FarMap.Dir + "/far_colour.png"))
+        {
+            m.SetShaderParameter("far_colour", GD.Load<Texture2D>(FarMap.Dir + "/far_colour.png"));
+            m.SetShaderParameter("far_normal", GD.Load<Texture2D>(FarMap.Dir + "/far_normal.png"));
+            m.SetShaderParameter("far_world", (float)JustBad.Core.World.WorldConst.WorldSize);
+            m.SetShaderParameter("far_on", !OS.GetCmdlineUserArgs().Contains("--no-far-map"));
+        }
         Apply(m);
         return m;
     }

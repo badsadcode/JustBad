@@ -28,6 +28,14 @@ uniform float normal_strength[8];
 uniform float blend_sharpness = 5.0;
 uniform bool pixel_mode = false;
 uniform float texels = 256.0;     // slice width in texels (pixel set)
+// the far map (D35, FarMap.cs): the archipelago painted once — the ground's average colours with the forest canopy
+// over them (alpha = canopy cover) and the terrain's normals from 31 m heights with a lumpy canopy. Far away the
+// tiling materials only mipmap to one flat colour and no trees are drawn: the far map takes over there
+uniform sampler2D far_colour : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D far_normal : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform bool far_on = false;
+uniform float far_world = 64000.0;
+uniform vec4 far_bands = vec4(800.0, 2500.0, 300.0, 1500.0);   // colour hand-over from..to, normals from..to (m)
 // far horizon mesh only: no terrain inside this circle (local x/z), the detailed tiles are there (D21)
 uniform vec2 hole_center = vec2(0.0);
 uniform float hole_radius = -1.0;
@@ -134,6 +142,23 @@ void fragment() {
 		nrm_ts += vec3(n.xy * normal_strength[i], 0.0) * w;
 	}
 	col *= pixel_mode ? 0.92 + 0.16 * macro : 0.85 + 0.3 * macro;
+
+	// far map (D35): the ground under the forest in shade from where the trees stop casting shadows; the painted
+	// colour and the baked normals take over with distance
+	float far_k = 0.0;
+	if (far_on) {
+		float dist = length(VERTEX);
+		vec2 fuv = world_pos.xz / far_world;
+		if (fuv.x > 0.0 && fuv.y > 0.0 && fuv.x < 1.0 && fuv.y < 1.0 && world_pos.y > -0.5) {
+			vec4 fc = texture(far_colour, fuv);
+			vec3 fn = normalize(texture(far_normal, fuv).xyz * 2.0 - 1.0);
+			col *= 1.0 - 0.38 * fc.a * smoothstep(120.0, 320.0, dist);
+			far_k = smoothstep(far_bands.x, far_bands.y, dist);
+			col = mix(col, fc.rgb * (0.92 + 0.16 * macro), far_k);
+			wn = normalize(mix(wn, fn, smoothstep(far_bands.z, far_bands.w, dist)));
+			nrm_ts *= 1.0 - far_k;   // the tiling normal detail is gone out there anyway
+		}
+	}
 
 	// wet at the waterline, and everywhere after rain; puddles collect on flat ground (not on rock or sand)
 	float puddle_mask = smoothstep(0.55, 0.75, texture(detail, wrap(p) / 23.0).r) * smoothstep(0.985, 0.998, wn.y)

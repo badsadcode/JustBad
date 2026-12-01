@@ -180,17 +180,41 @@ public sealed class VegetationScatter
         new(x, (float)y - 0.15f, z, species, (int)(Noise.Hash((int)h, 5, _seed) & 1),
             1 - scaleSpread / 2 + scaleSpread * R(h, 6), R(h, 7) * MathF.Tau, layer);
 
+    /// <summary>How much of the ground a zone's canopy covers seen from far away (D35: the far map paints the forest
+    /// where trees are no longer drawn). Matches the densities of the scatter rules by eye.</summary>
+    public static float CanopyCover(Zone zone) => zone switch
+    {
+        Zone.Jungle => 0.92f, Zone.Mangrove => 0.85f, Zone.Plantation => 0.7f, Zone.Pine => 0.62f, Zone.Strand => 0.45f,
+        Zone.Montane => 0.3f, Zone.Meadow => 0.2f, Zone.Dry => 0.18f, Zone.Beach => 0.12f, Zone.Town => 0.1f, _ => 0f,
+    };
+
+    /// <summary>The trees that make up a zone's canopy (big and mid layers, weighted by how many stand per m²;
+    /// plantations: the crops).</summary>
+    public static List<(int Species, float Weight)> ZoneTrees(Zone zone)
+    {
+        var list = new List<(int, float)>();
+        if (zone == Zone.Plantation) { list.AddRange(Crops); return list; }
+        foreach (var layer in new[] { Layer.Big, Layer.Mid })
+            if (Rules.TryGetValue((layer, zone), out var pick))
+                foreach (var c in pick.Choices) list.Add((c.Species, c.Weight * pick.Keep / (float)(Spacing[(int)layer] * Spacing[(int)layer])));
+        return list;
+    }
+
+    /// <summary>A plantation point is an open field or a track (no crop) here.</summary>
+    public bool PlantationOpen(double x, double z)
+    {
+        long bx = (long)Math.Floor(x / Block), bz = (long)Math.Floor(z / Block);
+        double fx = x - bx * Block, fz = z - bz * Block;
+        return fx < BlockMargin || fz < BlockMargin || R(Noise.Hash((int)bx, (int)bz, _seed + 31337), 1) < 0.25f;
+    }
+
     /// <summary>The zone at a point, and the ground height there. <paramref name="flat"/>: skip the slope (four more
     /// terrain samples) and take the ground as level — the plantation rows, ~33 000 points per km², use it (fields are
     /// flat farmland; one terrain sample instead of five made far cells build ~4× faster).</summary>
     public (Zone Zone, double Height) ZoneAt(double x, double z, bool flat = false)
     {
         var s = _terrain.Sample(x, z);
-        double hgt = s.Height;
-        if (hgt < -0.9) return (Zone.None, hgt);
-        foreach (var (kx, kz, r) in _keepOut)
-            if ((x - kx) * (x - kx) + (z - kz) * (z - kz) < r * r) return (Zone.None, hgt);
-
+        if (s.Height < -0.9) return (Zone.None, s.Height);
         // slope from four nearby heights
         double normalY = 1;
         if (!flat)
@@ -200,13 +224,23 @@ public sealed class VegetationScatter
             double hz = _terrain.Height(x, z + d) - _terrain.Height(x, z - d);
             normalY = 2 * d / Math.Sqrt(hx * hx + hz * hz + 4 * d * d);
         }
+        return (ZoneFrom(x, z, s, normalY), s.Height);
+    }
+
+    /// <summary>The zone for a terrain sample already taken and its slope (normalY: up component of the normal).</summary>
+    public Zone ZoneFrom(double x, double z, TerrainSample s, double normalY)
+    {
+        double hgt = s.Height;
+        if (hgt < -0.9) return Zone.None;
+        foreach (var (kx, kz, r) in _keepOut)
+            if ((x - kx) * (x - kx) + (z - kz) * (z - kz) < r * r) return Zone.None;
 
         // mangroves: flat, sheltered waterline in the Keys, Saint Orlan, Isla Brava and Green Spine, in patches
         if (hgt < 1.0 && normalY > 0.97 && s.CoastDistance > -70 && s.CoastDistance < 45
             && (s.Region is Region.ForgottenKeys or Region.SaintOrlan or Region.IslaBrava or Region.GreenSpine or Region.Sea)
             && Noise.Fbm(x, z, 420, 3, _seed + 91) > 0.05)
-            return (Zone.Mangrove, hgt);
-        if (hgt < 0.6 || normalY < 0.72) return (Zone.None, hgt);   // the sea, the wet sand, cliffs
+            return Zone.Mangrove;
+        if (hgt < 0.6 || normalY < 0.72) return Zone.None;   // the sea, the wet sand, cliffs
 
         Span<float> rw = stackalloc float[WorldAtlas.RegionCount];
         Span<float> sw = stackalloc float[TerrainSurface.Count];
@@ -214,20 +248,20 @@ public sealed class VegetationScatter
         TerrainSurface.Weights(s, normalY, rw, x, z, sw);
         float sand = sw[(int)Surface.Sand], jungle = sw[(int)Surface.Jungle], rock = sw[(int)Surface.Rock];
         float laterite = sw[(int)Surface.Laterite], ash = sw[(int)Surface.Ash], fields = sw[(int)Surface.Fields];
-        if (rock > 0.5f || ash > 0.4f) return (Zone.None, hgt);
-        if (hgt > 950) return (Zone.Montane, hgt);
+        if (rock > 0.5f || ash > 0.4f) return Zone.None;
+        if (hgt > 950) return Zone.Montane;
         foreach (var (tx, tz, r) in _towns)
-            if ((x - tx) * (x - tx) + (z - tz) * (z - tz) < r * r) return (sand > 0.5f ? Zone.Beach : Zone.Town, hgt);
-        if (sand > 0.5f) return (Zone.Beach, hgt);
-        if (s.CoastDistance < 220 && hgt < 14) return (Zone.Strand, hgt);
-        if (fields > 0.4f) return (Zone.Plantation, hgt);
-        if (laterite > 0.4f) return (Zone.Dry, hgt);
+            if ((x - tx) * (x - tx) + (z - tz) * (z - tz) < r * r) return sand > 0.5f ? Zone.Beach : Zone.Town;
+        if (sand > 0.5f) return Zone.Beach;
+        if (s.CoastDistance < 220 && hgt < 14) return Zone.Strand;
+        if (fields > 0.4f) return Zone.Plantation;
+        if (laterite > 0.4f) return Zone.Dry;
         // the jungle thins out up the volcano's flanks
-        if (jungle > 0.45f && (hgt < 650 || Noise.Fbm(x, z, 300, 2, _seed + 17) > (hgt - 650) / 300 - 0.5)) return (Zone.Jungle, hgt);
+        if (jungle > 0.45f && (hgt < 650 || Noise.Fbm(x, z, 300, 2, _seed + 17) > (hgt - 650) / 300 - 0.5)) return Zone.Jungle;
         if (s.Region is Region.NorthernReach or Region.CapeMeridian)
-            return (Noise.Fbm(x, z, 700, 3, _seed + 23) > -0.05 ? Zone.Pine : Zone.Meadow, hgt);
-        if (s.Region == Region.PortAurora) return (Zone.Dry, hgt);
-        return (Zone.Meadow, hgt);
+            return Noise.Fbm(x, z, 700, 3, _seed + 23) > -0.05 ? Zone.Pine : Zone.Meadow;
+        if (s.Region == Region.PortAurora) return Zone.Dry;
+        return Zone.Meadow;
     }
 
     private static int Choose((int Species, float Weight)[] choices, float r)

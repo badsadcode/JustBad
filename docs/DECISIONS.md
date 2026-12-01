@@ -391,3 +391,20 @@ plantation rows in 3D out to 450 m). Before the trees: 137 fps, 0. Open: the bur
 time, only 8 of 33 near an origin rebase) — a GPU-side profiling pass; plantation 3D range; impostors should stay until
 their 3D cell exists (no hole at any speed); the far terrain gets a painted forest/colour/normal map (Tom: how Just
 Cause has no bald distance), then impostors further out.
+
+## D35 — The far map: the archipelago painted once (2026-12-01)
+Tom: how does Just Cause have no bald land in the distance — and "the distant mountains' texture changes as you get
+closer". Big open-world games paint the far land once (colour + normal map of the whole world) and blend to tiling
+materials up close. `Terrain/FarMap.cs` bakes Game/world/far (`--lab=terrain --bake-far-map`, headless, 3.8 s;
+re-bake when the terrain or the scatter rules change): 2048² over 64 km (31.25 m a pixel) —
+* far_colour (sRGB): the ground materials' recorded averages by Core's surface weights, with the forest canopy painted
+  over where VegetationScatter grows trees (zone canopy cover from `VegetationScatter.CanopyCover`, the zone's leaf
+  colour from its species' pixel-art leaves × 0.72 crown shade, clumps and gaps by noise; plantation open fields and
+  tracks bare); alpha = canopy cover;
+* far_normal: world normals from heights 31 m apart (the far mesh has 128 m between vertices), plus a lumpy canopy.
+terrain.gdshader: the ground under forest in shade from 120–320 m (where the lighter trees stop casting shadows),
+the far colour from 800 → 2500 m, the baked normals from 300 → 1500 m (tiling normal detail fades out with them).
+`--no-far-map` to compare. Cost: none measurable (fast flight 116.4 fps vs 117.8).
+Core: `ZoneFrom(x, z, sample, normalY)` (the scatter's zone rules for a sample already taken), `CanopyCover`,
+`ZoneTrees`, `PlantationOpen`.
+Next ideas: impostors to stay until their 3D cell exists; cluster impostors further out; a GPU-driven scatter.
