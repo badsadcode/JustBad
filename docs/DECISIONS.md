@@ -337,3 +337,19 @@ terrain. `--lab=vegetation`: every species in rows by zone, both forms, named; L
 every species loads, matches its catalogue height, stands on y = 0 and got our materials (in RUN_TESTS).
 Next: Tom approves the look; then the scatter (by surface, height, slope, region; deterministic per cell), far
 impostors (Baltic Drive's tree system from Thornwake is the candidate), trunk collision, a benchmark.
+
+## D33 — Leaves get their own light: through the leaves, wrapped, crown shade (2026-12-01)
+Tom, on the Vegetation Lab: the shapes are good, but the foliage needs a proper shader, "like subsurface scattering".
+The leaves (vegetation_leaves via include/vegetation.gdshaderinc) now light themselves in light():
+* a wrapped diffuse (0.45): a crown is a translucent mass, light reaches round its edge;
+* transmission: light coming through the leaves toward the eye — a tight lobe looking toward the light and a broad
+  one from any lit back side — tinted yellow-green, strongest on the crown's outer leaves (thin) and weak in its core;
+  backlit crowns glow lime against a low sun (new viewpoint 9 looks west along the jungle giants);
+* a small waxy sheen (0.05, exponent 64; 0.18/36 painted whitish blotches: the bent normals catch one highlight over
+  big areas);
+* normals bent 70% toward "out of the crown", using each species' real crown (centre and half size of its leaf
+  surface, measured from the near mesh by Vegetation.cs), the same normal on both sides of a card (the old code
+  flipped it on back faces, undoing the rounding);
+* crown shade: ambient occlusion from the depth in the crown and its underside (0.5 at the core);
+* colour variation per leaf cluster (lighter/yellower ↔ darker/bluer) and per tree.
+Bark keeps Godot's lighting.

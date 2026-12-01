@@ -38,6 +38,7 @@ public partial class VegetationLab : Node3D
     private readonly List<(MeshInstance3D Near, MeshInstance3D Far)> _trees = new();
     private readonly List<Label3D> _labels = new();
     private readonly List<(Vector3 Eye, Vector3 At, string Name)> _views = new();
+    private (Vector3 Eye, Vector3 At) _backlit;
     private int _lodMode;            // 0 auto, 1 near only, 2 far only
     private Label? _hud;
     private string? _captureDir;
@@ -143,12 +144,15 @@ public partial class VegetationLab : Node3D
             float back = Math.Clamp(tallest * 1.1f, 14, 55);
             float mid = Math.Min(x * 0.5f, 60);
             _views.Add((new Vector3(mid - back * 0.4f, 1.8f + tallest * 0.12f, z - back), new Vector3(mid, tallest * 0.4f, z), title));
+            if (title.StartsWith("Jungle giants")) _backlit = (new Vector3(Math.Min(x, 160) + 25, 4, z - 6), new Vector3(Math.Min(x, 160) - 60, 16, z));
             z += Math.Max(rowDepth, 10) + 22;
         }
         // an overview, and a close look at one crown (the pixels)
         _views.Insert(0, (new Vector3(-40, 60, -60), new Vector3(60, 0, z * 0.45f), "Overview"));
         var kapok = _trees.First(t => t.Near.Name == "kapok_A").Near.Position;
         _views.Add((kapok + new Vector3(-9, 22, -16), kapok + new Vector3(0, 21, 0), "Close: the kapok's crown"));
+        // looking west along the jungle giants: into a low evening sun (the leaves lit through; try --time=17)
+        _views.Add((_backlit.Eye, _backlit.At, "Into the sun (west) along the jungle giants"));
         return z;
     }
 

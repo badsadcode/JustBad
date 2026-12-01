@@ -73,11 +73,27 @@ public static class Vegetation
         {
             string name = mesh.SurfaceGetMaterial(i)?.ResourceName ?? "";
             string slot = (name.Contains('|') ? name[(name.LastIndexOf('|') + 1)..] : name).Trim().ToLowerInvariant().Replace(' ', '_');
-            if (mats.TryGetValue(slot, out var m)) mesh.SurfaceSetMaterial(i, m);
+            if (mats.TryGetValue(slot, out var m))
+            {
+                mesh.SurfaceSetMaterial(i, m);
+                if (lod == 0 && m.Shader.ResourcePath.EndsWith("leaves.gdshader") && !m.HasMeta("crown")) MeasureCrown(m, mesh, i);
+            }
             else GD.PushWarning($"Vegetation: {s.Id} {form} lod{lod}: surface '{name}' has no material slot");
         }
         _meshes[(s.Id, form, lod)] = mesh;
         return mesh;
+    }
+
+    /// <summary>The leaf mass's middle and half size, from the first near mesh loaded (D33): the leaves' crown shading.</summary>
+    private static void MeasureCrown(ShaderMaterial m, Mesh mesh, int surface)
+    {
+        var verts = (Vector3[])mesh.SurfaceGetArrays(surface)[(int)Godot.Mesh.ArrayType.Vertex];
+        if (verts.Length == 0) return;
+        Vector3 lo = verts[0], hi = verts[0];
+        foreach (var v in verts) { lo = lo.Min(v); hi = hi.Max(v); }
+        m.SetShaderParameter("crown_centre", (lo + hi) * 0.5f);
+        m.SetShaderParameter("crown_extent", ((hi - lo) * 0.5f).Max(new Vector3(0.2f, 0.2f, 0.2f)));
+        m.SetMeta("crown", true);
     }
 
     /// <summary>The species' materials by slot ("wood", "foliage", ...), built once.</summary>
