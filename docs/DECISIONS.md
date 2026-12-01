@@ -298,3 +298,22 @@ reflection cubemap get a flat deck from the same map. Coordinates are Baltic's (
 camera world x/z + drift); the drift wraps at 600 km, where the 3D noises don't tile (a jump every few hours of storm).
 Cost: fast benchmark flight 1080p 137.2 fps (1% low 80, worst 24 ms, nothing over 33 ms) vs 208.9 fps with the
 previous clouds (D29), ≈ +2.5 ms. Room to trim (fewer light samples far away, the 128³ noise only near) if needed.
+
+## D31 — Light model after Dead Recon: a silver moon opposite the sun, blue nights, keyed light, a split-tone grade (2026-12-01)
+Tom: Dead Recon's light "reminds me of Valheim … on one side a blueish silver glow from the moon, from the other warm
+sun light". What Dead Recon's TimeOfDay does, ported as `Core/Sky/LightModel.cs` (pure, LightModelTests) and applied by
+Atmosphere.cs:
+* the moon is a second sun: placed opposite the sun's azimuth, 8° up at sunset, highest at midnight; cold silver-blue
+  (0.62, 0.72, 1.0), 0.4 × (0.6 + 0.4 × full) — phases kept but subtle, as Tom agreed — casting shadows (400 m), lit
+  in the volumetric fog; it starts lighting while the sun is still 5° up, so at dusk both light the world: gold toward
+  the sunset, silver toward the moon (viewpoint 15 faces west, 14 east-north-east). The sky draws the moon there too
+  (no longer SkyClock's real moon path);
+* nights are blue and readable: the sky's night colours (0.03, 0.05, 0.12) / (0.07, 0.10, 0.18), fog likewise, ambient
+  0.28–0.32, exposure 1.2;
+* sun colour, strength, ambient and exposure keyed by the sun's elevation, mornings (pinker) and evenings (more
+  orange) apart; noon is exactly the light before;
+* the grade as a 32³ lookup table on the environment (Game/src/Sky/ColorGrade.cs, rebuilt only when it moves): cool
+  shadows / warm highlights always, golden at golden hour, blue and desaturated (0.55) at night, flat in rain — Dead
+  Recon's numbers. Replaces the fixed +7% contrast / +8% saturation (F8 still compares).
+Not ported: Dead Recon's post pass (haze glow toward the sun, screen-space god rays, vignette, grain) — the god rays
+wait for the sun shafts.

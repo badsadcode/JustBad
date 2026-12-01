@@ -32,6 +32,7 @@ public partial class Atmosphere : Node
     private DirectionalLight3D _moon = null!;
     private ShaderMaterial _sky = null!, _near = null!;
     private MeshInstance3D? _nearQuad;
+    private readonly ColorGrade _grade = new();
     private double _driftX, _driftZ, _cloudTime;
     private GpuParticles3D? _rain;
     private double _flash, _nextFlash = 3;
@@ -69,7 +70,8 @@ public partial class Atmosphere : Node
         AddChild(Environment);
 
         Sun = new DirectionalLight3D { Name = "Sun", ShadowEnabled = true, DirectionalShadowMaxDistance = 2500, ShadowBlur = 1.2f };
-        _moon = new DirectionalLight3D { Name = "Moon", ShadowEnabled = false, LightColor = new Color(0.62f, 0.70f, 0.95f) };
+        _moon = new DirectionalLight3D { Name = "Moon", ShadowEnabled = false, DirectionalShadowMaxDistance = 400, ShadowBlur = 2,
+            LightColor = new Color(0.62f, 0.72f, 1.0f), LightVolumetricFogEnergy = 1.2f };   // the fog catches it: a silver haze
         AddChild(Sun);
         AddChild(_moon);
         GraphicsSettings.Apply(this);
@@ -86,22 +88,26 @@ public partial class Atmosphere : Node
         var w = Current;
 
         var sunDir = ToGodot(SkyClock.SunDirection(GameHours));
-        var moonDir = ToGodot(SkyClock.MoonDirection(GameHours));
         double day = SkyClock.Daylight(GameHours);
         float elev = sunDir.Y;
         float sunset = Mathf.Clamp(1 - Mathf.Abs(elev) / 0.32f, 0, 1) * (float)Math.Clamp(day * 1.6 + 0.2, 0, 1);
         double phase = SkyClock.MoonPhase(GameHours);
-        float moonLight = (float)(0.5 - 0.5 * Math.Cos(phase * 2 * Math.PI));
+        float moonLight = (float)(0.6 + 0.4 * (0.5 - 0.5 * Math.Cos(phase * 2 * Math.PI)));   // phases subtle (D31)
 
-        // lights
+        // lights (D31, LightModel: keyed sun colour and strength; the moon a second, silver sun opposite it, rising as
+        // it sets, phases shown subtly)
         var overcast = (float)(w.CloudCover * (0.35 + 0.65 * w.CloudDarkness));
+        var light = LightModel.At(GameHours, overcast, w.Rain);
+        var moonDir = ToGodot(light.MoonDirection);
         Sun.LookAtFromPosition(Vector3.Zero, -sunDir, Mathf.Abs(sunDir.Y) > 0.99f ? Vector3.Forward : Vector3.Up);
-        Sun.LightEnergy = (float)(1.5 * Mathf.SmoothStep(-0.03f, 0.12f, elev) * (1 - 0.8 * overcast));
-        Sun.LightColor = new Color(1.0f, 0.62f, 0.38f).Lerp(new Color(1.0f, 0.96f, 0.91f), Mathf.SmoothStep(0.0f, 0.45f, elev));
+        Sun.LightEnergy = light.SunEnergy;
+        Sun.LightColor = new Color(light.SunColor.X, light.SunColor.Y, light.SunColor.Z);
         Sun.ShadowEnabled = Sun.LightEnergy > 0.05f && GraphicsSettings.Current.Shadows;
         Sun.Visible = Sun.LightEnergy > 0.001f;
         _moon.LookAtFromPosition(Vector3.Zero, -moonDir, Mathf.Abs(moonDir.Y) > 0.99f ? Vector3.Forward : Vector3.Up);
-        _moon.LightEnergy = (float)(0.14 * moonLight * (1 - day) * Mathf.SmoothStep(-0.02f, 0.1f, moonDir.Y) * (1 - 0.7 * overcast));
+        _moon.LightEnergy = light.MoonEnergy;
+        _moon.LightColor = new Color(light.MoonColor.X, light.MoonColor.Y, light.MoonColor.Z);
+        _moon.ShadowEnabled = light.MoonEnergy > 0.08f && GraphicsSettings.Current.Shadows;
         _moon.Visible = _moon.LightEnergy > 0.002f;
 
         // lightning
@@ -147,17 +153,20 @@ public partial class Atmosphere : Node
         RenderingServer.GlobalShaderParameterSet("sun_dir_g", sunDir);
         AttachNearClouds();
 
-        // colour grading: a touch more contrast and saturation; warmer at golden hour (F8 to compare)
+        // colour grading (D31): the moment's grade as a lookup table — cool shadows and warm light, golden at golden hour,
+        // blue at night, flat in rain (F8 to compare)
         var grade = Environment.Environment;
         grade.AdjustmentEnabled = LookSettings.Grading;
-        grade.AdjustmentContrast = 1.07f;
-        grade.AdjustmentSaturation = 1.08f + 0.08f * sunset;
+        grade.AdjustmentContrast = 1.0f;
+        grade.AdjustmentSaturation = 1.0f;
         grade.AdjustmentBrightness = 1.0f;
+        if (_grade.Update(light.Grade) || grade.AdjustmentColorCorrection is null) grade.AdjustmentColorCorrection = _grade.Texture;
+        grade.TonemapExposure = light.Exposure;
 
         // environment: ambient, fog, exposure-ish
         var env = Environment.Environment;
         env.AmbientLightSkyContribution = 1.0f;
-        env.AmbientLightEnergy = (float)((0.35 + 0.65 * day) * (1 + 0.7 * overcast)) + flash * 2;   // grey days: soft light from everywhere
+        env.AmbientLightEnergy = light.Ambient + flash * 2;   // grey days: soft light from everywhere; nights blue and readable
         env.BackgroundEnergyMultiplier = 1.0f;
         var horizon = HorizonColour(day, sunset, w);
         bool under = Ocean.Instance?.CameraUnderwater == true;
@@ -211,7 +220,7 @@ public partial class Atmosphere : Node
 
     private static Color HorizonColour(double day, float sunset, WeatherSample w)
     {
-        var night = new Color(0.012f, 0.02f, 0.035f);
+        var night = new Color(0.06f, 0.085f, 0.15f);   // blue nights (D31)
         var dayC = new Color(0.62f, 0.76f, 0.92f);
         var dusk = new Color(1.0f, 0.55f, 0.30f);
         var c = night.Lerp(dayC, (float)day).Lerp(dusk, sunset * 0.3f);

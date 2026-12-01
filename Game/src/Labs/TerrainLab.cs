@@ -40,6 +40,7 @@ public partial class TerrainLab : Node3D
         new("On the beach, looking out to sea",      52.19, 47.828, 0, 52.19, 48.4, 0),
         new("High over the open sea",                38.0, 64.0, 2000, 41.5, 61.0, 0),
         new("Looking up at the clouds",              41.0, 62.6, 5, 44.0, 57.0, 1400),
+        new("Keys at sea level, facing west",        45.2, 62.4, 6,   38.0, 62.6, 0),
     };
 
     private OriginService _origin = null!;

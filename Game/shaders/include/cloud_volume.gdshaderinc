@@ -39,7 +39,8 @@ global uniform vec4 cloud_wind;
 vec3 sky_gradient(vec3 d) {
 	float h = clamp(d.y, 0.0, 1.0);
 	vec3 day_zenith = vec3(0.07, 0.24, 0.66), day_horizon = vec3(0.55, 0.70, 0.90);
-	vec3 night_zenith = vec3(0.002, 0.004, 0.012), night_horizon = vec3(0.012, 0.02, 0.035);
+	// nights blue and readable, not black (D31, after Dead Recon)
+	vec3 night_zenith = vec3(0.03, 0.05, 0.12), night_horizon = vec3(0.07, 0.10, 0.18);
 	vec3 dusk_horizon = vec3(1.00, 0.48, 0.20), dusk_zenith = vec3(0.10, 0.14, 0.32);
 	vec3 zenith = mix(night_zenith, mix(day_zenith, dusk_zenith, sunset * 0.6), daylight);
 	vec3 horizon = mix(night_horizon, day_horizon, daylight);
