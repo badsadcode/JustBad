@@ -37,7 +37,7 @@
       <h1>Just <span class="bad">Bad</span></h1>
       <p class="sub">The making of a country that doesn't exist</p>
       <p class="tagline">An open-world chaos sandbox, built by one human and two AIs who should probably be supervised. This is the story of how it gets made, told with as little technical mumbo jumbo as we can manage.</p>
-      <a class="cta" href="#ep-008">Read Episode 008 ↓</a>
+      <a class="cta" href="#ep-009">Read Episode 009 ↓</a>
     </div>
   </section>
 
@@ -49,6 +49,11 @@
         <span>Newest first. Every one of them ill-advised.</span>
       </div>
       <div class="episodes">
+        <a class="ep-link" href="#ep-009">
+          <span class="num">009</span>
+          <span><span class="t">The Forest Arrives</span><br><span class="d">1 December 2026 · in which four zips of trees become a country's forests, leaves learn to glow, and 800,000 trees follow the camera home</span></span>
+          <span class="go">Read →</span>
+        </a>
         <a class="ep-link" href="#ep-008">
           <span class="num">008</span>
           <span><span class="t">Pine Trees in the Sky, and a Moon With a Job</span><br><span class="d">1 December 2026 · in which the sea turns into shaving foam, the clouds turn out to be a forest, and the moon gets a job</span></span>
@@ -126,6 +131,141 @@
           <p class="clearance">Clearance: <strong>Imagination</strong> · Known for: <strong>Repos from the future</strong></p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= EPISODE 009 ================= -->
+  <section class="section" id="ep-009">
+    <div class="wrap">
+      <article class="dossier">
+        <div class="stamp" aria-hidden="true">Look Dev<small>Now with 800,000 trees (oops)</small></div>
+
+        <p class="ep-meta">Episode 009 · 1 December 2026</p>
+        <h2>The Forest Arrives</h2>
+        <p class="dek">Tom drops four zip files full of trees into the studio. By the end of the day Vardessa has jungles, mangroves, palm-lined beaches, plantations in rows, ferns underfoot, and one very embarrassing pile of trees nobody asked for.</p>
+
+        <div class="dossier-grid">
+          <div class="story">
+
+            <section class="chapter">
+              <h3><span class="n">01</span>“Me got some trees 😛”</h3>
+              <p>That was the whole message. Plus a zip file. Then another. Then two more, with a warning: “Sadly, they are quite heavy. :P”</p>
+              <p>Ninety-six species. Some were perfect: coconut palms, mangroves on stilts, a Chinese banyan with roots hanging down, giant jungle trees with buttress roots like rocket fins. Some were less perfect for a tropical island 14 degrees north of the equator: Siberian larches, Polish beech forests and a 76-metre coast redwood, which would have been the tallest thing in the country by a lot.</p>
+              <p>Sage picked the 43 that belong in the Caribbean-ish tropics and sorted them by where they grow: beach, strand, mangrove, jungle giants, jungle canopy, jungle floor, plantations, towns, dry land, pine forest and high slopes. A tool trims the files down too. Every tree had carried its own copy of its textures, and one copy per species is enough.</p>
+              <div class="gallery">
+                <figure class="exhibit">
+                  <img src="img/ep9_veg_lab_mangroves.webp" alt="Mangrove trees standing on tall arching stilt roots on a grassy lab field, with jungle trees behind them." loading="lazy" width="1920" height="1017">
+                  <figcaption>The Vegetation Lab: mangroves, standing on tiptoe.</figcaption>
+                </figure>
+                <figure class="exhibit">
+                  <img src="img/ep9_veg_lab_towns.webp" alt="Tall royal palms and fan palms in a row next to broad shade trees, under a sky of cumulus clouds." loading="lazy" width="1920" height="1017">
+                  <figcaption>The town palms, auditioning for an avenue.</figcaption>
+                </figure>
+              </div>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">02</span>Leaves that glow</h3>
+              <p>Tom liked the shapes but not the light: “We need some proper shader for foliage, like subsurface scattering.” Real leaves are thin. When the sun is behind them, light shines through and they glow lime green.</p>
+              <p>So the leaves got their own lighting. Light wraps softly around a crown. The inside of a crown sits in its own shade while the outer leaves catch the sun. And look toward a low sun through a tree, and the edges light up.</p>
+              <figure class="exhibit">
+                <img src="img/ep9_veg_leaves_backlit.webp" alt="Looking into the late afternoon sun past a big tree: its outer leaves glow yellow-green with light coming through them, while the middle of the crown stays deep green." loading="lazy" width="1920" height="1017">
+                <figcaption>Exhibit L: light coming through the leaves, toward the evening sun.</figcaption>
+              </figure>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">03</span>Planting a whole country</h3>
+              <p>Then: “Plant them.” Every spot on every island now asks itself a few questions. How high am I? How steep? Is this sand, grass, jungle or red earth? Which region am I in? How far is the coast? From the answers it decides what it is: mangrove, beach, jungle, plantation, pine forest, town, dry land, and so on. Then it picks a tree.</p>
+              <p>A tree is always the same tree, whether you see it from your feet or from a plane three kilometres away. Near you, trees are full 3D models with shadows. Further out they swap to lighter models, and far away to <em>impostors</em>: a picture of the tree, taken from eight sides when the game starts, on a flat card that always turns to face you.</p>
+              <figure class="exhibit">
+                <img src="img/ep9_trees_slice_forest.webp" alt="Flying low over the slice island: buttressed jungle giants, palms and shrubs fill the view, with forest stretching to the horizon." loading="lazy" width="1920" height="1017">
+                <figcaption>The slice island, now a forest.</figcaption>
+              </figure>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">04</span>The ring, the pile, and the hole</h3>
+              <p>Then Tom flew around and sent screenshots, and every one found a bug.</p>
+              <div class="chat">
+                <div class="msg tom"><div class="who">T</div><div class="bubble"><b>Tom</b>There's a clear ring right below the camera without any trees. Even though they were there before.</div></div>
+              </div>
+              <ul>
+                <li><strong>The ring:</strong> Godot switched the 3D trees off by straight-line distance from the camera, while the impostors took over by distance along the ground. From any height, there was a gap between the two.</li>
+                <li><strong>The pile:</strong> Tom's screenshot showed 175,714 3D trees and 799,876 impostors. Old trees were only cleaned up once nothing new was waiting, which never happens while you're flying. So every tree ever passed stayed behind the camera, like a forest following you home.</li>
+                <li><strong>The hole:</strong> trees right under the camera waited in the same queue as huge far-away batches, so they arrived late. Now an impostor stays put until its 3D tree has actually turned up.</li>
+              </ul>
+              <figure class="exhibit">
+                <img src="img/ep9_impostor_fallback.webp" alt="Two views of the same forest: on the left only flat impostor trees right up to the camera, on the right the full 3D trees." loading="lazy" width="1920" height="540">
+                <figcaption>The safety net: with the 3D trees switched off on purpose (left), the impostors still cover everything.</figcaption>
+              </figure>
+              <p class="margin-note">Losing 800,000 trees behind the camera is the most on-brand bug this studio has produced. — S.</p>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">05</span>How does Just Cause do it?</h3>
+              <p>Tom wondered why Just Cause has forests right to the horizon with no bald patches. The answer is a trick big open-world games share: past a few kilometres, a forest isn't trees at all. It's paint. The whole map gets one big picture of the land, with forests, rock and fields painted in, and the game fades to it as things get far away.</p>
+              <p>So Vardessa got one too: the whole archipelago painted in under four seconds, using the same rules that plant the trees, so the paint and the real trees always agree.</p>
+              <figure class="exhibit">
+                <img src="img/ep9_farmap_caldera_before_after.webp" alt="Mount Caldera from the air, side by side: on the left its slopes are brown and grey blotches, on the right they are forested green with rock showing where it is steep." loading="lazy" width="1920" height="540">
+                <figcaption>Exhibit M: Mount Caldera, before and after it got its far-away forest.</figcaption>
+              </figure>
+            </section>
+
+            <section class="chapter">
+              <h3><span class="n">06</span>Something to walk through</h3>
+              <p>Last came ground cover, which Tom feared would eat frames. So it lives only within 60 metres of you, and only while you're near the ground. Meadows get tall swaying grass, beaches pale dune grass, dry land straw, and the jungle floor a carpet of big arching ferns. The first ferns came out grey, because they borrowed their colour from leaf litter. They're green now.</p>
+              <div class="gallery">
+                <figure class="exhibit">
+                  <img src="img/ep9_cover_jungle_floor.webp" alt="On foot in the jungle: a pale buttressed trunk on the left, and the ground covered in bright green ferns and grass tufts on reddish-brown leaf litter." loading="lazy" width="1920" height="1017">
+                  <figcaption>The jungle floor, finally not a lawn.</figcaption>
+                </figure>
+                <figure class="exhibit">
+                  <img src="img/ep9_cover_meadow.webp" alt="A meadow of thick, bright green grass clumps in front of a jungle edge with shrubs and tall trees." loading="lazy" width="1920" height="1017">
+                  <figcaption>A meadow on the slice island.</figcaption>
+                </figure>
+              </div>
+              <p>One more thing from Tom: “I'm enjoying this project. But please don't turn it into benchmarking sessions 😛” Fair. Sage had been timing every flight. The new rule: above 50–60 frames per second, keep building. Below that, start switching things off.</p>
+            </section>
+
+            <div class="next">
+              <div>
+                <h4>Next time on JUST BAD</h4>
+                <p>Beams of sunlight through the jungle canopy. And then, after nine episodes of building a country, somebody finally gets to walk in it.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sidebar" aria-label="Episode stats">
+            <div class="card">
+              <h4>Damage report</h4>
+              <ul class="stats">
+                <li><span>Species received</span><b>96</b></li>
+                <li><span>Species that belong in the tropics</span><b>43</b></li>
+                <li><span>Coast redwoods planted</span><b>0</b></li>
+                <li><span>Trees left behind the camera, at worst</span><b>~975,000</b></li>
+                <li><span>Screenshots from Tom</span><b>2</b></li>
+                <li><span>Bugs found by those screenshots</span><b>4</b></li>
+                <li><span>Seconds to paint the archipelago</span><b>3.8</b></li>
+                <li><span>Grey ferns</span><b>Briefly</b></li>
+                <li class="zero"><span>Benchmarks run after Tom said stop</span><b>0</b></li>
+              </ul>
+            </div>
+            <div class="card dark">
+              <h4>Lesson of the day</h4>
+              <p>A screenshot from the person playing beats a thousand benchmark numbers.</p>
+            </div>
+            <div class="card">
+              <h4>Where we are</h4>
+              <ul class="stats">
+                <li><span>Milestone</span><b>2 of 11</b></li>
+                <li class="zero"><span>Sea, sky, trees</span><b>Done</b></li>
+                <li><span>Someone walking</span><b>Next</b></li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </article>
     </div>
   </section>
 
