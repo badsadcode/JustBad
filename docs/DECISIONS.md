@@ -317,3 +317,23 @@ Atmosphere.cs:
   Recon's numbers. Replaces the fixed +7% contrast / +8% saturation (F8 still compares).
 Not ported: Dead Recon's post pass (haze glow toward the sun, screen-space god rays, vignette, grain) — the god rays
 wait for the sun shafts.
+
+## D32 — The tree palette: 43 tropical species from Tom's vegetation packs, and the Vegetation Lab (2026-12-01)
+Tom dropped four packs (Vegetation_Pack, Tree_Expansion, Jungle_Trees, Taiga_Tundra_Islands: 96 species, forms A/B,
+LOD0/LOD1, stylised procedural GLBs). Vardessa is tropical (14° N), so 43 are kept, each tagged with the zones it will
+grow in: beach, strand, mangrove, jungle_emergent/canopy/gap/under, plantation, town, dry, pine (Italian stone pine
+standing in for Caribbean pine), montane, ground. Left out: Siberian taiga, tundra, the Polish forests, redwoods and the
+temperate/boreal species. `tools/vegetation/import_vegetation.py` (deterministic, re-runnable) writes
+Game/assets/vegetation: GLBs with the geometry only (every file embedded the same textures; the game uses its own
+shaders), each species' bark and leaf textures once — the original and a pixel-art version at ~34–36 px/m (box-down
+-scaled 4–5×, 1-bit alpha, ≤16 colours for leaves, ≤12 for bark, colour bled into the cut-out so mipmaps don't fringe) —
+and vegetation.json (names, zones, heights, triangles, materials). 39 MB, mostly geometry.
+Shaders: vegetation_bark / vegetation_leaves (one include, two shaders: writing ALPHA anywhere would put the bark in
+the transparent pass). The terrain's anti-aliased pixel filter; the whole tree bends downwind and sways (more the taller
+and windier, world_wind), leaves flutter; leaf normals bent outward from the crown (shades as a rounded mass, not cards);
+light through the leaves (backlight); alpha boosted with the mip level so distant crowns don't thin out; cloud
+shadows. `World/Vegetation.cs` loads species, meshes and shared materials; F4 switches pixel art / original like the
+terrain. `--lab=vegetation`: every species in rows by zone, both forms, named; LOD auto/near/far (L); `--test` checks
+every species loads, matches its catalogue height, stands on y = 0 and got our materials (in RUN_TESTS).
+Next: Tom approves the look; then the scatter (by surface, height, slope, region; deterministic per cell), far
+impostors (Baltic Drive's tree system from Thornwake is the candidate), trunk collision, a benchmark.

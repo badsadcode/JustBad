@@ -23,4 +23,6 @@ echo == Ocean: the same on the FFT sea (needs a window: compute shaders; headles
 "%godot%" --fixed-fps 60 --path "%root%\Game" -- --lab=terrain --float-test || exit /b 1
 echo == AssetLab: every generated asset imports, markers resolve, the right way up and round
 "%godot%" --headless --path "%root%\Game" -- --lab=assets --test || exit /b 1
+echo == VegetationLab: every tree species loads, the right size, standing on the ground, with its materials
+"%godot%" --headless --path "%root%\Game" -- --lab=vegetation --test || exit /b 1
 echo ALL PASSED

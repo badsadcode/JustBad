@@ -18,6 +18,7 @@ public partial class Boot : Control
 		("benchmark", "Benchmark flight — 160 km over all eight regions at 300 m/s (M1.8)", "res://scenes/labs/TerrainLab.tscn"),
 		("terrain", "Terrain Lab — fly over Vardessa (M1.3)", "res://scenes/labs/TerrainLab.tscn"),
 		("assets", "Asset Lab — every generated asset, markers shown (M1.7)", "res://scenes/labs/AssetLab.tscn"),
+		("vegetation", "Vegetation Lab — the tree palette, 43 species by zone (D32)", "res://scenes/labs/VegetationLab.tscn"),
 		("origin", "Origin Lab — a pile of crates at 60 km, rebasing every second", "res://scenes/labs/OriginLab.tscn"),
 	};
 
