@@ -417,3 +417,18 @@ of the 128 m cells around the camera (R8 texture, global `tree_ready` + `tree_re
 include/vegetation_fade.gdshaderinc) and only fades out where its 3D cell is ready — elsewhere it stays, even right
 under the camera. Updated only when it changes. `--no-3d-trees` (debug: never build 3D cells) shows the impostors
 covering everything. Fast flight: 111.8 fps, 1 frame > 33 ms (worst 37.5 ms).
+
+## D37 — Ground cover: grass and ferns near the camera (2026-12-01)
+Tom: "Ground cover, because I believe this will eat up a lot of frames." `World/GroundCover.cs` +
+`ground_cover.gdshader`, Baltic Drive's GrassField (from Thornwake) on our zones, on a budget: within 60 m of the
+camera and only when it is within 30 m of the ground; 24 m cells on worker threads, two uploads a frame; two tiny meshes
+as MultiMeshes without shadows — a grass clump (14 bent blades, 42 triangles) in four kinds by colour and height (lush,
+lawn, dune, dry) and a fern (7 arching fronds × 8 leaflet pairs, 112 triangles); density by the scatter's zones read on a
+4 m grid (meadow thick grass, jungle floor ferns with a few tufts, pine forest grass and ferns, plantations short grass,
+beach sparse dune grass above the wet sand, dry land and highlands straw; nothing on rock, ash, mangrove mud, the
+waterline or keep-outs), thick and thin patches by noise, zone borders dithered between the four nearest grid nodes;
+each clump stands on the rendered ground (the terrain mesh's own 4 m triangles); the far part of the range thins out
+clump by clump; wind leans the tips with gust waves; light through the blades. Grass starts from the terrain's grass
+colour so blades and ground agree; ferns their own green (the jungle ground's average is leaf litter: grey ferns).
+G toggles it, `--no-cover` starts without. New viewpoint 17: on foot in the Green Spine jungle (the placement test now
+prints the jungle square it found).

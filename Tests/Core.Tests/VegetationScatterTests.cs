@@ -31,6 +31,7 @@ public class VegetationScatterTests(AtlasFixture fx, ITestOutputHelper log) : IC
     {
         // a 256 m square and its four 128 m quarters must hold exactly the same trees (near and far cells overlap)
         var (x0, z0) = JungleSpot();
+        log.WriteLine($"jungle square at {x0 / 1000:0.000}, {z0 / 1000:0.000} km, ground {fx.Terrain.Height(x0 + 128, z0 + 128):0} m");
         var whole = Key(Scatter.In(x0, z0, 256));
         var parts = new List<string>();
         foreach (var (dx, dz) in new[] { (0, 0), (128, 0), (0, 128), (128, 128) }) parts.AddRange(Key(Scatter.In(x0 + dx, z0 + dz, 128)));

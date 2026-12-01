@@ -43,6 +43,7 @@ public partial class TerrainLab : Node3D
         new("Looking up at the clouds",              41.0, 62.6, 5, 44.0, 57.0, 1400),
         new("Keys at sea level, facing west",        45.2, 62.4, 6,   38.0, 62.6, 0),
         new("Low over the slice island forest",      44.05, 59.62, 95, 44.40, 59.38, 20),
+        new("On foot in the Green Spine jungle",     21.13, 14.13, 0, 21.40, 14.30, 30),
     };
 
     private OriginService _origin = null!;
@@ -50,6 +51,7 @@ public partial class TerrainLab : Node3D
     private FlyCamera _camera = null!;
     private TerrainField? _terrain;
     private VegetationField? _vegetation;
+    private GroundCover? _cover;
     private TerrainCollision _collision = null!;
     private readonly System.Collections.Generic.List<RigidBody3D> _crates = new();
     private bool _collisionTest;
@@ -70,7 +72,7 @@ public partial class TerrainLab : Node3D
     {
         yield return $"terrain tiles {_terrain?.TileCount} (+{_terrain?.PendingCount})   collision {_collision.TileCount}";
         if (_vegetation is not null)
-            yield return $"trees 3D {_vegetation.Instances3D}   impostors {_vegetation.ImpostorInstances}   cells pending {_vegetation.Pending} (missing {_vegetation.Missing})";
+            yield return $"ground cover {(_cover?.On == true ? $"{_cover.Instances} clumps" : "off")} [G]   trees 3D {_vegetation.Instances3D}   impostors {_vegetation.ImpostorInstances}   cells pending {_vegetation.Pending} (missing {_vegetation.Missing})";
         yield return $"origin rebases {_origin.RebaseCount}   render scale {GetViewport().Scaling3DScale:0.00}   {GraphicsSettings.Current.Name}";
         if (_benchmark is not null) yield return $"BENCHMARK: {_benchmark.Status}";
     }
@@ -126,6 +128,8 @@ public partial class TerrainLab : Node3D
         {
             _vegetation = new VegetationField { Focus = _camera };   // the trees (D34)
             _world.AddChild(_vegetation);
+            _cover = new GroundCover { Focus = _camera };            // grass and ferns near the camera (D37)
+            _world.AddChild(_cover);
         }
 
         BuildOcean();
@@ -198,6 +202,7 @@ public partial class TerrainLab : Node3D
         _origin.MoveTo(eye);
         _terrain?.Reset();
         _vegetation?.Reset();
+        _cover?.Reset();
         _origin.Place(_camera, eye);
         var at = WorldPos.FromKm(v.AtXKm, v.AtZKm, v.AtAlt);
         _camera.LookAtPoint(_origin.ToLocalUnchecked(at));
@@ -426,7 +431,7 @@ public partial class TerrainLab : Node3D
 
     private void Capture()
     {
-        if (_terrain is null || !_terrain.IsSettled || (_vegetation is not null && !_vegetation.IsSettled)) { _captureWait = 0; return; }
+        if (_terrain is null || !_terrain.IsSettled || (_vegetation is not null && !_vegetation.IsSettled) || (_cover is not null && _cover.Pending > 0)) { _captureWait = 0; return; }
         if (++_captureWait < 45) return;   // let shadows, SSAO and the far mesh settle
         string file = $"{_captureDir}/view_{_captureIndex + 1}.png";
         GetViewport().GetTexture().GetImage().SavePng(file);
