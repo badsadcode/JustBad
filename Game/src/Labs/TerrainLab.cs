@@ -69,6 +69,8 @@ public partial class TerrainLab : Node3D
 
     /// <summary>Set by the launcher's "Benchmark flight" entry (the scene has no command line then).</summary>
     public static bool BenchmarkRequested { get; set; }
+    /// <summary>Set by the launcher's "Play as Adrian" entry: start on foot on the slice island hillside (view 8).</summary>
+    public static bool OnFootRequested { get; set; }
 
     private System.Collections.Generic.IEnumerable<string> OverlayLines()
     {
@@ -159,8 +161,11 @@ public partial class TerrainLab : Node3D
             _viewName = "Benchmark flight";
             return;
         }
+        bool onFoot = args.Contains("--on-foot") || OnFootRequested;
+        if (OnFootRequested && _captureOnly < 0) _captureOnly = 7;   // the slice island hillside
+        OnFootRequested = false;
         GoTo(Math.Max(_captureOnly, 0));
-        if (args.Contains("--on-foot")) CallDeferred(MethodName.ToggleOnFoot);
+        if (onFoot) CallDeferred(MethodName.ToggleOnFoot);
         if (_captureDir is not null) { DirAccess.MakeDirRecursiveAbsolute(_captureDir); _captureIndex = Math.Max(_captureOnly, 0); }
     }
 
