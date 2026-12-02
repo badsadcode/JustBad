@@ -17,3 +17,6 @@ Thumbs.db
 
 # Benchmark per-frame CSVs are large; the .summary.txt files are kept
 docs/benchmarks/*.csv
+
+# Exported game builds (tools/BUILD_EXE.cmd)
+/builds/
